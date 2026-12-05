@@ -71,7 +71,7 @@ export default function App(): ReactElement {
         const sessionData = toSessionData(authUser)
         // Sync user with backend (creates if new, updates last seen)
         try {
-          await apiSyncUser(authUser.userId)
+          await apiSyncUser(authUser.userId, authUser.email)
         } catch {
           /* Sync failed, continue anyway */
         }
@@ -208,7 +208,7 @@ export default function App(): ReactElement {
           
           // Sync user with backend (creates if new, updates last seen)
           try {
-            await apiSyncUser(authUser.userId)
+            await apiSyncUser(authUser.userId, authUser.email)
           } catch {
             /* Sync failed, continue anyway */
           }

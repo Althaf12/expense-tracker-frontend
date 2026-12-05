@@ -43,13 +43,17 @@ const _prevMonthlyBalanceCache = new Map<string, MonthlyBalance | null>()
  * Sync user with backend - creates user if new, updates last seen if existing.
  * Should be called on every authenticated session start (login, page load, return visit).
  */
-export async function syncUser(userId: string): Promise<void> {
+export async function syncUser(userId: string, email?: string): Promise<void> {
   if (isGuestUserId(userId)) return // Guest user doesn't need backend sync
   
   // Always call POST /api/user - backend handles create or update
+  const body: { userId: string; email?: string } = { userId }
+  if (email) {
+    body.email = email
+  }
   await request('/user', { 
     method: 'POST',
-    body: { userId } 
+    body 
   })
 }
 
