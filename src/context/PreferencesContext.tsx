@@ -65,11 +65,11 @@ const storePreferences = (prefs: Partial<UserPreferences>, isGuest: boolean) => 
 
 const applyFontSize = (size: FontSize) => {
   if (typeof document === 'undefined') return
-  // Base font sizes: S = 70.31% (was Large), M = 76.5%, L = 82.5%
+  // Base sizes for rem: S = 13px, M = 14px, L = 15px
   const fontSizeMap: Record<FontSize, string> = {
-    S: '70.3125%',
-    M: '76.5%',
-    L: '82.5%',
+    S: '81.25%',
+    M: '87.5%',
+    L: '93.75%',
   }
   document.documentElement.style.fontSize = fontSizeMap[size]
   document.documentElement.setAttribute('data-font-size', size)
@@ -233,11 +233,14 @@ export function PreferencesProvider({
         return '-'
       }
       const symbol = CURRENCY_SYMBOLS[currencyCode] ?? currencyCode
+      // The sign goes before the symbol, as a true minus: −₹6,747.00
+      const sign = amount < 0 ? '−' : ''
+      const magnitude = Math.abs(amount)
       let formatted: string
       try {
-        formatted = `${symbol}${numberFormatter.format(amount)}`
+        formatted = `${sign}${symbol}${numberFormatter.format(magnitude)}`
       } catch {
-        formatted = `${symbol}${amount.toFixed(2)}`
+        formatted = `${sign}${symbol}${magnitude.toFixed(2)}`
       }
       // Auto-mask when showHideInfo is 'H'
       if (showHideInfo === 'H') {

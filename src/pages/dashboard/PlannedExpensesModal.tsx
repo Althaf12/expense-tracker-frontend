@@ -213,8 +213,7 @@ export default function PlannedExpensesModal({
       <div className={styles.modal} ref={modalRef}>
         <header className={styles.header}>
           <h2 className={styles.title}>
-            <span aria-hidden="true">📋</span>
-            Manage Planned Expenses
+            Manage planned expenses
           </h2>
           <button
             type="button"
@@ -335,7 +334,7 @@ export default function PlannedExpensesModal({
           {/* Add new expense section */}
           <div className={styles.addSection}>
             <div className={styles.addSectionHeader}>
-              <span>Add New Planned Expense</span>
+              <span>Add new planned expense</span>
               <button
                 type="button"
                 className={styles.toggleAddButton}
@@ -393,7 +392,7 @@ export default function PlannedExpensesModal({
                 </div>
                 <button type="submit" className={styles.addButton} disabled={saving}>
                   <Plus size={15} />
-                  Add Expense
+                  Add expense
                 </button>
               </form>
             )}

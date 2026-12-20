@@ -427,9 +427,8 @@ export default function ExpenseAdjustments(): ReactElement {
     <div className={styles.pageContainer}>
       <header className={styles.pageHeader}>
         <div className={styles.headerContent}>
-          <span className={styles.headerEmoji}>🔄</span>
           <div className={styles.headerText}>
-            <h1 className={styles.pageTitle}>Expense Adjustments</h1>
+            <h1 className={styles.pageTitle}>Expense adjustments</h1>
             <p className={styles.pageSubtitle}>
               Manage refunds, cashbacks, and reversals for your expenses
             </p>
@@ -437,7 +436,7 @@ export default function ExpenseAdjustments(): ReactElement {
         </div>
         <div className={styles.headerActions}>
           <div className={styles.monthlyTotal}>
-            <span className={styles.monthlyTotalLabel}>This Month:</span>
+            <span className={styles.monthlyTotalLabel}>This month:</span>
             <span className={styles.monthlyTotalValue}>{formatCurrency(monthlyTotal)}</span>
           </div>
         </div>
@@ -447,7 +446,7 @@ export default function ExpenseAdjustments(): ReactElement {
       <section className={styles.filterSection}>
         <div className={styles.filterRow}>
           <div className={styles.filterField}>
-            <label htmlFor="filter-start">Start Date</label>
+            <label htmlFor="filter-start">Start date</label>
             <input
               id="filter-start"
               type="date"
@@ -457,7 +456,7 @@ export default function ExpenseAdjustments(): ReactElement {
             />
           </div>
           <div className={styles.filterField}>
-            <label htmlFor="filter-end">End Date</label>
+            <label htmlFor="filter-end">End date</label>
             <input
               id="filter-end"
               type="date"
@@ -495,7 +494,7 @@ export default function ExpenseAdjustments(): ReactElement {
       {formMode && (
         <section className={styles.formSection}>
           <h2 className={styles.formTitle}>
-            {formMode === 'create' ? 'Create New Adjustment' : 'Edit Adjustment'}
+            {formMode === 'create' ? 'New adjustment' : 'Edit adjustment'}
           </h2>
           <form onSubmit={handleSubmit} className={styles.form}>
             <div className={styles.formGrid}>
@@ -788,13 +787,13 @@ export default function ExpenseAdjustments(): ReactElement {
                                   <span className={styles.detailValue}>{adjustment.expenseName ?? '-'}</span>
                                 </div>
                                 <div className={styles.detailItem}>
-                                  <span className={styles.detailLabel}>Created At</span>
+                                  <span className={styles.detailLabel}>Created at</span>
                                   <span className={styles.detailValue}>
                                     {adjustment.createdAt ? new Date(adjustment.createdAt).toLocaleString() : '-'}
                                   </span>
                                 </div>
                                 <div className={styles.detailItem}>
-                                  <span className={styles.detailLabel}>Last Updated</span>
+                                  <span className={styles.detailLabel}>Last updated</span>
                                   <span className={styles.detailValue}>
                                     {adjustment.lastUpdateTmstp ? new Date(adjustment.lastUpdateTmstp).toLocaleString() : '-'}
                                   </span>

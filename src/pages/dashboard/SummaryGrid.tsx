@@ -45,35 +45,21 @@ export default function SummaryGrid({
         <section className={`${styles.card} ${localStyles.summaryCard}`} aria-live="polite">
           <div className={localStyles.summaryHeader}>
             <Typography variant="subtitle2" component="h3" className={localStyles.metricLabel}>
-              Total Balance
+              Balance
             </Typography>
           </div>
           <div>
             <Skeleton size="large" />
           </div>
           <div className={localStyles.metricFooter}>
-            <span className={localStyles.metricHint}>Current Bank Balance</span>
+            <span className={localStyles.metricHint}>In your bank today</span>
           </div>
         </section>
 
         <section className={`${styles.card} ${localStyles.summaryCard}`} aria-live="polite">
           <div className={localStyles.summaryHeader}>
             <Typography variant="subtitle2" component="h3" className={localStyles.metricLabel}>
-              Total After Due Balance
-            </Typography>
-          </div>
-          <div>
-            <Skeleton size="large" />
-          </div>
-          <div className={localStyles.metricFooter}>
-            <span className={localStyles.metricHint}>Unpaid templates: —</span>
-          </div>
-        </section>
-
-        <section className={`${styles.card} ${localStyles.summaryCard}`} aria-live="polite">
-          <div className={localStyles.summaryHeader}>
-            <Typography variant="subtitle2" component="h3" className={localStyles.metricLabel}>
-              Total Income
+              After dues
             </Typography>
           </div>
           <div>
@@ -87,7 +73,21 @@ export default function SummaryGrid({
         <section className={`${styles.card} ${localStyles.summaryCard}`} aria-live="polite">
           <div className={localStyles.summaryHeader}>
             <Typography variant="subtitle2" component="h3" className={localStyles.metricLabel}>
-              Total Expenses
+              Income
+            </Typography>
+          </div>
+          <div>
+            <Skeleton size="large" />
+          </div>
+          <div className={localStyles.metricFooter}>
+            <span className={localStyles.metricHint}>—</span>
+          </div>
+        </section>
+
+        <section className={`${styles.card} ${localStyles.summaryCard}`} aria-live="polite">
+          <div className={localStyles.summaryHeader}>
+            <Typography variant="subtitle2" component="h3" className={localStyles.metricLabel}>
+              Spent
             </Typography>
           </div>
           <div>
@@ -103,41 +103,38 @@ export default function SummaryGrid({
   return (
     <div className={styles.summaryGrid}>
       <section className={`${styles.card} ${localStyles.summaryCard}`} aria-live="polite">
-        <span className={localStyles.emojiIcon}>💰</span>
         <div className={localStyles.summaryHeader}>
           <Typography variant="subtitle2" component="h3" className={localStyles.metricLabel}>
-            Total Balance
+            Balance
           </Typography>
         </div>
-        <Typography variant="h4" component="p" className={localStyles.metricValue} sx={{ fontSize: { xs: '1.8rem', md: '1.8rem' } }}>
+        <Typography variant="h4" component="p" className={localStyles.metricValue}>
           {formatCurrency(totalBalance)}
         </Typography>
         <div className={localStyles.metricFooter}>
-          <span className={localStyles.metricHint}>Current Bank Balance</span>
+          <span className={localStyles.metricHint}>In your bank today</span>
         </div>
       </section>
       <section className={`${styles.card} ${localStyles.summaryCard}`} aria-live="polite">
-        <span className={localStyles.emojiIcon}>🎯</span>
         <div className={localStyles.summaryHeader}>
           <Typography variant="subtitle2" component="h3" className={localStyles.metricLabel}>
-            Total After Due Balance
+            After dues
           </Typography>
         </div>
-        <Typography variant="h4" component="p" className={localStyles.metricValue} sx={{ fontSize: { xs: '1.8rem', md: '1.8rem' } }}>
+        <Typography variant="h4" component="p" className={localStyles.metricValue}>
           {formatCurrency(totalAfterDueBalance)}
         </Typography>
         <div className={localStyles.metricFooter}>
-            <span className={localStyles.metricHint}>Unpaid planned expenses: {formatCurrency(unpaidPlannedExpensesTotal)}</span>
+            <span className={localStyles.metricHint}>{formatCurrency(unpaidPlannedExpensesTotal)} still to pay</span>
         </div>
       </section>
       <section className={`${styles.card} ${localStyles.summaryCard}`} aria-live="polite">
-        <span className={localStyles.emojiIcon}>⚡</span>
         <div className={localStyles.summaryHeader}>
           <Typography variant="subtitle2" component="h3" className={localStyles.metricLabel}>
-            Total Income
+            Income
           </Typography>
         </div>
-        <Typography variant="h4" component="p" className={localStyles.metricValue} sx={{ fontSize: { xs: '1.8rem', md: '1.8rem' } }}>
+        <Typography variant="h4" component="p" className={localStyles.metricValue}>
           {formatCurrency(preferredIncomeTotal)}
         </Typography>
         <div className={localStyles.metricFooter}>
@@ -146,13 +143,12 @@ export default function SummaryGrid({
         </div>
       </section>
       <section className={`${styles.card} ${localStyles.summaryCard}`} aria-live="polite">
-        <span className={localStyles.emojiIcon}>🔥</span>
         <div className={localStyles.summaryHeader}>
           <Typography variant="subtitle2" component="h3" className={localStyles.metricLabel}>
-            Total Expenses
+            Spent
           </Typography>
         </div>
-        <Typography variant="h4" component="p" className={localStyles.metricValue} sx={{ fontSize: { xs: '1.8rem', md: '1.8rem' } }}>
+        <Typography variant="h4" component="p" className={localStyles.metricValue}>
           {formatCurrency(currentMonthExpenseTotal)}
         </Typography>
         <div className={localStyles.metricFooter}>

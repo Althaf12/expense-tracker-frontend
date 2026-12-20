@@ -9,7 +9,6 @@
   padding: 1.75rem;
   border: 1px solid var(--surface-card-border);
   box-shadow: var(--surface-card-shadow);
-  backdrop-filter: blur(8px);
 }
 
 .cardWithDropdown {
@@ -63,7 +62,7 @@
   padding: 0.85rem 1rem;
   border-top: 1px solid var(--surface-table-border);
   color: var(--color-text-strong);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .table tfoot td.numeric {
@@ -158,7 +157,7 @@
 }
 
 .viewModeBtn:hover {
-  border-color: var(--color-primary, #2563eb);
+  border-color: var(--color-primary, var(--accent));
 }
 
 .viewModeMenu {
@@ -188,7 +187,7 @@
 }
 
 .viewModeMenuItemActive {
-  color: var(--color-primary, #2563eb);
+  color: var(--color-primary, var(--accent));
   font-weight: 600;
 }
 
@@ -224,8 +223,8 @@
 
 .filterSearchBtn:hover {
   background: var(--badge-soft-background);
-  border-color: var(--color-primary, #2563eb);
-  color: var(--color-primary, #2563eb);
+  border-color: var(--color-primary, var(--accent));
+  color: var(--color-primary, var(--accent));
 }
 
 .monthInputs,
@@ -300,7 +299,7 @@
 .dropdownTrigger:focus {
   outline: none;
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--input-focus-outline);
+  box-shadow: none;
 }
 
 .dropdownList {
@@ -351,14 +350,13 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: linear-gradient(135deg, #34d399, #059669);
+  background: var(--accent);
   color: var(--color-text-inverse);
-  box-shadow: 0 2.5px 5px rgba(5, 150, 105, 0.35);
+  box-shadow: none;
 }
 
 .primaryButton:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.4);
+  box-shadow: none;
 }
 
 .secondaryButton {
@@ -471,7 +469,6 @@
   text-align: center;
   padding: 1.5rem;
   color: var(--table-empty-text);
-  font-style: italic;
 }
 
 .placeholder {
@@ -727,7 +724,6 @@
   border-top: 1px solid var(--surface-table-border);
   font-size: 0.82rem;
   color: var(--color-text-muted);
-  font-style: italic;
 }
 
 .allResultsNote {
@@ -745,4 +741,54 @@
   .conditionSelect {
     width: 3.4rem;
   }
+}
+
+/* ── Unslop: controls on one size, weights 400–500 ─────────────────────── */
+.primaryButton,
+.secondaryButton,
+.addButton {
+  height: 36px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.primaryButton:hover:not(:disabled),
+.addButton:hover:not(:disabled) {
+  background: var(--accent-primary-strong);
+}
+
+/* Loading a month is a quiet action; adding an entry is the main one */
+.filterRow .primaryButton {
+  justify-self: end;
+  width: auto;
+  background: transparent;
+  border: 1px solid var(--hairline-strong);
+  color: var(--text-1);
+}
+
+.filterRow .primaryButton:hover:not(:disabled) {
+  background: var(--raised);
+}
+
+.card,
+.section,
+.panel {
+  border-radius: 12px;
+}
+
+.table th {
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.table input,
+.table select {
+  font-weight: 400;
 }

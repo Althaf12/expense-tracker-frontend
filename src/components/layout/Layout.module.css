@@ -1,99 +1,32 @@
 .appRoot {
   min-height: 100vh;
   display: flex;
-  flex-direction: column;
+  align-items: flex-start;
   background: var(--layout-background);
 }
 
-.body {
-  display: flex;
+.column {
   flex: 1;
-  align-items: stretch;
-  gap: 1.5rem;
-  padding: 0 2rem 2rem 0;
-  box-sizing: border-box;
-}
-
-.bodyCollapsed {
-  gap: 1.25rem;
-}
-
-.bodyMobileOpen {
-  overflow: hidden;
-}
-
-.sidebarWrapper {
-  position: sticky;
-  top: var(--app-header-height);
-  height: calc(100vh - var(--app-header-height));
+  min-width: 0;
+  min-height: 100vh;
   display: flex;
-  flex-shrink: 0;
-  align-self: flex-start;
-  overflow-y: auto;
-}
-
-.sidebarWrapperMobile {
-  position: relative;
-  z-index: 40;
-}
-
-.sidebarWrapperActive {
-  pointer-events: auto;
-}
-
-.sidebarOverlay {
-  position: fixed;
-  inset: 0;
-  background: var(--overlay-scrim);
-  backdrop-filter: blur(6px);
-  z-index: 30;
+  flex-direction: column;
 }
 
 .main {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 2rem;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 32px 48px;
   box-sizing: border-box;
-  overflow: auto;
 }
 
 .main > * {
-  width: min(100%, 1200px);
-  margin: 0 auto;
+  width: 100%;
 }
 
-@media (max-width: 960px) {
-  .body {
-    flex-direction: column;
-    padding: 1rem;
-    gap: 1rem;
-    position: relative;
-    align-items: stretch;
-  }
-
-  .main {
-    width: 100%;
-    padding: 1rem;
-    overflow: visible;
-  }
-
-  .sidebarWrapper {
-    width: 100%;
-  }
-
-  .sidebarWrapperMobile {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .sidebarWrapperActive {
-    pointer-events: auto;
-  }
-
-  .bodyMobileOpen .main {
-    pointer-events: none;
-  }
+/* Phones: room for the bottom bar and the home indicator */
+.phone .main {
+  padding: 16px 16px calc(var(--bottom-nav-height) + 24px + env(safe-area-inset-bottom));
 }

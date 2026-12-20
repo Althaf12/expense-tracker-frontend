@@ -51,8 +51,6 @@
 }
 
 .table thead th {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   font-size: 0.75rem;
   color: rgba(148, 163, 184, 0.85);
 }

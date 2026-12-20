@@ -9,7 +9,7 @@
 
 .pageTitle {
   font-size: 1.75rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-strong);
   margin: 0 0 0.25rem;
 }
@@ -25,8 +25,8 @@
   display: flex;
   align-items: flex-start;
   gap: 0.65rem;
-  background: rgba(59, 130, 246, 0.08);
-  border: 1px solid rgba(59, 130, 246, 0.25);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
   border-radius: 0.65rem;
   padding: 0.75rem 1rem;
   margin-bottom: 1rem;
@@ -41,7 +41,7 @@
 
 .infoNoteIcon {
   flex-shrink: 0;
-  color: #60a5fa;
+  color: var(--accent);
   margin-top: 1px;
 }
 
@@ -76,41 +76,39 @@
   font-size: 0.78rem;
   color: var(--color-text-muted);
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 
 .summaryValue {
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-strong);
 }
 
 .summaryPositive {
-  color: #22c55e;
+  color: var(--positive);
 }
 
 .summaryNegative {
-  color: #ef4444;
+  color: var(--negative);
 }
 
 .summaryIconIncome {
-  color: #22c55e;
+  color: var(--positive);
   flex-shrink: 0;
 }
 
 .summaryIconExpense {
-  color: #f59e0b;
+  color: var(--warning);
   flex-shrink: 0;
 }
 
 .summaryIconBalance {
-  color: #60a5fa;
+  color: var(--accent);
   flex-shrink: 0;
 }
 
 .summaryIconDeficit {
-  color: #ef4444;
+  color: var(--negative);
   flex-shrink: 0;
 }
 
@@ -157,12 +155,12 @@
 }
 
 .modalWarningIcon {
-  color: #f59e0b;
+  color: var(--warning);
 }
 
 .modalTitle {
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-strong);
   margin: 0 0 0.5rem;
 }
@@ -210,7 +208,7 @@
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
   border: none;
-  background: #ef4444;
+  background: var(--negative);
   color: #fff;
   font-size: 0.875rem;
   font-weight: 600;
@@ -219,7 +217,7 @@
 }
 
 .modalDeleteBtn:hover {
-  background: #dc2626;
+  background: var(--negative);
 }
 
 /* ── Two-column layout ── */
@@ -243,7 +241,6 @@
   box-shadow: 0 8px 24px rgba(2, 6, 23, 0.55);
   padding: 1.5rem;
   border: 1px solid rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(6px);
 }
 
 /* ── Card header ── */
@@ -303,20 +300,19 @@
   gap: 0.4rem;
   padding: 0.4rem 0.85rem;
   border-radius: 1.25rem;
-  background: linear-gradient(135deg, #60a5fa, #2563eb);
-  color: #071029;
-  font-weight: 700;
+  background: var(--accent);
+  color: var(--color-text-inverse);
+  font-weight: 600;
   font-size: 0.875rem;
   border: none;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.2);
+  box-shadow: none;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
   white-space: nowrap;
 }
 
 .addButton:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
+  box-shadow: none;
 }
 
 /* ── Table container ── */
@@ -471,15 +467,14 @@
 }
 
 .iconButtonDanger:hover {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
+  background: color-mix(in srgb, var(--negative) 12%, transparent);
+  color: var(--negative);
 }
 
 .emptyRow {
   padding: 0.85rem 1rem;
   color: var(--color-text-muted);
   font-size: 0.85rem;
-  font-style: italic;
 }
 
 /* ── Inline edit / add form ── */
@@ -504,7 +499,7 @@
 }
 
 .inlineInput:focus {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--accent);
   outline-offset: -1px;
 }
 
@@ -520,7 +515,7 @@
 }
 
 .inlineSelect:focus {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--accent);
   outline-offset: -1px;
 }
 
@@ -538,7 +533,7 @@
   gap: 0.3rem;
   padding: 0.35rem 0.7rem;
   border-radius: 0.4rem;
-  background: #2563eb;
+  background: var(--accent);
   color: #fff;
   border: none;
   font-size: 0.8rem;
@@ -548,7 +543,7 @@
 }
 
 .saveButton:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: var(--accent);
 }
 
 .saveButton:disabled {
@@ -609,7 +604,7 @@
 }
 
 .formInput:focus {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--accent);
   outline-offset: -1px;
 }
 
@@ -625,7 +620,7 @@
 }
 
 .formSelect:focus {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--accent);
   outline-offset: -1px;
 }
 
@@ -654,7 +649,7 @@
 
 .footerAmount {
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-strong);
 }
 
@@ -737,7 +732,6 @@
 .ccItemNoName {
   font-size: 0.8rem;
   color: var(--color-text-muted);
-  font-style: italic;
 }
 
 .ccItemAmount {
@@ -782,7 +776,6 @@
 .ccManagedNote {
   font-size: 0.75rem;
   color: var(--color-text-muted);
-  font-style: italic;
   padding: 0.2rem 1rem 0.5rem;
 }
 
@@ -850,7 +843,7 @@
 
 .incomeItemAmount {
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-strong);
   white-space: nowrap;
   flex-shrink: 0;
@@ -861,4 +854,54 @@
   padding: 1.5rem 0 0.5rem;
   color: var(--placeholder-text);
   font-size: 0.9rem;
+}
+
+/* ── Unslop: controls on one size, weights 400–500 ─────────────────────── */
+.primaryButton,
+.secondaryButton,
+.addButton {
+  height: 36px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.primaryButton:hover:not(:disabled),
+.addButton:hover:not(:disabled) {
+  background: var(--accent-primary-strong);
+}
+
+/* Loading a month is a quiet action; adding an entry is the main one */
+.filterRow .primaryButton {
+  justify-self: end;
+  width: auto;
+  background: transparent;
+  border: 1px solid var(--hairline-strong);
+  color: var(--text-1);
+}
+
+.filterRow .primaryButton:hover:not(:disabled) {
+  background: var(--raised);
+}
+
+.card,
+.section,
+.panel {
+  border-radius: 12px;
+}
+
+.table th {
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.table input,
+.table select {
+  font-weight: 400;
 }

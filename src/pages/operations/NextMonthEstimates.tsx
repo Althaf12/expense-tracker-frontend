@@ -535,7 +535,7 @@ export default function NextMonthEstimates(): ReactElement {
     <div className={styles.page}>
       <div className={styles.pageHeader}>
         <Typography variant="h4" component="h1" className={styles.pageTitle}>
-          Next Month Estimates
+          Next month estimates
         </Typography>
         <Typography variant="body2" component="p" className={styles.pageSubtitle}>
           Plan your income estimates, expense estimates, and credit card spending for next month.
@@ -546,7 +546,7 @@ export default function NextMonthEstimates(): ReactElement {
       <div className={styles.infoNote}>
         <Info size={16} className={styles.infoNoteIcon} />
         <span>
-          These estimates will be automatically copied to your <strong>Planned Expenses</strong> at the start of next month,
+          These estimates will be automatically copied to your <strong>Planned expenses</strong> at the start of next month,
           and the income sources listed here will be added to your <strong>Income</strong> for that month.
         </span>
       </div>
@@ -572,7 +572,7 @@ export default function NextMonthEstimates(): ReactElement {
         <div className={styles.summaryItem}>
           <Wallet size={18} className={incomeTotal - grandTotal >= 0 ? styles.summaryIconBalance : styles.summaryIconDeficit} />
           <div>
-            <span className={styles.summaryLabel}>Remaining Balance</span>
+            <span className={styles.summaryLabel}>Remaining balance</span>
             <span className={`${styles.summaryValue} ${incomeTotal - grandTotal >= 0 ? styles.summaryPositive : styles.summaryNegative}`}>
               {formatCurrency(incomeTotal - grandTotal)}
             </span>
@@ -585,10 +585,9 @@ export default function NextMonthEstimates(): ReactElement {
         <section className={styles.card}>
           <div className={styles.cardHeader}>
             <div className={styles.cardTitleRow}>
-              <span className={styles.emojiIcon} aria-hidden="true">📋</span>
               <div>
                 <Typography variant="h5" component="h2" className={styles.cardTitle}>
-                  Expense Estimates
+                  Expense estimates
                 </Typography>
                 <Typography variant="body2" component="p" className={styles.cardSubtitle}>
                   Planned expenses for next month, by category.
@@ -670,7 +669,7 @@ export default function NextMonthEstimates(): ReactElement {
                                     ))}
                                   </div>
                                 ))}
-                                <p className={styles.ccManagedNote}>Manage in the Credit Card section →</p>
+                                <p className={styles.ccManagedNote}>Manage in the credit card section →</p>
                               </>
                             ) : (
                               <ul className={styles.itemList}>
@@ -799,7 +798,7 @@ export default function NextMonthEstimates(): ReactElement {
               {/* Add expense estimate form */}
               {showExpAddForm && (
                 <div className={styles.addFormContainer}>
-                  <p className={styles.addFormTitle}>New Expense Estimate</p>
+                  <p className={styles.addFormTitle}>New expense estimate</p>
                   <form className={styles.addFormRow} onSubmit={handleExpAdd}>
                     <input
                       className={styles.formInput}
@@ -874,10 +873,9 @@ export default function NextMonthEstimates(): ReactElement {
           <section className={styles.card}>
             <div className={styles.cardHeader}>
               <div className={styles.cardTitleRow}>
-                <span className={styles.emojiIcon} aria-hidden="true">💰</span>
                 <div>
                   <Typography variant="h5" component="h2" className={styles.cardTitle}>
-                    Income Estimates
+                    Income estimates
                   </Typography>
                   <Typography variant="body2" component="p" className={styles.cardSubtitle}>
                     Planned income sources for next month.
@@ -1042,7 +1040,7 @@ export default function NextMonthEstimates(): ReactElement {
                 {/* Add income estimate form */}
                 {showIncomeAddForm && (
                   <div className={styles.addFormContainer}>
-                    <p className={styles.addFormTitle}>New Income Estimate</p>
+                    <p className={styles.addFormTitle}>New income estimate</p>
                     <form className={styles.addFormRow} onSubmit={handleIncomeAdd}>
                       <input
                         className={styles.formInput}
@@ -1140,10 +1138,9 @@ export default function NextMonthEstimates(): ReactElement {
           <section className={styles.card}>
           <div className={styles.cardHeader}>
             <div className={styles.cardTitleRow}>
-              <span className={styles.emojiIcon} aria-hidden="true">💳</span>
               <div>
                 <Typography variant="h5" component="h2" className={styles.cardTitle}>
-                  Credit Card Estimates
+                  Credit card estimates
                 </Typography>
                 <Typography variant="body2" component="p" className={styles.cardSubtitle}>
                   Planned credit card spending, grouped by card.
@@ -1286,7 +1283,7 @@ export default function NextMonthEstimates(): ReactElement {
               {/* Add CC estimate form */}
               {showCCAddForm && (
                 <div className={styles.addFormContainer}>
-                  <p className={styles.addFormTitle}>New Credit Card Estimate</p>
+                  <p className={styles.addFormTitle}>New credit card estimate</p>
                   <form className={styles.addFormRow} onSubmit={handleCCAdd}>
                     <datalist id="cc-card-names-add">
                       {ccByCard.map((g) => (
@@ -1352,7 +1349,7 @@ export default function NextMonthEstimates(): ReactElement {
             <div className={styles.modalIconRow}>
               <AlertTriangle size={28} className={styles.modalWarningIcon} />
             </div>
-            <p className={styles.modalTitle}>Delete Estimate?</p>
+            <p className={styles.modalTitle}>Delete estimate?</p>
             <p className={styles.modalBody}>
               Are you sure you want to delete <strong>&quot;{deleteConfirm.label}&quot;</strong>? This cannot be undone.
             </p>

@@ -1,12 +1,5 @@
 .footer {
-  padding: 1.5rem 1rem;
-  margin-top: auto;
-}
-
-.inner {
-  max-width: 72rem;
-  margin: 0 auto;
-  text-align: center;
+  padding: 16px 32px 24px;
+  font-size: 12px;
   color: var(--footer-text);
-  font-size: 0.85rem;
 }

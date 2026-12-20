@@ -54,7 +54,7 @@ export const formatCurrency = (value: unknown, currency = 'INR'): string => {
       currency,
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
-    }).format(parsed)
+    }).format(parsed).replace(/^-/, '−')
   } catch {
     return `${formatAmount(parsed)} ${currency}`
   }

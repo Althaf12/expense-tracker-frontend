@@ -18,7 +18,6 @@
   box-shadow: var(--surface-card-shadow, 0 8px 24px rgba(2,6,23,0.55));
   padding: 1.5rem;
   border: 1px solid rgba(255,255,255,0.03);
-  backdrop-filter: blur(6px);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -83,7 +82,7 @@
 }
 
 .totalAmount {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-strong);
   background: var(--badge-soft-background);
   padding: 0.35rem 0.65rem;
@@ -97,17 +96,16 @@
   gap: 0.5rem;
   padding: 0.45rem 0.9rem;
   border-radius: 1.25rem;
-  background: linear-gradient(135deg, #60a5fa, #2563eb);
-  color: #071029;
-  font-weight: 700;
+  background: var(--accent);
+  color: var(--color-text-inverse);
+  font-weight: 600;
   text-decoration: none;
-  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.18);
+  box-shadow: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .addButton:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 32px rgba(37, 99, 235, 0.25);
+  box-shadow: none;
 }
 
 @media (max-width: 600px) {
@@ -156,8 +154,6 @@
 
 .table thead {
   background: var(--surface-table-head);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 
 .table th,
@@ -213,7 +209,6 @@
   text-align: center;
   padding: 1.25rem;
   color: var(--table-empty-text);
-  font-style: italic;
 }
 
 .numeric {
@@ -229,7 +224,7 @@
   padding: 0.85rem 1rem;
   border-top: 1px solid var(--surface-table-border);
   color: var(--color-text-strong);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .table tfoot td.numeric {
@@ -301,11 +296,11 @@
 }
 
 .trendPositive {
-  color: #16a34a;
+  color: var(--positive);
 }
 
 .trendNegative {
-  color: #dc2626;
+  color: var(--negative);
 }
 
 .trendNeutral {
@@ -358,4 +353,102 @@
   .templatesRow {
     gap: 0.75rem;
   }
+}
+
+/* ── Unslop: quiet cards, small controls, readable tables ───────────────── */
+.summaryGrid {
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.templatesRow {
+  gap: 16px;
+}
+
+.card {
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid var(--hairline);
+}
+
+.cardHeader {
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.cardTitle {
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+}
+
+.cardSubtitle {
+  margin-top: 2px;
+  font-size: 13px !important;
+  color: var(--text-3);
+}
+
+.cardBadge {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.headerActions {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.addButton,
+.secondaryButton {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.addButton:hover {
+  background: var(--accent-primary-strong);
+}
+
+.tableContainer {
+  border-radius: 8px;
+  border: 1px solid var(--hairline);
+}
+
+.table th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.table td {
+  font-size: 13px;
+}
+
+.tableFilterInput {
+  height: 28px;
+  font-size: 12px;
+  font-weight: 400;
+  border-radius: 6px;
+}
+
+.numeric,
+.totalAmount {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.totalAmount,
+.totalPill {
+  background: none;
+  padding: 0;
+  font-weight: 500;
 }

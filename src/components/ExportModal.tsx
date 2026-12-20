@@ -161,8 +161,8 @@ export default function ExportModal({
         } else {
           await downloadAllReport(payload)
         }
-        setSuccess('Report downloaded successfully!')
-        setStatus({ type: 'success', message: 'Report downloaded successfully!' })
+        setSuccess('Report downloaded')
+        setStatus({ type: 'success', message: 'Report downloaded' })
         // Close modal after short delay on success
         setTimeout(() => onClose(), 1500)
       } else {
@@ -205,7 +205,7 @@ export default function ExportModal({
         <header className={styles.header}>
           <h2 id="export-modal-title" className={styles.title}>
             <Download size={20} />
-            Export Data
+            Export data
           </h2>
           <button
             type="button"
@@ -243,7 +243,7 @@ export default function ExportModal({
 
           {/* Export Type */}
           <div className={styles.field}>
-            <label className={styles.label}>Export Type</label>
+            <label className={styles.label}>Export type</label>
             <div className={styles.radioGroup}>
               <label className={styles.radioOption}>
                 <input
@@ -254,7 +254,7 @@ export default function ExportModal({
                   onChange={() => setExportType('EXPENSES')}
                   disabled={loading}
                 />
-                <span>Expenses Only</span>
+                <span>Expenses only</span>
               </label>
               <label className={styles.radioOption}>
                 <input
@@ -265,7 +265,7 @@ export default function ExportModal({
                   onChange={() => setExportType('INCOME')}
                   disabled={loading}
                 />
-                <span>Income Only</span>
+                <span>Income only</span>
               </label>
               <label className={styles.radioOption}>
                 <input
@@ -310,7 +310,7 @@ export default function ExportModal({
           <div className={styles.dateRow}>
             <div className={styles.field}>
               <label htmlFor="export-start-date" className={styles.label}>
-                Start Date
+                Start date
               </label>
               <input
                 id="export-start-date"
@@ -324,7 +324,7 @@ export default function ExportModal({
             </div>
             <div className={styles.field}>
               <label htmlFor="export-end-date" className={styles.label}>
-                End Date
+                End date
               </label>
               <input
                 id="export-end-date"
@@ -342,7 +342,7 @@ export default function ExportModal({
           {exportMode === 'email' && (
             <div className={styles.field}>
               <label htmlFor="export-email" className={styles.label}>
-                Email Address
+                Email address
               </label>
               <input
                 id="export-email"
@@ -385,7 +385,7 @@ export default function ExportModal({
               ) : (
                 <>
                   <Mail size={16} />
-                  Send Email
+                  Send email
                 </>
               )}
             </button>

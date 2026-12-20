@@ -66,10 +66,9 @@ export default function CurrentMonthExpenses({
     <section className={styles.card} aria-busy={loading}>
       <header className={styles.cardHeader}>
         <div className={localStyles.headerWithIcon}>
-          <span className={localStyles.emojiIcon}>🧾</span>
           <div>
             <Typography variant="h5" component="h2" className={styles.cardTitle}>
-              Current Month Expenses
+              Current month expenses
             </Typography>
             <Typography variant="body2" component="p" className={styles.cardSubtitle}>
               {label}
@@ -80,7 +79,7 @@ export default function CurrentMonthExpenses({
           <span className={styles.cardBadge}>{filteredMonthlyExpenses.length} items</span>
           <Link to="/operations/expenses" className={styles.addButton} aria-label="Add expense">
             <Plus size={16} />
-            Add Expense
+            Add expense
           </Link>
         </div>
       </header>

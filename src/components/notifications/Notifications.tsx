@@ -1,4 +1,5 @@
 import React, { JSX, useEffect, useRef, useState } from 'react'
+import { X } from 'lucide-react'
 import { useNotifications } from '../../context/NotificationsContext'
 import styles from './Notifications.module.css'
 
@@ -63,7 +64,7 @@ export default function Notifications(): JSX.Element {
             className={styles.close}
             onClick={() => startClose(n.id)}
           >
-            ✕
+            <X size={16} strokeWidth={1.5} />
           </button>
         </div>
       ))}

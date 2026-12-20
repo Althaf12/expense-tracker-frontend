@@ -72,6 +72,6 @@
 }
 
 .itemActive {
-  color: var(--color-primary, #2563eb);
+  color: var(--color-primary, var(--accent));
   font-weight: 600;
 }

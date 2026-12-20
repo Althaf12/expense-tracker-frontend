@@ -812,10 +812,9 @@ export default function IncomeOperations(): ReactElement {
         <section className={`${styles.card} ${styles.cardWithDropdown}`}>
           <header className={styles.cardHeader}>
             <div className={styles.headerWithIcon}>
-              <span className={styles.emojiIcon}>💰</span>
               <div>
                 <Typography variant="h5" component="h2" className={styles.title}>
-                  Income Overview
+                  Income overview
                 </Typography>
                 <Typography variant="body2" component="p" className={styles.subtitle}>
                   Review and manage income entries.
@@ -977,7 +976,7 @@ export default function IncomeOperations(): ReactElement {
 
             <button className={styles.primaryButton} type="submit" disabled={loading}>
               <Search size={16} />
-              {loading ? 'Loading…' : 'Load Income'}
+              {loading ? 'Loading…' : 'Load income'}
             </button>
           </form>
 
@@ -1168,11 +1167,11 @@ export default function IncomeOperations(): ReactElement {
                           className={styles.primaryButton}
                           onClick={() => (addingInline ? cancelInlineAdd() : beginInlineAdd())}
                         >
-                          {addingInline ? 'Close' : 'Add Income'}
+                          {addingInline ? 'Close' : 'Add income'}
                         </button>
                         {filtersApplied && (
                           <button type="button" className={styles.clearFilterBtn} onClick={clearFilters} title="Clear all filters">
-                            Clear Filters
+                            Clear filters
                           </button>
                         )}
                         {sortConfig.field && (
@@ -1182,7 +1181,7 @@ export default function IncomeOperations(): ReactElement {
                             setCurrentPage(0)
                             if (lastQuery) void loadIncomes(lastQuery.mode, lastQuery.payload, 0, pageSize, buildIncomeServerParams(tableFilters, newSort))
                           }} title="Clear sort">
-                            Clear Sort
+                            Clear sort
                           </button>
                         )}
                       </div>
@@ -1237,7 +1236,7 @@ export default function IncomeOperations(): ReactElement {
                       <td />
                       <td className={styles.actions}>
                         <button type="button" onClick={() => void confirmInlineAdd()} disabled={savingInlineAdd}>
-                          {savingInlineAdd ? 'Adding...' : 'Confirm'}
+                          {savingInlineAdd ? 'Adding…' : 'Confirm'}
                         </button>
                         <button type="button" onClick={cancelInlineAdd} disabled={savingInlineAdd}>
                           Cancel
@@ -1410,10 +1409,9 @@ export default function IncomeOperations(): ReactElement {
         <section className={styles.card}>
           <header className={styles.cardHeader}>
             <div className={styles.headerWithIcon}>
-              <span className={styles.emojiIcon}>➕</span>
               <div>
                 <Typography variant="h5" component="h2" className={styles.title}>
-                  Add Income
+                  Add income
                 </Typography>
                 <Typography variant="body2" component="p" className={styles.subtitle}>
                   Capture a new income item.
@@ -1429,7 +1427,7 @@ export default function IncomeOperations(): ReactElement {
                 list="income-source-suggestions"
                 value={formState.source}
                 onChange={(event) => setFormState((previous) => ({ ...previous, source: event.target.value }))}
-                placeholder="Salary, Freelance, Rent..."
+                placeholder="Salary, freelance, rent..."
                 autoComplete="off"
                 required
               />
@@ -1453,7 +1451,7 @@ export default function IncomeOperations(): ReactElement {
             </label>
 
             <label className={styles.field}>
-              <span>Received Date</span>
+              <span>Received date</span>
               <input
                 type="date"
                 value={formState.receivedDate}
@@ -1464,7 +1462,7 @@ export default function IncomeOperations(): ReactElement {
 
             <div className={styles.formActions}>
               <button className={styles.primaryButton} type="submit" disabled={addingIncome}>
-                {addingIncome ? 'Adding...' : 'Add Income'}
+                {addingIncome ? 'Adding…' : 'Add income'}
               </button>
               <button
                 className={styles.secondaryButton}

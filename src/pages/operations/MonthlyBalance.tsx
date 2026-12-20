@@ -197,9 +197,8 @@ export default function MonthlyBalance(): ReactElement {
     <div className={styles.pageContainer}>
       <header className={styles.pageHeader}>
         <div className={styles.headerContent}>
-          <span className={styles.headerEmoji}>⚖️</span>
           <div className={styles.headerText}>
-            <h1 className={styles.pageTitle}>Monthly Balance</h1>
+            <h1 className={styles.pageTitle}>Monthly balance</h1>
             <p className={styles.pageSubtitle}>
               View and manage your monthly opening and closing balances
             </p>
@@ -221,9 +220,9 @@ export default function MonthlyBalance(): ReactElement {
                   <span>Month</span>
                 </th>
                 <th className={styles.yearCol}>Year</th>
-                <th className={styles.amountCol}>Opening Balance</th>
-                <th className={styles.amountCol}>Closing Balance</th>
-                <th className={styles.changeCol}>Net Change</th>
+                <th className={styles.amountCol}>Opening balance</th>
+                <th className={styles.amountCol}>Closing balance</th>
+                <th className={styles.changeCol}>Net change</th>
                 <th className={styles.actionsCol}>Actions</th>
               </tr>
             </thead>

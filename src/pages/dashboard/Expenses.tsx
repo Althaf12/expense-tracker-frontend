@@ -15,7 +15,7 @@ export default function Expenses({ expenses = [] }: ExpensesProps): ReactElement
   return (
     <section className={styles.wrapper}>
       <header className={styles.header}>
-        <h2 className={styles.title}>My Expenses</h2>
+        <h2 className={styles.title}>My expenses</h2>
         <p className={styles.caption}>{items.length} recorded item{items.length === 1 ? '' : 's'}</p>
       </header>
 

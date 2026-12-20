@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, type ReactElement, type FormEvent } from 'react'
+import { LockKeyhole } from 'lucide-react'
 import styles from './LoginModal.module.css'
 import { login, loginWithGoogle, getRegistrationUrl, GOOGLE_CLIENT_ID } from '../auth'
 
@@ -169,11 +170,11 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginMod
     <div className={styles.overlay} onClick={handleOverlayClick}>
       <div className={styles.modal}>
         <div className={styles.iconContainer}>
-          <span className={styles.icon}>🔐</span>
+          <span className={styles.icon}><LockKeyhole size={20} strokeWidth={1.5} /></span>
         </div>
 
-        <h2 className={styles.title}>Sign In</h2>
-        <p className={styles.subtitle}>Enter your credentials to continue</p>
+        <h2 className={styles.title}>Sign in</h2>
+        <p className={styles.subtitle}>Use your Eternivity account</p>
 
         {/* Google Sign-In Button */}
         {GOOGLE_CLIENT_ID && (
@@ -185,7 +186,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginMod
             {googleLoading && (
               <div className={styles.googleLoadingOverlay}>
                 <span className={styles.spinner} />
-                <span>Signing in with Google...</span>
+                <span>Signing in with Google…</span>
               </div>
             )}
             <div className={styles.divider}>
@@ -198,12 +199,11 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginMod
 
         <form className={styles.form} onSubmit={handleSubmit}>
           <div className={styles.inputGroup}>
-            <label htmlFor="login-identifier" className={styles.label}>Identifier</label>
+            <label htmlFor="login-identifier" className={styles.label}>Username or email</label>
             <input
               id="login-identifier"
               type="text"
-              className={styles.input}
-              placeholder="Enter your username or email"
+              className={styles.input}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               disabled={loading || googleLoading}
@@ -217,8 +217,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginMod
             <input
               id="login-password"
               type="password"
-              className={styles.input}
-              placeholder="Enter your password"
+              className={styles.input}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={loading || googleLoading}
@@ -241,10 +240,10 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginMod
               {loading ? (
                 <>
                   <span className={styles.spinner} />
-                  Signing in...
+                  Signing in…
                 </>
               ) : (
-                'Sign In'
+                'Sign in'
               )}
             </button>
             <button
@@ -253,17 +252,15 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginMod
               onClick={handleClose}
               disabled={loading || googleLoading}
             >
-              Continue as Guest
+              Continue as guest
             </button>
           </div>
         </form>
 
         <div className={styles.registerSection}>
-          <p className={styles.registerMessage}>
-            If you haven't registered, please register for Eternivity and avail all the services.
-          </p>
+          <span className={styles.registerMessage}>No account yet?</span>
           <button type="button" className={styles.registerButton} onClick={handleRegister}>
-            📝 Register for Eternivity
+            Create one on Eternivity
           </button>
         </div>
       </div>

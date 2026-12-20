@@ -36,7 +36,7 @@ export default function SpendByCategory({
         <header className={styles.cardHeader}>
           <div>
             <Typography variant="h5" component="h2" className={styles.cardTitle}>
-              Spend by Category
+              Spend by category
             </Typography>
             <Typography variant="body2" component="p" className={styles.cardSubtitle}>
               {label}
@@ -59,10 +59,9 @@ export default function SpendByCategory({
     <section className={styles.card}>
       <header className={styles.cardHeader}>
         <div className={localStyles.headerWithIcon}>
-          <span className={localStyles.emojiIcon}>📊</span>
           <div>
             <Typography variant="h5" component="h2" className={styles.cardTitle}>
-              Spend by Category
+              Spend by category
             </Typography>
             <Typography variant="body2" component="p" className={styles.cardSubtitle}>
               {label}

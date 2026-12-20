@@ -130,12 +130,12 @@ export default function ImportStatementModal({
   }
 
   return (
-    <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Import Bank Statement">
+    <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Import bank statement">
       <div className={styles.modal}>
         <div className={styles.header}>
           <h2 className={styles.title}>
             <Upload size={18} />
-            Import Bank Statement
+            Import bank statement
           </h2>
           <button
             type="button"

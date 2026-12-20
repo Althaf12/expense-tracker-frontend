@@ -233,11 +233,7 @@ export default function Dashboard(): ReactElement {
   }, [month, year])
   const renderTrend = (trend: TrendSummary | null) => {
     if (!trend || trend.percentage === null) {
-      return (
-        <span className={`${styles.trendIndicator} ${styles.trendIndicatorFlat} ${styles.trendNeutral}`}>
-          No previous data
-        </span>
-      )
+      return null
     }
 
     const orientationClass =
@@ -258,7 +254,7 @@ export default function Dashboard(): ReactElement {
         ? styles.trendNegative
         : styles.trendNeutral
 
-    const prefix = trend.deltaDirection === 'up' ? '+' : trend.deltaDirection === 'down' ? '-' : ''
+    const prefix = trend.deltaDirection === 'up' ? '+' : trend.deltaDirection === 'down' ? '−' : ''
 
     return (
       <span className={`${styles.trendIndicator} ${orientationClass} ${toneClass}`}>

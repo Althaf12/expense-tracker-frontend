@@ -44,20 +44,7 @@ type MonthlyData = {
 }
 
 // Color palette for charts
-const CHART_COLORS = [
-  '#60a5fa', // blue
-  '#34d399', // green
-  '#f472b6', // pink
-  '#fbbf24', // amber
-  '#a78bfa', // purple
-  '#fb7185', // rose
-  '#2dd4bf', // teal
-  '#fb923c', // orange
-  '#818cf8', // indigo
-  '#4ade80', // lime
-  '#f87171', // red
-  '#38bdf8', // sky
-]
+const CHART_COLORS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `var(--series-${n})`)
 
 const MONTHS = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -331,7 +318,7 @@ function TrendChart({
                     y={padY + plotH - prevIncomeHeight}
                     width={barWidth * 0.8}
                     height={prevIncomeHeight}
-                    fill="#94a3b8"
+                    fill="var(--text-3)"
                     opacity={0.6}
                     className={styles.trendBar}
                   >
@@ -344,7 +331,7 @@ function TrendChart({
                   y={padY + plotH - incomeHeight}
                   width={barWidth * 0.8}
                   height={incomeHeight}
-                  fill="#34d399"
+                  fill="var(--series-1)"
                   className={styles.trendBar}
                 >
                   <title>{`${d.month} Income: ${d.income.toFixed(0)}`}</title>
@@ -355,7 +342,7 @@ function TrendChart({
                   y={padY + plotH - expenseHeight}
                   width={barWidth * 0.8}
                   height={expenseHeight}
-                  fill="#f472b6"
+                  fill="var(--series-2)"
                   className={styles.trendBar}
                 >
                   <title>{`${d.month} Expenses: ${d.expenses.toFixed(0)}`}</title>
@@ -395,16 +382,16 @@ function TrendChart({
                 <line x1={x} y1={padY} x2={x} y2={padY + plotH} stroke="var(--surface-border)" strokeWidth="0.5" strokeDasharray="2,2" />
                 {/* Previous month income point */}
                 {showPrevMonthIncome && (
-                  <circle cx={x} cy={yPrevIncome} r="5" fill="#94a3b8" className={styles.dataPoint}>
+                  <circle cx={x} cy={yPrevIncome} r="5" fill="var(--text-3)" className={styles.dataPoint}>
                     <title>{`${d.month} Prev Income: ${d.prevMonthIncome.toFixed(0)}`}</title>
                   </circle>
                 )}
                 {/* Income point */}
-                <circle cx={x} cy={yIncome} r="5" fill="#34d399" className={styles.dataPoint}>
+                <circle cx={x} cy={yIncome} r="5" fill="var(--series-1)" className={styles.dataPoint}>
                   <title>{`${d.month} Income: ${d.income.toFixed(0)}`}</title>
                 </circle>
                 {/* Expense point */}
-                <circle cx={x} cy={yExpense} r="5" fill="#f472b6" className={styles.dataPoint}>
+                <circle cx={x} cy={yExpense} r="5" fill="var(--series-2)" className={styles.dataPoint}>
                   <title>{`${d.month} Expenses: ${d.expenses.toFixed(0)}`}</title>
                 </circle>
               </g>
@@ -443,7 +430,7 @@ function TrendChart({
           <polyline
             points={prevIncomePoints}
             fill="none"
-            stroke="#94a3b8"
+            stroke="var(--text-3)"
             strokeWidth="2"
             strokeDasharray="4,2"
             className={styles.trendLine}
@@ -453,7 +440,7 @@ function TrendChart({
         <polyline
           points={incomePoints}
           fill="none"
-          stroke="#34d399"
+          stroke="var(--series-1)"
           strokeWidth="2"
           className={styles.trendLine}
         />
@@ -461,7 +448,7 @@ function TrendChart({
         <polyline
           points={expensesPoints}
           fill="none"
-          stroke="#f472b6"
+          stroke="var(--series-2)"
           strokeWidth="2"
           className={styles.trendLine}
         />
@@ -474,14 +461,14 @@ function TrendChart({
           return (
             <g key={i}>
               {showPrevMonthIncome && (
-                <circle cx={x} cy={yPrevIncome} r="4" fill="#94a3b8" className={styles.dataPoint}>
+                <circle cx={x} cy={yPrevIncome} r="4" fill="var(--text-3)" className={styles.dataPoint}>
                   <title>{`${d.month} Prev Income: ${d.prevMonthIncome.toFixed(0)}`}</title>
                 </circle>
               )}
-              <circle cx={x} cy={yIncome} r="4" fill="#34d399" className={styles.dataPoint}>
+              <circle cx={x} cy={yIncome} r="4" fill="var(--series-1)" className={styles.dataPoint}>
                 <title>{`${d.month} Income: ${d.income.toFixed(0)}`}</title>
               </circle>
-              <circle cx={x} cy={yExpense} r="4" fill="#f472b6" className={styles.dataPoint}>
+              <circle cx={x} cy={yExpense} r="4" fill="var(--series-2)" className={styles.dataPoint}>
                 <title>{`${d.month} Expenses: ${d.expenses.toFixed(0)}`}</title>
               </circle>
             </g>
@@ -793,10 +780,9 @@ export default function Analytics(): ReactElement {
         <section className={styles.headerCard}>
           <div className={styles.headerContent}>
             <div className={styles.headerWithIcon}>
-              <span className={styles.emojiIcon}>📊</span>
               <div>
                 <Typography variant="h5" component="h1" className={styles.title}>
-                  Financial Analytics
+                  Financial analytics
                 </Typography>
                 <Typography variant="body2" component="p" className={styles.subtitle}>
                   Visualize your spending patterns and income sources
@@ -883,13 +869,13 @@ export default function Analytics(): ReactElement {
           ) : (
             <>
               <SummaryCard
-                title="Total Expenses"
+                title="Total expenses"
                 value={formatCurrency(totalExpenses)}
                 icon={Receipt}
                 variant="danger"
               />
               <SummaryCard
-                title="Total Income"
+                title="Total income"
                 value={formatCurrency(totalIncome)}
                 change={incomeChangeFromPrev}
                 changeLabel="vs prev month"
@@ -897,7 +883,7 @@ export default function Analytics(): ReactElement {
                 variant="success"
               />
               <SummaryCard
-                title="Net Savings"
+                title="Net savings"
                 value={formatCurrency(netSavings)}
                 change={savingsRate}
                 changeLabel="savings rate"
@@ -922,28 +908,28 @@ export default function Analytics(): ReactElement {
             <div className={styles.cardTitleGroup}>
               <Receipt size={20} className={styles.cardIcon} />
               <Typography variant="h6" component="h2" className={styles.cardTitle}>
-                Expenses by Category
+                Expenses by category
               </Typography>
             </div>
             <div className={styles.chartTypeToggle}>
               <button
                 className={`${styles.chartTypeBtn} ${expenseChartType === 'donut' ? styles.active : ''}`}
                 onClick={() => setExpenseChartType('donut')}
-                title="Donut Chart"
+                title="Donut chart"
               >
                 <PieChartIcon size={16} />
               </button>
               <button
                 className={`${styles.chartTypeBtn} ${expenseChartType === 'pie' ? styles.active : ''}`}
                 onClick={() => setExpenseChartType('pie')}
-                title="Pie Chart"
+                title="Pie chart"
               >
                 <PieChartIcon size={16} />
               </button>
               <button
                 className={`${styles.chartTypeBtn} ${expenseChartType === 'bar' ? styles.active : ''}`}
                 onClick={() => setExpenseChartType('bar')}
-                title="Bar Chart"
+                title="Bar chart"
               >
                 <BarChart3 size={16} />
               </button>
@@ -988,28 +974,28 @@ export default function Analytics(): ReactElement {
             <div className={styles.cardTitleGroup}>
               <Wallet size={20} className={styles.cardIcon} />
               <Typography variant="h6" component="h2" className={styles.cardTitle}>
-                Income by Source
+                Income by source
               </Typography>
             </div>
             <div className={styles.chartTypeToggle}>
               <button
                 className={`${styles.chartTypeBtn} ${incomeChartType === 'bar' ? styles.active : ''}`}
                 onClick={() => setIncomeChartType('bar')}
-                title="Bar Chart"
+                title="Bar chart"
               >
                 <BarChart3 size={16} />
               </button>
               <button
                 className={`${styles.chartTypeBtn} ${incomeChartType === 'donut' ? styles.active : ''}`}
                 onClick={() => setIncomeChartType('donut')}
-                title="Donut Chart"
+                title="Donut chart"
               >
                 <PieChartIcon size={16} />
               </button>
               <button
                 className={`${styles.chartTypeBtn} ${incomeChartType === 'pie' ? styles.active : ''}`}
                 onClick={() => setIncomeChartType('pie')}
-                title="Pie Chart"
+                title="Pie chart"
               >
                 <PieChartIcon size={16} />
               </button>
@@ -1054,7 +1040,7 @@ export default function Analytics(): ReactElement {
             <div className={styles.cardTitleGroup}>
               <LineChart size={20} className={styles.cardIcon} />
               <Typography variant="h6" component="h2" className={styles.cardTitle}>
-                Income vs Expenses Trend
+                Income vs expenses trend
               </Typography>
             </div>
             <div className={styles.trendControls}>
@@ -1062,21 +1048,21 @@ export default function Analytics(): ReactElement {
                 <button
                   className={`${styles.chartTypeBtn} ${trendChartType === 'line' ? styles.active : ''}`}
                   onClick={() => setTrendChartType('line')}
-                  title="Line Chart"
+                  title="Line chart"
                 >
                   <LineChart size={16} />
                 </button>
                 <button
                   className={`${styles.chartTypeBtn} ${trendChartType === 'bar' ? styles.active : ''}`}
                   onClick={() => setTrendChartType('bar')}
-                  title="Bar Chart"
+                  title="Bar chart"
                 >
                   <BarChart3 size={16} />
                 </button>
                 <button
                   className={`${styles.chartTypeBtn} ${trendChartType === 'point' ? styles.active : ''}`}
                   onClick={() => setTrendChartType('point')}
-                  title="Point Chart"
+                  title="Point chart"
                 >
                   <Circle size={16} />
                 </button>
@@ -1095,16 +1081,16 @@ export default function Analytics(): ReactElement {
           <div className={styles.trendLegend}>
             {showPrevMonthIncome && (
               <span className={styles.trendLegendItem}>
-                <span className={styles.trendDot} style={{ backgroundColor: '#94a3b8' }} />
-                Prev Month Income
+                <span className={styles.trendDot} style={{ backgroundColor: 'var(--text-3)' }} />
+                Prev month income
               </span>
             )}
             <span className={styles.trendLegendItem}>
-              <span className={styles.trendDot} style={{ backgroundColor: '#34d399' }} />
+              <span className={styles.trendDot} style={{ backgroundColor: 'var(--series-1)' }} />
               Income
             </span>
             <span className={styles.trendLegendItem}>
-              <span className={styles.trendDot} style={{ backgroundColor: '#f472b6' }} />
+              <span className={styles.trendDot} style={{ backgroundColor: 'var(--series-2)' }} />
               Expenses
             </span>
           </div>
@@ -1129,7 +1115,7 @@ export default function Analytics(): ReactElement {
             <div className={styles.cardTitleGroup}>
               <BarChart3 size={20} className={styles.cardIcon} />
               <Typography variant="h6" component="h2" className={styles.cardTitle}>
-                Category Breakdown
+                Category breakdown
               </Typography>
             </div>
           </header>

@@ -53,7 +53,7 @@
 .categoryBarFill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(135deg, #60a5fa, #2563eb);
+  background: var(--accent);
   transition: width 0.4s ease;
 }
 

@@ -681,7 +681,7 @@ export default function Profile({ session }: ProfileProps): ReactElement {
             <div className={styles.settingCard}>
             <div className={styles.settingHeader}>
               <span className={styles.textIcon}>Aa</span>
-              <span>Font Size</span>
+              <span>Font size</span>
             </div>
             <div className={styles.fontSizeOptions}>
               {FONT_SIZE_OPTIONS.map((option) => (
@@ -723,7 +723,7 @@ export default function Profile({ session }: ProfileProps): ReactElement {
           <div className={`${styles.settingCard} ${styles.incomePreferenceCard}`}>
             <div className={styles.settingHeader}>
               <Wallet size={20} />
-              <span>Income Preference</span>
+              <span>Income preference</span>
             </div>
             <div className={styles.incomePreferenceToggle}>
               {INCOME_MONTH_OPTIONS.map((option) => (
@@ -741,7 +741,7 @@ export default function Profile({ session }: ProfileProps): ReactElement {
             <div className={styles.incomePreferenceInfo}>
               <Info size={14} />
               <span>
-                Choose previous income if you receive salary. Otherwise, if you want to track income from your current month, choose current income option. Monthly Balance sheet will be updated accordingly.
+                Choose previous income if you receive salary. Otherwise, if you want to track income from your current month, choose current income option. Monthly balance sheet will be updated accordingly.
               </span>
             </div>
             </div>
@@ -750,7 +750,7 @@ export default function Profile({ session }: ProfileProps): ReactElement {
           <div className={`${styles.settingCard} ${styles.showHideInfoCard}`}>
             <div className={styles.settingHeader}>
               {showHideInfo === 'S' ? <Eye size={20} /> : <EyeOff size={20} />}
-              <span>Amount Visibility</span>
+              <span>Amount visibility</span>
             </div>
             <div className={styles.showHideInfoToggle}>
               {SHOW_HIDE_INFO_OPTIONS.map((option) => (
@@ -785,7 +785,7 @@ export default function Profile({ session }: ProfileProps): ReactElement {
           <div className={styles.sectionHeaderContent}>
             <Tag size={20} />
             <span>
-              Expense Categories
+              Expense categories
               <span className={styles.limitInline}> {categories.length}/{MAX_USER_CATEGORIES}</span>
             </span>
           </div>
@@ -802,7 +802,7 @@ export default function Profile({ session }: ProfileProps): ReactElement {
                 disabled={!canManageCategories || categoryLimitReached || categoryActionInFlight}
               >
                 <Plus size={16} />
-                <span>Add Category</span>
+                <span>Add category</span>
               </button>
               <button
                 type="button"
@@ -811,7 +811,7 @@ export default function Profile({ session }: ProfileProps): ReactElement {
                 disabled={!canManageCategories || categoryActionInFlight}
               >
                 <RefreshCw size={16} />
-                <span>Reset to Defaults</span>
+                <span>Reset to defaults</span>
               </button>
               <span className={styles.limitText}>{categories.length}/{MAX_USER_CATEGORIES}</span>
             </div>
@@ -954,7 +954,7 @@ export default function Profile({ session }: ProfileProps): ReactElement {
           <div className={styles.sectionHeaderContent}>
             <Wallet size={20} />
             <span>
-              Planned Expenses
+              Planned expenses
               <span className={styles.limitInline}> {expenses.length}/{MAX_USER_EXPENSES}</span>
             </span>
           </div>
@@ -971,7 +971,7 @@ export default function Profile({ session }: ProfileProps): ReactElement {
                 disabled={!canManageExpenses || expenseLimitReached || expenseActionInFlight || !hasActiveCategory}
               >
                 <Plus size={16} />
-                <span>Add Expense</span>
+                <span>Add expense</span>
               </button>
               <button
                 type="button"
@@ -980,7 +980,7 @@ export default function Profile({ session }: ProfileProps): ReactElement {
                 disabled={!canManageExpenses || expenseActionInFlight}
               >
                 <RefreshCw size={16} />
-                <span>Reset to Defaults</span>
+                <span>Reset to defaults</span>
               </button>
               <span className={styles.limitText}>{expenses.length}/{MAX_USER_EXPENSES}</span>
             </div>

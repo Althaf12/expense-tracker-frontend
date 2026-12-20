@@ -10,7 +10,6 @@
   box-shadow: var(--surface-card-shadow);
   padding: 1.5rem;
   border: 1px solid var(--surface-card-border);
-  backdrop-filter: blur(6px);
 }
 
 .summaryGrid {
@@ -50,7 +49,7 @@
 .metricValue {
   margin: 0;
   font-size: 2rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-strong);
 }
 
@@ -95,11 +94,11 @@
 }
 
 .trendPositive {
-  color: #16a34a;
+  color: var(--positive);
 }
 
 .trendNegative {
-  color: #dc2626;
+  color: var(--negative);
 }
 
 .trendNeutral {
@@ -163,7 +162,7 @@
 }
 
 .totalAmount {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-strong);
   background: var(--badge-soft-background);
   padding: 0.35rem 0.65rem;
@@ -177,16 +176,15 @@
   gap: 0.5rem;
   padding: 0.45rem 0.9rem;
   border-radius: 1.25rem;
-  background: linear-gradient(135deg, #60a5fa, #2563eb);
-  color: #071029;
-  font-weight: 700;
+  background: var(--accent);
+  color: var(--color-text-inverse);
+  font-weight: 600;
   text-decoration: none;
-  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.18);
+  box-shadow: none;
   transition: transform 0.12s ease;
 }
 
 .addButton:hover {
-  transform: translateY(-2px);
 }
 
 .placeholder {
@@ -206,7 +204,7 @@
 .progressFill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(135deg, #34d399, #059669);
+  background: var(--positive);
   transition: width 0.2s ease;
 }
 
@@ -312,7 +310,6 @@
 
 .dragHandle {
   font-size: 0.9rem;
-  letter-spacing: 0.3rem;
   color: var(--color-text-muted);
 }
 
@@ -365,7 +362,7 @@
 }
 
 .templateFooterAmount {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-strong);
 }
 
@@ -487,7 +484,6 @@
 
 .templateEmpty {
   color: var(--color-text-muted);
-  font-style: italic;
 }
 
 .categoryGraph {
@@ -534,7 +530,7 @@
 .categoryBarFill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(135deg, #60a5fa, #2563eb);
+  background: var(--accent);
   transition: width 0.25s ease;
 }
 
@@ -553,8 +549,6 @@
 
 .table thead {
   background: var(--surface-table-head);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 
 .table th,
@@ -609,7 +603,6 @@
   text-align: center;
   padding: 1.25rem;
   color: var(--table-empty-text);
-  font-style: italic;
 }
 
 .numeric {
@@ -626,7 +619,7 @@
   padding: 0.85rem 1rem;
   border-top: 1px solid var(--surface-table-border);
   color: var(--color-text-strong);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .table tfoot td.numeric {

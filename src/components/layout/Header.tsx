@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { User, LogOut, LogIn, Menu } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { LogIn, LogOut, User } from 'lucide-react'
 import type { SessionData } from '../../types/app'
 import { useTheme } from '../../context/ThemeContext'
 import { usePreferences } from '../../context/PreferencesContext'
 import ThemeToggle from './ThemeToggle'
 import InfoToggle, { type InfoMode } from './InfoToggle'
+import BrandMark from './BrandMark'
+import { navItems } from './navItems'
 import styles from './Header.module.css'
 
 type HeaderProps = {
   session: SessionData | null
   onLogout?: () => void
-  onToggleSidebar?: () => void
-  sidebarOpen?: boolean
   isMobile?: boolean
   isGuest?: boolean
   onSignIn?: () => void
@@ -23,16 +23,18 @@ const getInitial = (session: SessionData | null): string => {
   return source.charAt(0).toUpperCase() || 'U'
 }
 
-export default function Header({ session, onLogout, onToggleSidebar, sidebarOpen = false, isGuest = false, onSignIn }: HeaderProps): ReactElement {
+const titleFor = (path: string): string => {
+  if (path.startsWith('/profile')) return 'Profile'
+  return navItems.find((item) => path.startsWith(item.to))?.label ?? 'Expense Tracker'
+}
+
+export default function Header({ session, onLogout, isMobile = false, isGuest = false, onSignIn }: HeaderProps): ReactElement {
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef<HTMLDivElement | null>(null)
   const navigate = useNavigate()
+  const location = useLocation()
   const { theme, setTheme } = useTheme()
   const { showHideInfo, setShowHideInfo } = usePreferences()
-
-  const handleInfoToggle = (mode: InfoMode) => {
-    setShowHideInfo(mode === 'show' ? 'S' : 'H')
-  }
 
   useEffect(() => {
     const handleClickAway = (event: MouseEvent) => {
@@ -40,11 +42,8 @@ export default function Header({ session, onLogout, onToggleSidebar, sidebarOpen
         setOpen(false)
       }
     }
-
     document.addEventListener('mousedown', handleClickAway)
-    return () => {
-      document.removeEventListener('mousedown', handleClickAway)
-    }
+    return () => document.removeEventListener('mousedown', handleClickAway)
   }, [])
 
   const goToProfile = () => {
@@ -57,90 +56,71 @@ export default function Header({ session, onLogout, onToggleSidebar, sidebarOpen
     onLogout?.()
   }
 
-  const handleLogin = () => {
-    setOpen(false)
-    // Open login modal
-    onSignIn?.()
-  }
-
   return (
     <header className={styles.header}>
       <div className={styles.left}>
-        {onToggleSidebar ? (
-          <button
-            type="button"
-            className={`${styles.menuButton} ${sidebarOpen ? styles.menuButtonActive : ''}`.trim()}
-            aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
-            aria-expanded={sidebarOpen}
-            aria-controls="primary-sidebar"
-            onClick={onToggleSidebar}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
-        ) : null}
-        <div className={styles.brand}>
-          <Link to="/dashboard" className={styles.logoLink}>
-            <img src="/expense_tracker.webp" alt="Expense Tracker logo" className={styles.logo} />
+        {isMobile && (
+          <Link to="/dashboard" aria-label="Dashboard" className={styles.mark}>
+            <BrandMark size={28} />
           </Link>
-          <Link to="/dashboard" className={styles.brandLink}>
-            <span className={styles.brandTitle}>Expense Tracker</span>
-            <span className={styles.brandSubtitle}>Powered by Eternivity</span>
-          </Link>
-        </div>
+        )}
+        <h1 className={styles.title}>{titleFor(location.pathname)}</h1>
+        {isGuest && <span className={styles.guest}>Guest</span>}
       </div>
 
-      <nav className={styles.actions}>
-        <InfoToggle 
-          mode={showHideInfo === 'H' ? 'hide' : 'show'} 
-          onToggle={handleInfoToggle} 
-          className={styles.headerInfoToggle} 
+      <div className={styles.actions}>
+        <InfoToggle
+          mode={showHideInfo === 'H' ? 'hide' : 'show'}
+          onToggle={(mode: InfoMode) => setShowHideInfo(mode === 'show' ? 'S' : 'H')}
         />
-        <ThemeToggle theme={theme} onToggle={setTheme} className={styles.headerThemeToggle} />
+        <ThemeToggle theme={theme} onToggle={setTheme} />
         {isGuest && (
-          <button type="button" className={styles.signInButton} onClick={handleLogin}>
-            🔐 Sign In
+          <button type="button" className={styles.signIn} onClick={() => onSignIn?.()}>
+            <LogIn size={16} strokeWidth={1.5} />
+            <span>Sign in</span>
           </button>
         )}
         {!session ? (
-          <Link to="/" className={styles.authLink}>
-            Login
+          <Link to="/" className={styles.signIn}>
+            Sign in
           </Link>
         ) : (
-          <div
-            ref={wrapperRef}
-            className={`${styles.profileWrapper} ${open ? styles.profileWrapperOpen : ''}`.trim()}
-          >
+          <div ref={wrapperRef} className={styles.profile}>
             <button
               type="button"
-              className={styles.profileButton}
+              className={styles.avatar}
               aria-haspopup="true"
               aria-expanded={open}
-              onClick={() => setOpen((prev) => !prev)}
+              aria-label="Account"
+              onClick={() => setOpen((previous) => !previous)}
             >
-              {session?.profileImageUrl ? (
-                <img src={session.profileImageUrl} alt={session.username ?? session.userId} className={styles.avatarImg} />
+              {session.profileImageUrl ? (
+                <img src={session.profileImageUrl} alt="" />
               ) : (
                 getInitial(session)
               )}
             </button>
-
-            <div className={styles.menu} role="menu">
-              <button type="button" className={styles.menuItem} onClick={goToProfile}>
-                <User size={16} />
-                <span>Profile</span>
-              </button>
-              {!isGuest && (
-                <button type="button" className={styles.menuItem} onClick={handleLogout}>
-                  <LogOut size={16} />
-                  <span>Logout</span>
+            {open && (
+              <div className={styles.menu} role="menu">
+                <div className={styles.who}>
+                  <strong>{isGuest ? 'Guest' : session.username}</strong>
+                  {!isGuest && session.email && <small>{session.email}</small>}
+                </div>
+                <button type="button" role="menuitem" className={styles.menuItem} onClick={goToProfile}>
+                  <User size={16} strokeWidth={1.5} />
+                  Profile
                 </button>
-              )}
-            </div>
+                {!isGuest && (
+                  <button type="button" role="menuitem" className={styles.menuItem} onClick={handleLogout}>
+                    <LogOut size={16} strokeWidth={1.5} />
+                    Sign out
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         )}
-      </nav>
+      </div>
     </header>
   )
 }

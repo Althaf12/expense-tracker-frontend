@@ -42,7 +42,7 @@ export default function LoginRequired({ feature }: LoginRequiredProps): ReactEle
         <div className={styles.iconWrapper}>
           <Lock className={styles.icon} size={48} />
         </div>
-        <h1 className={styles.title}>Authentication Required</h1>
+        <h1 className={styles.title}>Authentication required</h1>
         <p className={styles.message}>
           {feature
             ? `You need to sign in to access ${feature}.`

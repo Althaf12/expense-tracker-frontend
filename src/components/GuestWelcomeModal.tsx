@@ -1,4 +1,5 @@
 import { useState, useEffect, type ReactElement } from 'react'
+import { TriangleAlert, UserRound } from 'lucide-react'
 import styles from './GuestWelcomeModal.module.css'
 import { getRegistrationUrl } from '../auth'
 
@@ -44,38 +45,34 @@ export default function GuestWelcomeModal({ isGuest, onSignIn }: GuestWelcomeMod
     <div className={styles.overlay}>
       <div className={styles.modal}>
         <div className={styles.iconContainer}>
-          <span className={styles.icon}>👋</span>
+          <span className={styles.icon}><UserRound size={20} strokeWidth={1.5} /></span>
         </div>
         
-        <h2 className={styles.title}>Welcome to Expense Tracker</h2>
+        <h2 className={styles.title}>You are using Expense Tracker as a guest</h2>
         
         <p className={styles.message}>
-          Expense Tracker is being opened in <strong>Guest User</strong> mode. 
-          If you have already registered, click on <strong>Sign In</strong>. 
-          If you want to explore things without login, then you can continue as a guest user.
+          Look around with demo data, no account needed. If you already have an Eternivity account, sign in to see
+          your own records.
         </p>
         
         <p className={styles.warning}>
-          <span className={styles.warningIcon}>⚠️</span>
-          <em>Any modification done in guest mode will be reset after the browser is closed.</em>
+          <TriangleAlert size={16} strokeWidth={1.5} className={styles.warningIcon} />
+          <span>Changes made as a guest are cleared when you close the browser.</span>
         </p>
 
-        <p className={styles.registerMessage}>
-          If you haven't registered, please register for Eternivity and avail all the services.
-        </p>
-        
         <div className={styles.actions}>
           <button type="button" className={styles.signInButton} onClick={handleSignIn}>
-            🔐 Sign In
+            Sign in
           </button>
           <button type="button" className={styles.continueButton} onClick={handleContinue}>
-            🚀 Continue as Guest
+            Continue as guest
           </button>
         </div>
 
         <div className={styles.registerSection}>
+          <span className={styles.registerMessage}>No account yet?</span>
           <button type="button" className={styles.registerButton} onClick={handleRegister}>
-            📝 Register for Eternivity
+            Create one on Eternivity
           </button>
         </div>
       </div>

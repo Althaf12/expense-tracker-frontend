@@ -1312,10 +1312,9 @@ export default function ExpensesOperations(): ReactElement {
         <section className={styles.card}>
           <header className={styles.cardHeader}>
             <div className={styles.headerWithIcon}>
-              <span className={styles.emojiIcon}>💸</span>
               <div>
                 <Typography variant="h5" component="h2" className={styles.title}>
-                  Expense Explorer
+                  Expense explorer
                 </Typography>
                 <Typography variant="body2" component="p" className={styles.subtitle}>
                   Review and manage expense entries.
@@ -1477,7 +1476,7 @@ export default function ExpensesOperations(): ReactElement {
 
             <button className={styles.primaryButton} type="submit" disabled={loading}>
               <Search size={16} />
-              {loading ? 'Loading…' : 'Load Expenses'}
+              {loading ? 'Loading…' : 'Load expenses'}
             </button>
           </form>
 
@@ -1685,11 +1684,11 @@ export default function ExpensesOperations(): ReactElement {
                           className={styles.primaryButton}
                           onClick={() => (addingInline ? cancelInlineAdd() : beginInlineAdd())}
                         >
-                          {addingInline ? 'Close' : 'Add Expense'}
+                          {addingInline ? 'Close' : 'Add expense'}
                         </button>
                         {filtersApplied && (
                           <button type="button" className={styles.clearFilterBtn} onClick={clearFilters} title="Clear all filters">
-                            Clear Filters
+                            Clear filters
                           </button>
                         )}
                         {sortConfig.field && (
@@ -1699,7 +1698,7 @@ export default function ExpensesOperations(): ReactElement {
                             setCurrentPage(0)
                             if (lastQuery) void loadExpenses(lastQuery.mode, lastQuery.payload, 0, pageSize, buildExpenseServerParams(tableFilters, newSort))
                           }} title="Clear sort">
-                            Clear Sort
+                            Clear sort
                           </button>
                         )}
                       </div>
@@ -1809,7 +1808,7 @@ export default function ExpensesOperations(): ReactElement {
                       </td>
                       <td className={styles.actions}>
                         <button type="button" onClick={() => void confirmInlineAdd()} disabled={savingInlineAdd}>
-                          {savingInlineAdd ? 'Adding...' : 'Confirm'}
+                          {savingInlineAdd ? 'Adding…' : 'Confirm'}
                         </button>
                         <button type="button" onClick={cancelInlineAdd} disabled={savingInlineAdd}>
                           Cancel
@@ -2215,10 +2214,9 @@ export default function ExpensesOperations(): ReactElement {
         <section className={styles.card}>
           <header className={styles.cardHeader}>
             <div className={styles.headerWithIcon}>
-              <span className={styles.emojiIcon}>➕</span>
               <div>
                 <Typography variant="h5" component="h2" className={styles.title}>
-                  Add Expense
+                  Add expense
                 </Typography>
                 <Typography variant="body2" component="p" className={styles.subtitle}>
                   Record a new expense entry.
@@ -2307,7 +2305,7 @@ export default function ExpensesOperations(): ReactElement {
 
             <div className={styles.formActions}>
               <button className={styles.primaryButton} type="submit" disabled={addingForm}>
-                {addingForm ? 'Adding...' : 'Add Expense'}
+                {addingForm ? 'Adding…' : 'Add expense'}
               </button>
               <button className={styles.secondaryButton} type="button" onClick={resetForm} disabled={addingForm}>
                 Clear

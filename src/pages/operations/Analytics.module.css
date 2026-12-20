@@ -83,7 +83,7 @@
 .timeSelect:focus {
   outline: none;
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--input-focus-outline);
+  box-shadow: none;
 }
 
 .dropdownTrigger {
@@ -110,7 +110,7 @@
 .dropdownTrigger:focus {
   outline: none;
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--input-focus-outline);
+  box-shadow: none;
 }
 
 .dropdownList {
@@ -169,7 +169,7 @@
 .dateInput:focus {
   outline: none;
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--input-focus-outline);
+  box-shadow: none;
 }
 
 /* Summary Cards Grid */
@@ -196,18 +196,18 @@
 }
 
 .summaryCardSuccess .summaryIcon {
-  background: rgba(52, 211, 153, 0.15);
-  color: #34d399;
+  background: color-mix(in srgb, var(--positive) 15%, transparent);
+  color: var(--positive);
 }
 
 .summaryCardDanger .summaryIcon {
-  background: rgba(244, 114, 182, 0.15);
-  color: #f472b6;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--accent);
 }
 
 .summaryCardWarning .summaryIcon {
-  background: rgba(251, 191, 36, 0.15);
-  color: #fbbf24;
+  background: color-mix(in srgb, var(--warning) 15%, transparent);
+  color: var(--warning);
 }
 
 .summaryIcon {
@@ -230,8 +230,6 @@
 .summaryTitle {
   font-size: 0.8rem;
   color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 
 .summaryValue {
@@ -252,11 +250,11 @@
 }
 
 .summaryChange.positive {
-  color: #34d399;
+  color: var(--positive);
 }
 
 .summaryChange.negative {
-  color: #f472b6;
+  color: var(--accent);
 }
 
 /* Cards */
@@ -314,7 +312,7 @@
   color: var(--color-text-muted);
   border-radius: 0.375rem;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: color 150ms var(--ease), background-color 150ms var(--ease), border-color 150ms var(--ease), opacity 150ms var(--ease), transform 150ms var(--ease);
 }
 
 .chartTypeBtn:hover {
@@ -383,7 +381,6 @@
 .legendMore {
   font-size: 0.8rem;
   color: var(--color-text-muted);
-  font-style: italic;
   padding-top: 0.25rem;
 }
 
@@ -399,7 +396,6 @@
 
 .pieSegment:hover {
   opacity: 0.85;
-  transform: scale(1.02);
 }
 
 .donutCenter {
@@ -780,7 +776,7 @@
 
 .spinner {
   animation: spin 1s linear infinite;
-  color: var(--primary-color, #3b82f6);
+  color: var(--primary-color, var(--accent));
 }
 
 @keyframes spin {
@@ -790,4 +786,69 @@
   to {
     transform: rotate(360deg);
   }
+}
+/* ── Unslop: figure cards are numbers, not icon tiles ──────────────────── */
+.summaryIcon {
+  display: none;
+}
+
+.cardIcon {
+  color: var(--text-3);
+}
+
+/* ── Unslop: controls on one size, weights 400–500 ─────────────────────── */
+.primaryButton,
+.secondaryButton,
+.addButton {
+  height: 36px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.primaryButton:hover:not(:disabled),
+.addButton:hover:not(:disabled) {
+  background: var(--accent-primary-strong);
+}
+
+/* Loading a month is a quiet action; adding an entry is the main one */
+.filterRow .primaryButton {
+  justify-self: end;
+  width: auto;
+  background: transparent;
+  border: 1px solid var(--hairline-strong);
+  color: var(--text-1);
+}
+
+.filterRow .primaryButton:hover:not(:disabled) {
+  background: var(--raised);
+}
+
+.card,
+.section,
+.panel {
+  border-radius: 12px;
+}
+
+.table th {
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.table input,
+.table select {
+  font-weight: 400;
+}
+
+.summaryValue {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }

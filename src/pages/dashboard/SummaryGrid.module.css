@@ -1,113 +1,64 @@
 .summaryCard {
-  padding: 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  position: relative;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  animation: fadeSlideIn 0.4s ease forwards;
-  opacity: 0;
-}
-
-.summaryCard:nth-child(1) { animation-delay: 0s; }
-.summaryCard:nth-child(2) { animation-delay: 0.1s; }
-.summaryCard:nth-child(3) { animation-delay: 0.2s; }
-.summaryCard:nth-child(4) { animation-delay: 0.3s; }
-
-.summaryCard:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
-}
-
-@keyframes fadeSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.emojiIcon {
-  position: absolute;
-  top: 0.75rem;
-  right: 1rem;
-  font-size: 4rem;
-  line-height: 1;
-  opacity: 0.6;
-  pointer-events: none;
-  z-index: 0;
-  transform: translate(6%, -6%);
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.12));
-}
-
-/* keep all main content above the background emoji */
-.summaryCard > :not(.emojiIcon) {
-  position: relative;
-  z-index: 1;
+  gap: 8px;
+  padding: 20px;
 }
 
 .summaryHeader {
   display: flex;
-  flex-direction: row;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 0.5rem;
+  gap: 8px;
 }
 
 .metricLabel {
   margin: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--color-text-muted);
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: var(--text-2);
 }
 
 .metricSubtitle {
   margin: 0;
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
+  font-size: 12px;
+  color: var(--text-3);
   text-align: right;
 }
 
 .metricValue {
-  margin: 0;
-  font-size: 2.4rem;
-  font-weight: 700;
-  color: var(--color-text-strong);
-  transition: color 0.2s ease;
+  margin: 0 !important;
+  font-family: var(--font-mono) !important;
+  font-size: 26px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .metricFooter {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 8px;
   flex-wrap: wrap;
+  min-height: 20px;
 }
 
 .metricHint {
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
+  font-size: 12px;
+  color: var(--text-3);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 640px) {
   .summaryCard {
-    padding: 1rem;
-  }
-  .emojiIcon {
-    font-size: 3.2rem;
-    top: 0.5rem;
-    right: 0.75rem;
-    opacity: 0.6;
+    padding: 16px;
   }
 
   .metricValue {
-    font-size: 1.6rem;
-  }
-
-  .metricLabel {
-    font-size: 0.85rem;
+    font-size: 20px !important;
   }
 }
-

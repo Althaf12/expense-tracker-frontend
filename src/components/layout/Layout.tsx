@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type ReactElement } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { useEffect, useState, type ReactElement } from 'react'
+import { Outlet } from 'react-router-dom'
 import type { SessionData } from '../../types/app'
 import Header from './Header'
 import Sidebar from './Sidebar'
+import BottomNav from './BottomNav'
 import Footer from './Footer'
 import styles from './Layout.module.css'
 
@@ -26,114 +27,46 @@ const readCollapsedState = (): boolean => {
   }
 }
 
+const PHONE_QUERY = '(max-width: 960px)'
+
 export default function Layout({ session, onLogout, isGuest = false, onSignIn }: LayoutProps): ReactElement {
   const [collapsed, setCollapsed] = useState<boolean>(readCollapsedState)
-  const [isMobile, setIsMobile] = useState<boolean>(false)
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false)
-  const location = useLocation()
-  const _skipFirstLocationClose = useRef(true)
+  const [isMobile, setIsMobile] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.matchMedia(PHONE_QUERY).matches,
+  )
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        window.localStorage.setItem(SIDEBAR_STATE_KEY, collapsed ? '1' : '0')
-      } catch {
-        /* ignore storage issues */
-      }
+    try {
+      window.localStorage.setItem(SIDEBAR_STATE_KEY, collapsed ? '1' : '0')
+    } catch {
+      /* ignore storage issues */
     }
   }, [collapsed])
 
   useEffect(() => {
-    if (typeof window === 'undefined') {
-      return
-    }
-    const mediaQuery = window.matchMedia('(max-width: 960px)')
-    const updateMatches = () => {
-      setIsMobile(mediaQuery.matches)
-    }
-    updateMatches()
-    mediaQuery.addEventListener('change', updateMatches)
-    return () => {
-      mediaQuery.removeEventListener('change', updateMatches)
-    }
+    const mediaQuery = window.matchMedia(PHONE_QUERY)
+    const update = () => setIsMobile(mediaQuery.matches)
+    update()
+    mediaQuery.addEventListener('change', update)
+    return () => mediaQuery.removeEventListener('change', update)
   }, [])
 
   useEffect(() => {
-    if (!isMobile) {
-      setMobileSidebarOpen(false)
-    }
-  }, [isMobile])
-
-  useEffect(() => {
-    if (typeof document !== 'undefined') {
-      document.documentElement.classList.toggle('sidebar-collapsed', collapsed && !isMobile)
-      document.documentElement.classList.toggle('sidebar-mobile-open', isMobile && mobileSidebarOpen)
-    }
-  }, [collapsed, isMobile, mobileSidebarOpen])
-
-  // Close mobile sidebar on navigation (after the route changes).
-  // Skip the first run to avoid closing immediately on initial mount.
-  useEffect(() => {
-    if (_skipFirstLocationClose.current) {
-      _skipFirstLocationClose.current = false
-      return
-    }
-    if (isMobile && mobileSidebarOpen) {
-      setMobileSidebarOpen(false)
-    }
-  }, [location.pathname])
-
-  const toggleSidebar = () => {
-    if (isMobile) {
-      setMobileSidebarOpen((previous) => !previous)
-    } else {
-      setCollapsed((previous) => !previous)
-    }
-  }
-
-  const closeMobileSidebar = () => {
-    if (isMobile) {
-      setMobileSidebarOpen(false)
-    }
-  }
+    document.documentElement.classList.toggle('sidebar-collapsed', collapsed && !isMobile)
+    document.documentElement.classList.toggle('is-phone', isMobile)
+  }, [collapsed, isMobile])
 
   return (
-    <div className={`${styles.appRoot} ${collapsed && !isMobile ? styles.collapsed : ''}`.trim()}>
-      <Header
-        session={session}
-        onLogout={onLogout}
-        onToggleSidebar={toggleSidebar}
-        sidebarOpen={isMobile ? mobileSidebarOpen : !collapsed}
-        isMobile={isMobile}
-        isGuest={isGuest}
-        onSignIn={onSignIn}
-      />
-      <div
-        className={`${styles.body} ${collapsed && !isMobile ? styles.bodyCollapsed : ''} ${
-          isMobile && mobileSidebarOpen ? styles.bodyMobileOpen : ''
-        }`.trim()}
-      >
-        <div
-          className={`${styles.sidebarWrapper} ${
-            isMobile ? styles.sidebarWrapperMobile : ''
-          } ${isMobile && mobileSidebarOpen ? styles.sidebarWrapperActive : ''}`.trim()}
-        >
-          <Sidebar
-            collapsed={!isMobile && collapsed}
-            onToggle={toggleSidebar}
-            isMobile={isMobile}
-            mobileOpen={mobileSidebarOpen}
-            onClose={closeMobileSidebar}
-          />
-        </div>
-        {isMobile && mobileSidebarOpen && (
-          <div className={styles.sidebarOverlay} onClick={closeMobileSidebar} aria-hidden="true" />
-        )}
-        <main className={styles.main}>
+    <div className={`${styles.appRoot} ${isMobile ? styles.phone : ''}`.trim()}>
+      {!isMobile && <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((previous) => !previous)} />}
+      <div className={styles.column}>
+        <Header session={session} onLogout={onLogout} isMobile={isMobile} isGuest={isGuest} onSignIn={onSignIn} />
+        <main className={styles.main} id="main">
           <Outlet />
         </main>
+        {!isMobile && <Footer />}
       </div>
-      <Footer />
+      {isMobile && <BottomNav />}
     </div>
   )
 }

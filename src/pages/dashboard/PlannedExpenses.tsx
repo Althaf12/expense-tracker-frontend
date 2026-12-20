@@ -75,7 +75,7 @@ export default function PlannedExpenses({
         <header className={styles.cardHeader}>
           <div>
             <Typography variant="h5" component="h2" className={styles.cardTitle}>
-              Planned Expenses
+              Planned expenses
             </Typography>
             <Typography variant="body2" component="p" className={styles.cardSubtitle}>
                   Drag categories to prioritise and track their monthly status.
@@ -100,10 +100,9 @@ export default function PlannedExpenses({
     <section className={styles.card} aria-live="polite">
       <header className={styles.cardHeader}>
         <div className={localStyles.headerWithIcon}>
-          <span className={localStyles.emojiIcon}>📋</span>
           <div>
             <Typography variant="h5" component="h2" className={styles.cardTitle}>
-              Planned Expenses
+              Planned expenses
             </Typography>
             <Typography variant="body2" component="p" className={styles.cardSubtitle}>
               Drag categories to prioritise and track their monthly status.
@@ -121,7 +120,7 @@ export default function PlannedExpenses({
             <Settings size={15} />
             Manage
           </button>
-          <button type="button" className={localStyles.resetButton} onClick={handleResetMonthlyStatus} disabled={visibleTemplates.length === 0}>
+          <button type="button" className={localStyles.resetButton} onClick={handleResetMonthlyStatus} disabled={visibleTemplates.length === 0} aria-label="Reset month">
             <RefreshCw size={16} />
             Reset month
           </button>
@@ -153,7 +152,7 @@ export default function PlannedExpenses({
           <div className={localStyles.plannedTableContainer} role="group" aria-label="Planned expenses grouped by category">
             <div className={localStyles.gridHeader}>
               <div className={localStyles.gridHeaderCell}>Category</div>
-              <div className={localStyles.gridHeaderCell}>Planned Expenses</div>
+              <div className={localStyles.gridHeaderCell}>Planned expenses</div>
             </div>
 
             <div className={localStyles.gridBody}>

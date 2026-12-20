@@ -556,7 +556,7 @@ export default function useDashboardData() {
     return formatter.format(new Date(previousContext.year, previousContext.month - 1))
   }, [incomeMonth, month, year, previousContext.month, previousContext.year])
 
-  const getTrendHint = (trend: TrendSummary | null) => (trend && trend.percentage !== null ? 'vs previous month' : 'Insufficient data')
+  const getTrendHint = (trend: TrendSummary | null) => (trend && trend.percentage !== null ? 'vs last month' : 'No data for last month')
 
   // `renderTrend` is a presentational helper (returns JSX with CSS classes)
   // and should live in the presentational component (`Dashboard.tsx`).

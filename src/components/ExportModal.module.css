@@ -137,7 +137,7 @@
 .input:focus {
   outline: none;
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--input-focus-outline);
+  box-shadow: none;
 }
 
 .input:disabled {
