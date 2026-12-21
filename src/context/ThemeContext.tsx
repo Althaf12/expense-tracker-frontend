@@ -54,16 +54,8 @@ const getPreferredTheme = (): Theme => {
   } catch {
     /* ignore storage issues */
   }
-  if (typeof window !== 'undefined' && window.matchMedia) {
-    try {
-      if (window.matchMedia('(prefers-color-scheme: light)').matches) {
-        return 'light'
-      }
-    } catch {
-      /* ignore media query issues */
-    }
-  }
-  return 'dark'
+  // No saved choice: the light look is the default
+  return 'light'
 }
 
 type ThemeProviderProps = PropsWithChildren<{
