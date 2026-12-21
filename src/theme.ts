@@ -13,33 +13,33 @@ const buildPalette = (mode: PaletteMode) => {
   if (mode === 'light') {
     return {
       mode,
-      primary: { main: '#2747c9', light: '#4f6bdc', dark: '#1c3599' },
-      secondary: { main: '#16a34a' },
-      error: { main: '#dc2626' },
-      success: { main: '#16a34a' },
-      background: { default: '#fafafa', paper: '#ffffff' },
-      text: { primary: '#171717', secondary: '#525252' },
-      divider: 'rgba(23,23,23,0.08)',
+      primary: { main: '#13795b', light: '#2f9474', dark: '#0d5c45' },
+      secondary: { main: '#c4402c' },
+      error: { main: '#c4402c' },
+      success: { main: '#13795b' },
+      background: { default: '#f2f6f3', paper: '#ffffff' },
+      text: { primary: '#10211b', secondary: '#45574f' },
+      divider: 'rgba(16,33,27,0.09)',
     }
   }
 
   return {
     mode,
-    primary: { main: '#8ea6ff', light: '#b4c3ff', dark: '#6d86e8' },
-    secondary: { main: '#4cc38a' },
-    error: { main: '#e5484d' },
-    success: { main: '#4cc38a' },
-    background: { default: '#0f0f11', paper: '#17171a' },
-    text: { primary: '#ededf0', secondary: '#a5a5ad' },
-    divider: 'rgba(237,237,240,0.08)',
+    primary: { main: '#4fd1a0', light: '#86e3bf', dark: '#2fae80' },
+    secondary: { main: '#ff7a66' },
+    error: { main: '#ff7a66' },
+    success: { main: '#4fd1a0' },
+    background: { default: '#0b1512', paper: '#12201b' },
+    text: { primary: '#e8f1ec', secondary: '#a6b8af' },
+    divider: 'rgba(232,241,236,0.08)',
   }
 }
 
 const baseTypography = {
-  fontFamily: '"Instrument Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif',
-  h1: { fontWeight: 500, fontSize: '2.4615rem', lineHeight: 1.15 },
-  h2: { fontWeight: 500, fontSize: '1.8462rem', lineHeight: 1.25 },
-  h3: { fontWeight: 500, fontSize: '1.5385rem', lineHeight: 1.3 },
+  fontFamily: '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif',
+  h1: { fontWeight: 600, fontSize: '2.4615rem', lineHeight: 1.15 },
+  h2: { fontWeight: 600, fontSize: '1.8462rem', lineHeight: 1.25 },
+  h3: { fontWeight: 600, fontSize: '1.5385rem', lineHeight: 1.3 },
   h4: { fontWeight: 500, fontSize: '1.2308rem', lineHeight: 1.3 },
   body1: { fontSize: '1.0769rem', lineHeight: 1.65 },
   body2: { fontSize: '1rem', lineHeight: 1.6 },

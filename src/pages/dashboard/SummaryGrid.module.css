@@ -1,38 +1,43 @@
-.summaryCard {
+/*
+ * The passbook card: the headline figure on the left, ruled ledger lines on the right,
+ * divided by the double margin rule of a passbook page.
+ */
+.passbook {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 0;
+  margin-bottom: 16px;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.lead {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 20px;
+  padding: 24px 28px;
+  min-width: 0;
 }
 
-.summaryHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
+.period {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--text-3);
 }
 
-.metricLabel {
+.leadLabel {
   margin: 0;
-  font-size: 13px !important;
-  font-weight: 400 !important;
+  font-size: 15px;
+  font-weight: 500;
   color: var(--text-2);
 }
 
-.metricSubtitle {
-  margin: 0;
-  font-size: 12px;
-  color: var(--text-3);
-  text-align: right;
-}
-
-.metricValue {
-  margin: 0 !important;
-  font-family: var(--font-mono) !important;
-  font-size: 26px !important;
-  font-weight: 500 !important;
-  line-height: 1.2 !important;
-  letter-spacing: -0.02em;
+.leadValue {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 44px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   color: var(--text-1);
   white-space: nowrap;
@@ -40,25 +45,170 @@
   text-overflow: ellipsis;
 }
 
-.metricFooter {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  min-height: 20px;
+.leadHint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text-3);
 }
 
-.metricHint {
+.compare {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+/* Income is the track, spending fills it */
+.bar {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--positive) 32%, transparent);
+  overflow: hidden;
+}
+
+.barEmpty {
+  background: var(--raised);
+}
+
+.barFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 6px;
+  background: var(--negative);
+  transition: width 500ms var(--ease);
+}
+
+.barLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-top: 8px;
   font-size: 12px;
   color: var(--text-3);
 }
 
-@media (max-width: 640px) {
-  .summaryCard {
-    padding: 16px;
+.barLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.keyIn,
+.keyOut {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.keyIn {
+  background: color-mix(in srgb, var(--positive) 32%, transparent);
+}
+
+.keyOut {
+  background: var(--negative);
+}
+
+.barNote {
+  margin-left: auto;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ruled lines with a double margin rule on their left edge */
+.ledger {
+  margin: 0;
+  padding: 12px 28px;
+  border-left: 3px double color-mix(in srgb, var(--negative) 45%, transparent);
+  background: color-mix(in srgb, var(--raised) 45%, transparent);
+  display: grid;
+  align-content: center;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 60px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hairline-strong);
+}
+
+.line:last-child {
+  border-bottom: 0;
+}
+
+.line dt {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-1);
+}
+
+.line dt small {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.line dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+  white-space: nowrap;
+}
+
+.positive {
+  color: var(--positive) !important;
+}
+
+.negative {
+  color: var(--negative) !important;
+}
+
+@media (max-width: 900px) {
+  .passbook {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .metricValue {
-    font-size: 20px !important;
+  .ledger {
+    border-left: 0;
+    border-top: 3px double color-mix(in srgb, var(--negative) 45%, transparent);
+  }
+}
+
+@media (max-width: 640px) {
+  .lead {
+    padding: 20px;
+  }
+
+  .ledger {
+    padding: 4px 20px;
+  }
+
+  .leadValue {
+    font-size: 34px;
+  }
+
+  .line {
+    min-height: 56px;
+  }
+
+  .line dd {
+    font-size: 15px;
+  }
+
+  .barNote {
+    margin-left: 0;
+    width: 100%;
   }
 }
