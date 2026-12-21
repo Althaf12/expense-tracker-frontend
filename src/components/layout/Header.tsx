@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { LogIn, LogOut, User } from 'lucide-react'
+import { LayoutGrid, LogIn, LogOut, User } from 'lucide-react'
+import { MAIN_SITE_URL } from '../../auth/config'
 import type { SessionData } from '../../types/app'
 import { useTheme } from '../../context/ThemeContext'
 import { usePreferences } from '../../context/PreferencesContext'
@@ -110,6 +111,10 @@ export default function Header({ session, onLogout, isMobile = false, isGuest = 
                   <User size={16} strokeWidth={1.5} />
                   Profile
                 </button>
+                <a role="menuitem" className={styles.menuItem} href={MAIN_SITE_URL}>
+                  <LayoutGrid size={16} strokeWidth={1.5} />
+                  All Eternivity apps
+                </a>
                 {!isGuest && (
                   <button type="button" role="menuitem" className={styles.menuItem} onClick={handleLogout}>
                     <LogOut size={16} strokeWidth={1.5} />

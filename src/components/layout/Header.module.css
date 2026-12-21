@@ -139,6 +139,7 @@
   background: none;
   color: var(--text-2);
   font: 400 14px/1 var(--font-sans);
+  text-decoration: none;
   cursor: pointer;
 }
 
