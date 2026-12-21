@@ -238,7 +238,8 @@
 .card {
   background: var(--surface-card);
   border-radius: 0.75rem;
-  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.55);
+  box-shadow: var(--surface-card-shadow);
+  border: 1px solid var(--hairline);
   padding: 1.5rem;
   border: 1px solid rgba(255, 255, 255, 0.03);
 }
@@ -904,4 +905,53 @@
 .table input,
 .table select {
   font-weight: 400;
+}
+
+/* Columns may shrink below their tables' width (tables scroll inside instead) */
+.columns {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.rightColumn {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phones: title above its total and Add button; each category above its estimates */
+@media (max-width: 600px) {
+  .cardHeader {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .headerRight {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .card {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .gridHeader {
+    display: none;
+  }
+
+  .categoryRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .categoryCell {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+    border-right: 0;
+    background: var(--raised);
+  }
 }

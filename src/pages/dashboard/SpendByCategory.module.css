@@ -67,3 +67,83 @@
     font-size: 2.5rem;
   }
 }
+
+/* Pocket diary: the month's spending as one ribbon of category colours */
+.ribbonWrap {
+  margin: 4px 0 16px;
+}
+
+.ribbon {
+  display: flex;
+  gap: 3px;
+  height: 28px;
+}
+
+.slice {
+  flex-basis: 0;
+  min-width: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: opacity 150ms var(--ease), transform 150ms var(--ease);
+}
+
+.slice:hover,
+.slice:focus-visible {
+  transform: scaleY(1.15);
+}
+
+.sliceDim {
+  opacity: 0.3;
+}
+
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.readout strong {
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.share {
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--raised);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--text-1);
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.nameCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rowActive td {
+  background: var(--surface-table-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slice:hover,
+  .slice:focus-visible {
+    transform: none;
+  }
+}

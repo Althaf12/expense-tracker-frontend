@@ -57,6 +57,8 @@ export default function PlannedExpenses({
   loading = false,
 }: Props): ReactElement {
   const [collapsed, setCollapsed] = useState(false)
+  // Expenses ticked on this visit get the stamp animation; ones already paid just show it
+  const [justPaid, setJustPaid] = useState<Set<string>>(() => new Set())
   const [manageOpen, setManageOpen] = useState(false)
 
   // Auto-collapse when all planned expenses are paid, auto-expand when any are unpaid
@@ -189,20 +191,27 @@ export default function PlannedExpenses({
                             const saving = templateSaving[expenseId] === true
                             const statusLabel = saving ? 'Saving…' : checked ? 'Paid' : 'Mark paid'
                             return (
-                              <li key={expenseId} className={localStyles.plannedExpenseItem}>
+                              <li key={expenseId} className={`${localStyles.plannedExpenseItem} ${checked ? localStyles.isPaid : ''}`}>
                                 <div className={localStyles.plannedExpenseInfo}>
                                   <span className={localStyles.plannedExpenseName}>{expense.userExpenseName}</span>
                                   <span className={localStyles.plannedExpenseAmount}>{formatCurrency(Number(expense.amount ?? 0))}</span>
                                 </div>
-                                <label className={localStyles.plannedCheckboxLabel}>
+                                <label className={`${localStyles.plannedCheckboxLabel} ${checked ? localStyles.paidLabel : ''}`}>
                                   <input
                                     type="checkbox"
                                     checked={checked}
                                     disabled={checked || saving}
-                                    onChange={() => handleTemplateMarkPaid(expense)}
+                                    onChange={() => {
+                                      setJustPaid((set) => new Set(set).add(expenseId))
+                                      handleTemplateMarkPaid(expense)
+                                    }}
                                     aria-label={`Mark ${expense.userExpenseName} as paid for this month`}
                                   />
-                                  <span>{statusLabel}</span>
+                                  {checked ? (
+                                    <span className={`${localStyles.stamp} ${justPaid.has(expenseId) ? localStyles.stampIn : ''}`}>Paid</span>
+                                  ) : (
+                                    <span>{statusLabel}</span>
+                                  )}
                                 </label>
                               </li>
                             )

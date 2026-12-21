@@ -452,3 +452,57 @@
   padding: 0;
   font-weight: 500;
 }
+
+/* Pocket diary: rounder cards, pill buttons */
+.card {
+  border-radius: 20px;
+}
+
+.secondaryButton,
+.addButton,
+.clearButton {
+  border-radius: 999px;
+}
+
+/* Titles keep one line; the actions move under them when space runs out.
+   Only side by side: on phones the header is a column, where a basis would become a height. */
+@media (min-width: 601px) {
+  .cardHeader {
+    flex-wrap: wrap;
+  }
+
+  .cardHeader > :first-child {
+    flex: 1 1 240px;
+    min-width: 0;
+  }
+}
+
+/* Phones: stacked headers sit on the left (the rule above centres them otherwise) */
+@media (max-width: 600px) {
+  .cardHeader {
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+
+  .card {
+    border-radius: 20px;
+  }
+}
+
+/* Phones: the count on the left, the buttons together on the right */
+@media (max-width: 600px) {
+  .headerActions {
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .headerActions > .cardBadge {
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .cardHeader > .cardBadge {
+    align-self: flex-start;
+  }
+}

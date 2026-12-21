@@ -165,3 +165,19 @@
     color: var(--text-1);
   }
 }
+
+.title {
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .title {
+    font-size: 15px;
+    min-width: 0;
+  }
+
+  .guest {
+    padding: 0 6px;
+    font-size: 11px;
+  }
+}

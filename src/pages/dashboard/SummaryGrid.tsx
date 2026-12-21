@@ -4,6 +4,7 @@ import local from './SummaryGrid.module.css'
 import type { TrendSummary } from './types'
 import Skeleton from '../../components/Skeleton'
 import { spendShare } from './passbook'
+import { useCountUp } from './useCountUp'
 
 type Props = {
   loading?: boolean
@@ -22,10 +23,29 @@ type Props = {
   renderTrend: (t: TrendSummary | null) => ReactElement | null
 }
 
-/**
- * The month as a passbook page: what is left to spend after planned payments, the ruled lines
- * that make it up, and a bar of spending against income.
- */
+/** The violet "This month" card, drawn like a bank card, holding what is left to spend. */
+function MoneyCard({ label, value, hint, format }: { label: string; value: number | null; hint: string; format: (v: number) => string }) {
+  const shown = useCountUp(value ?? 0)
+  return (
+    <div className={local.moneyCard}>
+      <div className={local.cardTop}>
+        <span className={local.cardPeriod}>{label}</span>
+        <span className={local.chip} aria-hidden="true" />
+      </div>
+      <p className={local.cardLabel}>Left to spend</p>
+      {value === null ? (
+        <Skeleton size="large" />
+      ) : (
+        <p className={local.cardValue} aria-label={format(value)}>
+          <span aria-hidden="true">{format(shown)}</span>
+        </p>
+      )}
+      <p className={local.cardHint}>{hint}</p>
+    </div>
+  )
+}
+
+/** The month at a glance: the money card, four figures, and spending against income. */
 export default function SummaryGrid({
   label,
   totalBalance,
@@ -41,108 +61,93 @@ export default function SummaryGrid({
   renderTrend,
   loading = false,
 }: Props): ReactElement {
-  if (loading) {
-    return (
-      <section className={`${styles.card} ${local.passbook}`} aria-busy="true" aria-label={`${label} summary`}>
-        <div className={local.lead}>
-          <p className={local.period}>{label}</p>
-          <h2 className={local.leadLabel}>Left to spend</h2>
-          <Skeleton size="large" />
-        </div>
-        <dl className={local.ledger}>
-          {['Balance today', 'Still to pay', 'Income', 'Spent'].map((name) => (
-            <div key={name} className={local.line}>
-              <dt>{name}</dt>
-              <dd>
-                <Skeleton size="small" />
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-    )
-  }
-
   const bar = spendShare(preferredIncomeTotal, currentMonthExpenseTotal)
   const barNote = bar.empty
     ? 'No income or spending yet this month'
     : bar.over > 0
       ? `${formatCurrency(bar.over)} more spent than earned`
       : `${Math.round(bar.share * 100)}% of income spent`
-  const out = (v: number) => (v > 0 ? `\u2212${formatCurrency(v)}` : formatCurrency(v))
-  const inc = (v: number) => (v > 0 ? `+${formatCurrency(v)}` : formatCurrency(v))
+
+  const tiles = [
+    { key: 'balance', name: 'Balance today', value: totalBalance, hint: 'In your bank', tone: local.toneBalance },
+    { key: 'due', name: 'Still to pay', value: unpaidPlannedExpensesTotal, hint: 'Planned, not yet paid', tone: local.toneDue },
+    {
+      key: 'income',
+      name: 'Income',
+      value: preferredIncomeTotal,
+      hint: (
+        <>
+          {incomeMonthLabel !== label && <span>{incomeMonthLabel}</span>}
+          {renderTrend(incomeTrend)} {getTrendHint(incomeTrend)}
+        </>
+      ),
+      tone: local.toneIncome,
+    },
+    {
+      key: 'spent',
+      name: 'Spent',
+      value: currentMonthExpenseTotal,
+      hint: (
+        <>
+          {renderTrend(expenseTrend)} {getTrendHint(expenseTrend)}
+        </>
+      ),
+      tone: local.toneSpent,
+    },
+  ]
 
   return (
-    <section className={`${styles.card} ${local.passbook}`} aria-label={`${label} summary`}>
-      <div className={local.lead}>
-        <p className={local.period}>{label}</p>
-        <h2 className={local.leadLabel}>Left to spend</h2>
-        <p className={`${local.leadValue} ${totalAfterDueBalance < 0 ? local.negative : ''}`}>
-          {formatCurrency(totalAfterDueBalance)}
-        </p>
-        <p className={local.leadHint}>
-          {unpaidPlannedExpensesTotal > 0
-            ? `After the ${formatCurrency(unpaidPlannedExpensesTotal)} still to pay`
-            : 'Nothing planned is left to pay'}
-        </p>
+    <section className={local.summary} aria-label={`${label} summary`} aria-busy={loading || undefined}>
+      <MoneyCard
+        label={label}
+        value={loading ? null : totalAfterDueBalance}
+        hint={
+          loading
+            ? '\u00a0'
+            : unpaidPlannedExpensesTotal > 0
+              ? `After the ${formatCurrency(unpaidPlannedExpensesTotal)} still to pay`
+              : 'Nothing planned is left to pay'
+        }
+        format={formatCurrency}
+      />
 
-        <div className={local.compare}>
-          <div
-            className={`${local.bar} ${bar.empty ? local.barEmpty : ''}`}
-            role="img"
-            aria-label={`Spent ${formatCurrency(currentMonthExpenseTotal)} of ${formatCurrency(preferredIncomeTotal)} income. ${barNote}`}
-          >
-            <span className={local.barFill} style={{ width: `${bar.share * 100}%` }} />
+      <div className={`${styles.card} ${local.panel}`}>
+        <dl className={local.tiles}>
+          {tiles.map((t) => (
+            <div key={t.key} className={`${local.tile} ${t.tone}`}>
+              <dt>
+                <i className={local.dot} aria-hidden="true" />
+                {t.name}
+              </dt>
+              <dd className={local.tileValue}>{loading ? <Skeleton size="small" /> : formatCurrency(t.value)}</dd>
+              <dd className={local.tileHint}>{loading ? '\u00a0' : t.hint}</dd>
+            </div>
+          ))}
+        </dl>
+
+        {!loading && (
+          <div className={local.compare}>
+            <div
+              className={`${local.bar} ${bar.empty ? local.barEmpty : ''}`}
+              role="img"
+              aria-label={`Spent ${formatCurrency(currentMonthExpenseTotal)} of ${formatCurrency(preferredIncomeTotal)} income. ${barNote}`}
+            >
+              <span className={local.barFill} style={{ width: `${bar.share * 100}%` }} />
+            </div>
+            <div className={local.barLegend}>
+              <span>
+                <i className={local.keyOut} aria-hidden="true" />
+                Spent
+              </span>
+              <span>
+                <i className={local.keyIn} aria-hidden="true" />
+                Income
+              </span>
+              <span className={`${local.barNote} ${bar.over > 0 ? local.over : ''}`}>{barNote}</span>
+            </div>
           </div>
-          <div className={local.barLegend}>
-            <span>
-              <i className={local.keyOut} aria-hidden="true" />
-              Spent
-            </span>
-            <span>
-              <i className={local.keyIn} aria-hidden="true" />
-              Income
-            </span>
-            <span className={`${local.barNote} ${bar.over > 0 ? local.negative : ''}`}>{barNote}</span>
-          </div>
-        </div>
+        )}
       </div>
-
-      <dl className={local.ledger}>
-        <div className={local.line}>
-          <dt>
-            Balance today
-            <small>In your bank</small>
-          </dt>
-          <dd>{formatCurrency(totalBalance)}</dd>
-        </div>
-        <div className={local.line}>
-          <dt>
-            Still to pay
-            <small>Planned, not yet paid</small>
-          </dt>
-          <dd className={unpaidPlannedExpensesTotal > 0 ? local.negative : undefined}>{out(unpaidPlannedExpensesTotal)}</dd>
-        </div>
-        <div className={local.line}>
-          <dt>
-            Income
-            <small>
-              {incomeMonthLabel !== label && `${incomeMonthLabel} · `}
-              {renderTrend(incomeTrend)} {getTrendHint(incomeTrend)}
-            </small>
-          </dt>
-          <dd className={local.positive}>{inc(preferredIncomeTotal)}</dd>
-        </div>
-        <div className={local.line}>
-          <dt>
-            Spent
-            <small>
-              {renderTrend(expenseTrend)} {getTrendHint(expenseTrend)}
-            </small>
-          </dt>
-          <dd className={currentMonthExpenseTotal > 0 ? local.negative : undefined}>{out(currentMonthExpenseTotal)}</dd>
-        </div>
-      </dl>
     </section>
   )
 }

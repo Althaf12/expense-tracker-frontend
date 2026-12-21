@@ -29,6 +29,10 @@ const titleFor = (path: string): string => {
   return navItems.find((item) => path.startsWith(item.to))?.label ?? 'Expense Tracker'
 }
 
+/** Phones have room for a short title only */
+const SHORT_TITLES: Record<string, string> = { 'Next month estimates': 'Estimates', 'Monthly balance': 'Balance' }
+const shortTitle = (title: string): string => SHORT_TITLES[title] ?? title
+
 export default function Header({ session, onLogout, isMobile = false, isGuest = false, onSignIn }: HeaderProps): ReactElement {
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef<HTMLDivElement | null>(null)
@@ -65,7 +69,7 @@ export default function Header({ session, onLogout, isMobile = false, isGuest = 
             <BrandMark size={28} />
           </Link>
         )}
-        <h1 className={styles.title}>{titleFor(location.pathname)}</h1>
+        <h1 className={styles.title}>{isMobile ? shortTitle(titleFor(location.pathname)) : titleFor(location.pathname)}</h1>
         {isGuest && <span className={styles.guest}>Guest</span>}
       </div>
 

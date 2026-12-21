@@ -1,9 +1,10 @@
 import { Typography } from '@mui/material'
-import type { ReactElement } from 'react'
+import { useMemo, useState, type ReactElement } from 'react'
 import { X } from 'lucide-react'
 import styles from './Dashboard.shared.module.css'
 import localStyles from './SpendByCategory.module.css'
 import Skeleton from '../../components/Skeleton'
+import { categoryColors } from './categoryColors'
 
 type CategoryEntry = { name: string; total: number }
 
@@ -30,6 +31,13 @@ export default function SpendByCategory({
   formatCurrency,
   loading = false,
 }: Props): ReactElement {
+  // Colours follow the category name, so filtering the table never repaints anything
+  const colors = useMemo(() => categoryColors(categorySummary.map((c) => c.name)), [categorySummary])
+  const [active, setActive] = useState<string | null>(null)
+  const spent = categorySummary.filter((c) => c.total > 0)
+  const spentTotal = spent.reduce((sum, c) => sum + c.total, 0)
+  const activeEntry = active ? spent.find((c) => c.name === active) : undefined
+
   if (loading) {
     return (
       <section className={styles.card}>
@@ -70,6 +78,41 @@ export default function SpendByCategory({
         </div>
         <span className={styles.cardBadge}>{filteredCategorySummary.length} items</span>
       </header>
+      {spentTotal > 0 && (
+        <div className={localStyles.ribbonWrap}>
+          <div className={localStyles.ribbon} role="group" aria-label="Spending by category this month">
+            {spent.map((c) => (
+              <button
+                key={c.name}
+                type="button"
+                className={`${localStyles.slice} ${active && active !== c.name ? localStyles.sliceDim : ''}`}
+                style={{ flexGrow: c.total, background: colors.get(c.name) }}
+                onMouseEnter={() => setActive(c.name)}
+                onMouseLeave={() => setActive(null)}
+                onFocus={() => setActive(c.name)}
+                onBlur={() => setActive(null)}
+                onClick={() => setActive((a) => (a === c.name ? null : c.name))}
+                aria-label={`${c.name}: ${formatCurrency(c.total)}, ${Math.round((c.total / spentTotal) * 100)}% of spending`}
+              />
+            ))}
+          </div>
+          <p className={localStyles.readout} aria-live="polite">
+            {activeEntry ? (
+              <>
+                <i className={localStyles.dot} style={{ background: colors.get(activeEntry.name) }} aria-hidden="true" />
+                <strong>{activeEntry.name}</strong>
+                <span>{formatCurrency(activeEntry.total)}</span>
+                <span className={localStyles.share}>{Math.round((activeEntry.total / spentTotal) * 100)}%</span>
+              </>
+            ) : (
+              <>
+                <strong>{formatCurrency(spentTotal)}</strong>
+                <span>across {spent.length} {spent.length === 1 ? 'category' : 'categories'}</span>
+              </>
+            )}
+          </p>
+        </div>
+      )}
       {categorySummary.length === 0 ? (
         <Typography variant="body2" component="p" className={styles.placeholder}>
           No category spend recorded.
@@ -122,15 +165,25 @@ export default function SpendByCategory({
                   return filteredCategorySummary.map((entry) => {
                     const pct = Math.round((entry.total / max) * 100)
                     return (
-                      <tr key={entry.name}>
-                        <td>{entry.name}</td>
+                      <tr
+                        key={entry.name}
+                        className={active === entry.name ? localStyles.rowActive : undefined}
+                        onMouseEnter={() => setActive(entry.name)}
+                        onMouseLeave={() => setActive(null)}
+                      >
+                        <td>
+                          <span className={localStyles.nameCell}>
+                            <i className={localStyles.dot} style={{ background: colors.get(entry.name) }} aria-hidden="true" />
+                            {entry.name}
+                          </span>
+                        </td>
                         <td className={styles.numeric}>
                           <div className={localStyles.categoryBar} aria-hidden>
                             <div className={localStyles.categoryBarHeader}>
                               <div className={localStyles.categoryBarValue}>{formatCurrency(entry.total)}</div>
                             </div>
                             <div className={localStyles.categoryBarTrack}>
-                              <div className={localStyles.categoryBarFill} style={{ width: `${pct}%` }} />
+                              <div className={localStyles.categoryBarFill} style={{ width: `${pct}%`, background: colors.get(entry.name) }} />
                             </div>
                           </div>
                         </td>
