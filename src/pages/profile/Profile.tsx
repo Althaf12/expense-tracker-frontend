@@ -41,6 +41,7 @@ import {
   deleteUserExpense,
 } from '../../api'
 import styles from './Profile.module.css'
+import FeatureSettings from './FeatureSettings'
 import Skeleton from '../../components/Skeleton'
 import { friendlyErrorMessage } from '../../utils/format'
 
@@ -772,6 +773,8 @@ export default function Profile({ session }: ProfileProps): ReactElement {
               </span>
             </div>
           </div>
+
+          <FeatureSettings userId={userId} />
         </div>
       </section>
 

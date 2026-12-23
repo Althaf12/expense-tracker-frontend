@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite --port 5176",
     "build": "vite build",
-    "preview": "vite preview --port 5176"
+    "preview": "vite preview --port 5176",
+    "test": "vitest run"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -28,6 +29,7 @@
     "postcss": "^8.5.6",
     "tailwindcss": "^4.1.16",
     "typescript": "^5.9.3",
-    "vite": "^7.1.12"
+    "vite": "^7.1.12",
+    "vitest": "^3.2.7"
   }
 }

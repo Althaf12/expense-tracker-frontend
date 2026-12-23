@@ -14,6 +14,7 @@ import { useAppDataContext } from '../../context/AppDataContext'
 import { friendlyErrorMessage } from '../../utils/format'
 import { usePreferences } from '../../context/PreferencesContext'
 import styles from './MonthlyBalance.module.css'
+import m from '../../components/MobileTable.module.css'
 import Skeleton from '../../components/Skeleton'
 import Pagination from '../../components/Pagination'
 
@@ -211,8 +212,8 @@ export default function MonthlyBalance(): ReactElement {
 
       <section className={styles.tableContainer}>
         <div className={styles.tableWrapper}>
-          <table className={styles.table}>
-            <thead>
+          <table className={`${styles.table} ${m.mt}`}>
+            <thead className={m.plainHead}>
               <tr>
                 <th className={styles.serialCol}>#</th>
                 <th className={styles.monthCol}>
@@ -251,13 +252,15 @@ export default function MonthlyBalance(): ReactElement {
                   const isEditing = editingRowId === rowId
 
                   return (
-                    <tr key={rowId} className={isEditing ? styles.editingRow : ''}>
-                      <td className={styles.serialCell}>{balance.serial}</td>
-                      <td className={styles.monthCell}>
+                    <tr key={rowId} className={`${isEditing ? `${styles.editingRow} ${m.editing}` : ''} ${m.row}`}>
+                      <td className={`${styles.serialCell} ${m.hide}`}>{balance.serial}</td>
+                      <td className={`${styles.monthCell} ${m.title}`}>
                         {typeof balance.month === 'number' ? (MONTHS[balance.month - 1] ?? String(balance.month)) : String(balance.month ?? '-')}
+                        <span className={m.cap}> {balance.year}</span>
                       </td>
-                      <td className={styles.yearCell}>{balance.year}</td>
-                      <td className={styles.amountCell}>
+                      <td className={`${styles.yearCell} ${m.hide}`}>{balance.year}</td>
+                      <td className={`${styles.amountCell} ${m.meta}`}>
+                        <span className={m.cap}>Opening </span>
                         {isEditing ? (
                           <input
                             type="number"
@@ -273,7 +276,8 @@ export default function MonthlyBalance(): ReactElement {
                           formatCurrency(balance.openingBalance ?? 0)
                         )}
                       </td>
-                      <td className={styles.amountCell}>
+                      <td className={`${styles.amountCell} ${m.amount}`}>
+                        <span className={m.cap}>Closing </span>
                         {isEditing ? (
                           <input
                             type="number"
@@ -289,13 +293,13 @@ export default function MonthlyBalance(): ReactElement {
                           formatCurrency(balance.closingBalance ?? 0)
                         )}
                       </td>
-                      <td className={`${styles.changeCell} ${getNetChangeClass(balance.openingBalance, balance.closingBalance)}`}>
+                      <td className={`${styles.changeCell} ${getNetChangeClass(balance.openingBalance, balance.closingBalance)} ${m.meta}`}>
                         <span className={styles.changeCellContent}>
                           {getNetChangeIcon(balance.openingBalance, balance.closingBalance)}
                           {getNetChange(balance.openingBalance, balance.closingBalance)}
                         </span>
                       </td>
-                      <td className={styles.actionsCell}>
+                      <td className={`${styles.actionsCell} ${m.end}`}>
                         {isEditing ? (
                           <div className={styles.editActions}>
                             <button

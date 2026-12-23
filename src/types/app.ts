@@ -33,6 +33,11 @@ export type Expense = {
   netExpenseAmount?: number
   /** Sum of all completed adjustments for this expense */
   totalAdjustments?: number
+  /** Tag names, alphabetical (signed-in users only) */
+  tags?: string[]
+  receiptCount?: number
+  /** Posted by a recurring expense */
+  recurring?: boolean
 }
 
 // Removed ExpenseCategory type; use UserExpenseCategory everywhere
@@ -80,6 +85,8 @@ export type UserPreferences = {
   theme: ThemeCode
   incomeMonth: IncomeMonth
   showHideInfo: ShowHideInfo
+  /** Y: email when a budget reaches 80% or 100% in a month */
+  budgetEmail?: 'Y' | 'N'
   lastUpdateTmstp?: string
 }
 
@@ -166,6 +173,10 @@ export type ExpenseServerParams = {
   filterAmountValue?: number
   filterDateType?: 'Date' | 'Month' | 'Year'
   filterDateValue?: string
+  /** Exact tag name, case ignored */
+  filterTag?: string
+  /** true: only with a receipt; false: only without */
+  filterHasReceipt?: boolean
 }
 
 export type IncomeServerParams = {
@@ -379,4 +390,142 @@ export type IncomeEstimate = {
   lastUpdateTmstp?: string
   month: string
   year: number
+}
+
+// ============================================================================
+// Budgets, recurring expenses, rules, tags, receipts, goals, insights
+// ============================================================================
+
+export type BudgetState = 'NONE' | 'OK' | 'NEAR' | 'OVER'
+
+export type BudgetItem = {
+  categoryId: number
+  categoryName: string
+  limit: number | null
+  spent: number
+  /** Sum of the category's active planned expenses, or null */
+  suggested: number | null
+  state: BudgetState
+}
+
+export type BudgetMonth = {
+  year: number
+  month: number
+  items: BudgetItem[]
+  totalLimit: number
+  totalSpent: number
+}
+
+export type Frequency = 'MONTHLY' | 'WEEKLY' | 'YEARLY'
+
+export type RecurringRequest = {
+  name: string
+  amount: number
+  categoryId: number
+  frequency: Frequency
+  dayOfMonth?: number | null
+  /** 1 (Monday) to 7 */
+  dayOfWeek?: number | null
+  monthOfYear?: number | null
+  startDate: string
+  endDate?: string | null
+  active?: boolean
+}
+
+export type RecurringItem = {
+  id: number
+  name: string
+  amount: number
+  categoryId: number
+  categoryName: string | null
+  frequency: Frequency
+  dayOfMonth: number | null
+  dayOfWeek: number | null
+  monthOfYear: number | null
+  startDate: string
+  endDate: string | null
+  active: boolean
+  nextDate: string | null
+  monthlyAmount: number
+}
+
+export type RecurringList = { items: RecurringItem[]; monthlyTotal: number }
+
+export type CategoryRule = {
+  id: number
+  keyword: string
+  categoryId: number
+  categoryName: string
+  learned: boolean
+}
+
+/** A rule learned from changing an expense's category; previousCategoryId lets Undo restore an older rule */
+export type LearnedRule = CategoryRule & { previousCategoryId: number | null }
+
+export type TagSummary = {
+  name: string
+  count: number
+  total: number
+  firstDate: string
+  lastDate: string
+}
+
+export type Receipt = {
+  id: number
+  expenseId: number
+  contentType: string
+  sizeBytes: number
+  createdAt: string
+}
+
+export type GoalContribution = { id: number; amount: number; date: string; note: string | null }
+
+export type Goal = {
+  id: number
+  name: string
+  targetAmount: number
+  targetDate: string | null
+  saved: number
+  reached: boolean
+  perMonthNeeded: number | null
+  contributions: GoalContribution[]
+}
+
+export type CategoryChange = {
+  categoryId: number
+  categoryName: string
+  thisMonth: number
+  lastMonth: number
+  changePercent: number
+}
+
+export type Merchant = { name: string; total: number; count: number }
+
+export type ExpenseRef = { id: number; name: string; amount: number; date: string; categoryName: string | null }
+
+export type MonthInsights = {
+  year: number
+  month: number
+  totalThisMonth: number
+  totalLastMonth: number
+  categoryChanges: CategoryChange[]
+  topMerchants: Merchant[]
+  biggestExpense: ExpenseRef | null
+  subscriptionsMonthly: number
+  budgetsAtRisk: BudgetItem[]
+}
+
+export type YearReview = {
+  year: number
+  totalSpent: number
+  totalIncome: number
+  /** Share of income not spent, in percent; null without income */
+  savedPercent: number | null
+  expenseCount: number
+  /** Twelve totals, January first */
+  monthly: number[]
+  categories: { categoryId: number; categoryName: string | null; total: number }[]
+  topMerchants: Merchant[]
+  biggestExpense: ExpenseRef | null
+  topTags: { name: string; total: number; count: number }[]
 }

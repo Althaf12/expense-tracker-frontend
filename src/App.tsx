@@ -9,6 +9,12 @@ import ExpenseAdjustments from './pages/operations/ExpenseAdjustments'
 import Analytics from './pages/operations/Analytics'
 import NextMonthEstimates from './pages/operations/NextMonthEstimates'
 import Profile from './pages/profile/Profile'
+import Budgets from './pages/budgets/Budgets'
+import Subscriptions from './pages/subscriptions/Subscriptions'
+import Goals from './pages/goals/Goals'
+import YearReview from './pages/insights/YearReview'
+import Tags from './pages/tags/Tags'
+import Rules from './pages/rules/Rules'
 import {
   fetchExpensesByMonth as apiFetchExpensesByMonth,
   fetchIncomeLastYear as apiFetchIncomeLastYear,
@@ -399,6 +405,12 @@ export default function App(): ReactElement {
                   <Route path="/operations/adjustments" element={<ExpenseAdjustments />} />
                   <Route path="/operations/analytics" element={<Analytics />} />
                   <Route path="/profile" element={<Profile session={session} />} />
+                  <Route path="/budgets" element={<Budgets />} />
+                  <Route path="/subscriptions" element={<Subscriptions />} />
+                  <Route path="/goals" element={<Goals />} />
+                  <Route path="/insights" element={<YearReview />} />
+                  <Route path="/tags" element={<Tags />} />
+                  <Route path="/rules" element={<Rules />} />
                 </Route>
 
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />

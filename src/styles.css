@@ -376,3 +376,21 @@ html[data-theme='light'] select option {
 body {
   font-variant-numeric: tabular-nums;
 }
+
+/* Phones: one step smaller at every size setting (S 12px, M 13px, L 14px), and body text follows
+   the setting instead of a fixed 14px. !important outranks the inline size the setting writes. */
+@media (max-width: 640px) {
+  :root,
+  html[data-font-size='S'] {
+    font-size: 75% !important;
+  }
+  html[data-font-size='M'] {
+    font-size: 81.25% !important;
+  }
+  html[data-font-size='L'] {
+    font-size: 87.5% !important;
+  }
+  body {
+    font-size: 1rem;
+  }
+}

@@ -18,6 +18,7 @@ import {
   RefreshCcw,
   Eye,
   EyeOff,
+  Paperclip,
 } from 'lucide-react'
 import {
   addExpense,
@@ -30,7 +31,19 @@ import {
   updateExpense,
   fetchExpenseAdjustmentsByExpense,
   createExpenseAdjustment,
+  fetchTags,
+  apiErrorMessage,
 } from '../../api'
+import { useSearchParams } from 'react-router-dom'
+import type { LearnedRule } from '../../types/app'
+import TagInput from './TagInput'
+import ReceiptPicker from './ReceiptPicker'
+import ExpenseMarks from './ExpenseMarks'
+import ExpenseExtrasDialog from './ExpenseExtrasDialog'
+import FeatureFilters, { type ExtraFilters } from './FeatureFilters'
+import LearnedRuleBanner from './LearnedRuleBanner'
+import { useRuleSuggestion } from './useRuleSuggestion'
+import { attachReceipt } from './receipts'
 import type { Expense, UserExpenseCategory, PagedResponse, ExpenseAdjustment, AdjustmentType, ExpenseServerParams } from '../../types/app'
 import { useAppDataContext } from '../../context/AppDataContext'
 import { formatDate, parseAmount, friendlyErrorMessage } from '../../utils/format'
@@ -237,6 +250,18 @@ export default function ExpensesOperations(): ReactElement {
     reloadExpensesCache,
   } = useAppDataContext()
   const { formatCurrency } = usePreferences()
+  // Tags, receipts and rules are for signed-in users; guests keep today's page
+  const signedIn = !!session && !guestStore.isGuestUser(session.userId)
+  const [searchParams] = useSearchParams()
+  const [extraFilters, setExtraFilters] = useState<ExtraFilters>(() => ({ tag: searchParams.get('tag') ?? '', receipt: '' }))
+  const extraFiltersRef = useRef<ExtraFilters>(extraFilters)
+  extraFiltersRef.current = extraFilters
+  const [tagNames, setTagNames] = useState<string[]>([])
+  const [extrasExpense, setExtrasExpense] = useState<Expense | null>(null)
+  const [learnedRule, setLearnedRule] = useState<LearnedRule | null>(null)
+  const [formTags, setFormTags] = useState<string[]>([])
+  const [formReceipt, setFormReceipt] = useState<File | null>(null)
+  const [formCategoryPicked, setFormCategoryPicked] = useState(false)
 
   // Local active categories state — use the active-only API for operations UI so
   // profile page can still fetch/preview 'all' categories without affecting this view.
@@ -340,6 +365,8 @@ export default function ExpensesOperations(): ReactElement {
           year: defaultYear,
           page: 0,
           size: DEFAULT_PAGE_SIZE,
+          // A link from the Tags page (?tag=) opens the list already filtered
+          ...(!guestStore.isGuestUser(session.userId) && extraFiltersRef.current.tag ? { filterTag: extraFiltersRef.current.tag } : {}),
         })
         setResults(sortExpensesByDateDesc(response.content))
         setCurrentPage(response.page)
@@ -708,6 +735,14 @@ export default function ExpensesOperations(): ReactElement {
   const loadExpenses = async (mode: ViewMode, payload?: Record<string, unknown>, page: number = 0, size: number = pageSize, serverParams: ExpenseServerParams = {}) => {
     if (!session) return
     const userId = session.userId
+    if (!guestStore.isGuestUser(userId)) {
+      const extra = extraFiltersRef.current
+      serverParams = {
+        ...serverParams,
+        ...(extra.tag ? { filterTag: extra.tag } : {}),
+        ...(extra.receipt ? { filterHasReceipt: extra.receipt === 'with' } : {}),
+      }
+    }
     setLoading(true)
     setStatus({ type: 'loading', message: 'Fetching expenses...' })
 
@@ -944,7 +979,43 @@ export default function ExpensesOperations(): ReactElement {
   const resetForm = () => {
     setFormState(initialFormState)
     setCategoryDropdownOpen(false)
+    setFormTags([])
+    setFormReceipt(null)
+    setFormCategoryPicked(false)
   }
+
+  const loadTagNames = async () => {
+    if (!session || !signedIn) return
+    try {
+      setTagNames((await fetchTags(session.userId)).map((t) => t.name).sort((a, b) => a.localeCompare(b)))
+    } catch {
+      // suggestions only; the page works without them
+    }
+  }
+
+  useEffect(() => {
+    void loadTagNames()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session?.userId, signedIn])
+
+  const changeExtraFilters = (next: ExtraFilters) => {
+    extraFiltersRef.current = next
+    setExtraFilters(next)
+    setCurrentPage(0)
+    const sp = buildExpenseServerParams(tableFilters, sortConfig)
+    void loadExpenses(lastQuery?.mode ?? viewMode, lastQuery?.payload, 0, pageSize, sp)
+  }
+
+  // A category from the user's rules, while they have not chosen one themselves
+  useRuleSuggestion(session?.userId, signedIn, formState.expenseName, formCategoryPicked, (categoryId) => {
+    const match = activeCategories.find((c) => String(c.userExpenseCategoryId) === categoryId)
+    if (!match) return
+    setFormState((previous) => ({
+      ...previous,
+      categoryName: match.userExpenseCategoryName,
+      expenseCategoryId: String(match.userExpenseCategoryId),
+    }))
+  })
 
   const refreshAfterMutation = async () => {
     if (!session) return
@@ -1160,14 +1231,15 @@ export default function ExpensesOperations(): ReactElement {
     setSavingInlineEdit(true)
     setStatus({ type: 'loading', message: 'Updating expense...' })
     try {
-      await updateExpense({
+      const updated = (await updateExpense({
         expensesId,
         userId: session.userId,
         expenseAmount: numericAmount,
         expenseName: editingRowDraft.expenseName,
         expenseDate: editingRowDraft.expenseDate,
         userExpenseCategoryId: categoryIdToUse,
-      })
+      })) as { learnedRule?: LearnedRule } | null
+      if (updated?.learnedRule) setLearnedRule(updated.learnedRule)
       setStatus({ type: 'success', message: 'Expense updated.' })
       await refreshAfterMutation()
       cancelInlineEdit()
@@ -1240,14 +1312,28 @@ export default function ExpensesOperations(): ReactElement {
     setAddingForm(true)
     setStatus({ type: 'loading', message: 'Adding expense...' })
     try {
-      await addExpense({
+      const added = (await addExpense({
         userId: session.userId,
         userExpenseCategoryId: expenseCategoryId,
         expenseAmount: numericAmount,
         expenseDate,
         expenseName,
-      })
-      setStatus({ type: 'success', message: 'Expense added.' })
+        ...(signedIn && formTags.length ? { tags: formTags } : {}),
+      })) as { expensesId?: number } | null
+      let receiptProblem = ''
+      if (signedIn && formReceipt && added?.expensesId != null) {
+        try {
+          await attachReceipt(session.userId, added.expensesId, formReceipt)
+        } catch (receiptError) {
+          receiptProblem = apiErrorMessage(receiptError, 'The receipt could not be attached.')
+        }
+      }
+      setStatus(
+        receiptProblem
+          ? { type: 'error', message: `Expense added, but the receipt was not attached: ${receiptProblem}` }
+          : { type: 'success', message: 'Expense added.' },
+      )
+      if (formTags.length) void loadTagNames()
       await refreshAfterMutation()
       resetForm()
     } catch (error) {
@@ -1479,6 +1565,11 @@ export default function ExpensesOperations(): ReactElement {
               {loading ? 'Loading…' : 'Load expenses'}
             </button>
           </form>
+
+          {signedIn && <FeatureFilters value={extraFilters} tags={tagNames} onChange={changeExtraFilters} />}
+          {signedIn && learnedRule && session && (
+            <LearnedRuleBanner key={learnedRule.id} rule={learnedRule} userId={session.userId} onDone={() => setLearnedRule(null)} />
+          )}
 
           <div className={styles.tableContainer}>
               <table className={styles.table}>
@@ -1722,7 +1813,7 @@ export default function ExpensesOperations(): ReactElement {
                     </tr>
                   ) : (<>
                   {addingInline && inlineAddDraft && (
-                    <tr key="__inline_add">
+                    <tr key="__inline_add" className={`${styles.expenseRow} ${styles.editingRow}`}>
                       <td className={styles.date}>
                         <input
                           className={styles.inlineInput}
@@ -1795,6 +1886,7 @@ export default function ExpensesOperations(): ReactElement {
                           min="0"
                           step="0.01"
                           value={inlineAddDraft.expenseAmount}
+                          placeholder="Amount"
                           onChange={(e) => updateInlineAddDraft('expenseAmount', e.target.value)}
                         />
                       </td>
@@ -1807,11 +1899,13 @@ export default function ExpensesOperations(): ReactElement {
                         />
                       </td>
                       <td className={styles.actions}>
-                        <button type="button" onClick={() => void confirmInlineAdd()} disabled={savingInlineAdd}>
-                          {savingInlineAdd ? 'Adding…' : 'Confirm'}
+                        <button type="button" onClick={() => void confirmInlineAdd()} disabled={savingInlineAdd} title="Save" aria-label="Save">
+                          <Check size={15} aria-hidden />
+                          <span className={styles.actionLabel}>{savingInlineAdd ? 'Adding…' : 'Save'}</span>
                         </button>
-                        <button type="button" onClick={cancelInlineAdd} disabled={savingInlineAdd}>
-                          Cancel
+                        <button type="button" onClick={cancelInlineAdd} disabled={savingInlineAdd} title="Cancel" aria-label="Cancel">
+                          <X size={15} aria-hidden />
+                          <span className={styles.actionLabel}>Cancel</span>
                         </button>
                       </td>
                     </tr>
@@ -1831,7 +1925,7 @@ export default function ExpensesOperations(): ReactElement {
 
                       return (
                         <React.Fragment key={key}>
-                        <tr>
+                        <tr className={`${styles.expenseRow} ${isEditing ? styles.editingRow : ''}`}>
                           <td className={styles.date}>
                             {isEditing ? (
                               <input
@@ -1841,7 +1935,10 @@ export default function ExpensesOperations(): ReactElement {
                                 placeholder="Expense"
                               />
                             ) : (
-                              <span className={styles.cellText}>{expense.expenseName ?? expense.description ?? '-'}</span>
+                              <>
+                                <span className={styles.cellText} title={expense.expenseName ?? expense.description ?? undefined}>{expense.expenseName ?? expense.description ?? '-'}</span>
+                                {signedIn && <ExpenseMarks expense={expense} onOpen={() => setExtrasExpense(expense)} />}
+                              </>
                             )}
                           </td>
                           <td>
@@ -1916,6 +2013,7 @@ export default function ExpensesOperations(): ReactElement {
                                 min="0"
                                 step="0.01"
                                 value={draft?.expenseAmount ?? ''}
+                                placeholder="Amount"
                                 onChange={(event) => updateInlineDraft('expenseAmount', event.target.value)}
                               />
                             ) : expense.totalAdjustments && expense.totalAdjustments > 0 ? (
@@ -1955,30 +2053,38 @@ export default function ExpensesOperations(): ReactElement {
                           <td className={styles.actions}>
                             {isEditing ? (
                               <>
-                                <button type="button" onClick={() => void confirmInlineEdit(expense)} disabled={savingInlineEdit}>
-                                  {savingInlineEdit ? 'Saving...' : 'Confirm'}
+                                <button type="button" onClick={() => void confirmInlineEdit(expense)} disabled={savingInlineEdit} title="Save" aria-label="Save">
+                                  <Check size={15} aria-hidden />
+                                  <span className={styles.actionLabel}>{savingInlineEdit ? 'Saving…' : 'Save'}</span>
                                 </button>
-                                <button type="button" onClick={cancelInlineEdit} disabled={savingInlineEdit}>
-                                  Cancel
+                                <button type="button" onClick={cancelInlineEdit} disabled={savingInlineEdit} title="Cancel" aria-label="Cancel">
+                                  <X size={15} aria-hidden />
+                                  <span className={styles.actionLabel}>Cancel</span>
                                 </button>
                                 <button
                                   type="button"
-                                  className={styles.addAdjustmentBtn}
                                   onClick={() => openAdjustmentForm(key)}
-                                  title="Add refund or cashback"
+                                  title="Add a refund or cashback"
+                                  aria-label="Add a refund or cashback"
                                 >
-                                  <RefreshCcw size={14} />
-                                  Add Refund/Cashback
+                                  <RefreshCcw size={15} aria-hidden />
                                 </button>
                               </>
                             ) : (
                               <>
-                                <button type="button" onClick={() => startInlineEdit(expense)} disabled={deletingExpenseIds.has(key) || savingInlineEdit || savingInlineAdd}>
-                                  Edit
+                                <button type="button" onClick={() => startInlineEdit(expense)} disabled={deletingExpenseIds.has(key) || savingInlineEdit || savingInlineAdd} title="Edit" aria-label="Edit">
+                                  <Pencil size={15} aria-hidden />
+                                  <span className={styles.actionLabel}>Edit</span>
                                 </button>
-                                <button type="button" onClick={() => void handleDelete(expense)} disabled={deletingExpenseIds.has(key)}>
-                                  {deletingExpenseIds.has(key) ? 'Deleting...' : 'Delete'}
+                                <button type="button" onClick={() => void handleDelete(expense)} disabled={deletingExpenseIds.has(key)} title="Delete" aria-label="Delete">
+                                  <Trash2 size={15} aria-hidden />
+                                  <span className={styles.actionLabel}>{deletingExpenseIds.has(key) ? 'Deleting…' : 'Delete'}</span>
                                 </button>
+                                {signedIn && (
+                                  <button type="button" onClick={() => setExtrasExpense(expense)} title="Tags and receipts" aria-label="Tags and receipts">
+                                    <Paperclip size={15} aria-hidden />
+                                  </button>
+                                )}
                               </>
                             )}
                           </td>
@@ -2251,6 +2357,7 @@ export default function ExpensesOperations(): ReactElement {
                 placeholder="Select or search category"
                 onChange={(event) => {
                   syncFormCategory(event.target.value)
+                  setFormCategoryPicked(true)
                   setCategoryDropdownOpen(true)
                 }}
                 onFocus={() => setCategoryDropdownOpen(true)}
@@ -2270,6 +2377,7 @@ export default function ExpensesOperations(): ReactElement {
                         onMouseDown={(event) => {
                           event.preventDefault()
                           syncFormCategory(category.userExpenseCategoryName)
+                          setFormCategoryPicked(true)
                           setCategoryDropdownOpen(false)
                         }}
                       >
@@ -2303,6 +2411,16 @@ export default function ExpensesOperations(): ReactElement {
               />
             </label>
 
+            {signedIn && (
+              <>
+                <TagInput value={formTags} onChange={setFormTags} suggestions={tagNames} />
+                <div className={styles.field}>
+                  <span>Receipt</span>
+                  <ReceiptPicker onPick={setFormReceipt} disabled={addingForm} chosen={formReceipt} onClear={() => setFormReceipt(null)} />
+                </div>
+              </>
+            )}
+
             <div className={styles.formActions}>
               <button className={styles.primaryButton} type="submit" disabled={addingForm}>
                 {addingForm ? 'Adding…' : 'Add expense'}
@@ -2314,6 +2432,19 @@ export default function ExpensesOperations(): ReactElement {
           </form>
         </section>
       </Grid>
+
+      {extrasExpense && session && (
+        <ExpenseExtrasDialog
+          expense={extrasExpense}
+          userId={session.userId}
+          tagSuggestions={tagNames}
+          onClose={() => setExtrasExpense(null)}
+          onChanged={() => {
+            void loadTagNames()
+            void refreshAfterMutation()
+          }}
+        />
+      )}
 
       {/* Export Modal */}
       <ExportModal

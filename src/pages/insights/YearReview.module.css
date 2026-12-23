@@ -1,0 +1,121 @@
+/* One series: a single hue, validated for contrast and lightness on each theme's surface. */
+.chart {
+  --bar: #9580f7;
+  position: relative;
+  margin-top: 0.75rem;
+}
+
+:global(html[data-theme='light']) .chart {
+  --bar: #6a4ce2;
+}
+
+.svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--hairline);
+  stroke-width: 1;
+}
+
+.axis {
+  stroke: var(--hairline-strong);
+  stroke-width: 1;
+}
+
+.bar {
+  fill: var(--bar);
+  transition: opacity 0.15s var(--ease);
+}
+
+.svg:hover .bar:not(.barActive),
+.svg:focus-within .bar:not(.barActive) {
+  opacity: 0.55;
+}
+
+.tick {
+  fill: var(--text-3);
+  font-size: 11px;
+}
+
+.svg rect:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  transform: translate(-50%, -100%);
+  background: var(--raised);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.8rem;
+  color: var(--text-1);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.tooltipLabel {
+  color: var(--text-3);
+}
+
+.table {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.45rem 0.25rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.table th {
+  color: var(--text-3);
+  font-weight: 500;
+}
+
+.table td:last-child,
+.table th:last-child {
+  text-align: right;
+}
+
+.rankRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.55rem 0;
+}
+
+.rankHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.rankTrack {
+  height: 0.4rem;
+  border-radius: 999px;
+  background: var(--raised);
+}
+
+.rankFill {
+  --bar: #9580f7;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--bar);
+}
+
+:global(html[data-theme='light']) .rankFill {
+  --bar: #6a4ce2;
+}

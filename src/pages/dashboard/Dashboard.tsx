@@ -16,6 +16,7 @@ import SummaryGrid from './SummaryGrid'
 import PlannedExpenses from './PlannedExpenses'
 import SpendByCategory from './SpendByCategory'
 import CurrentMonthExpenses from './CurrentMonthExpenses'
+import FeatureCards from './FeatureCards'
 import ExportModal from '../../components/ExportModal'
 
 const getCurrentMonthContext = () => {
@@ -282,6 +283,8 @@ export default function Dashboard(): ReactElement {
         renderTrend={renderTrend}
         loading={loading}
       />
+
+      <FeatureCards refreshKey={currentMonthExpenseTotal} />
 
       <div className={styles.templatesRow}>
         <div className={styles.templatesColumn}>

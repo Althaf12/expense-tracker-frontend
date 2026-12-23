@@ -1,0 +1,241 @@
+/*
+ * Phone layout for list tables (Income, Adjustments, Monthly balance, Analytics breakdown).
+ * Add the classes next to the page's own; on wider screens only .label/.cap/.act button change.
+ *
+ *   line 1:  .title ........................ .amount
+ *   line 2:  .meta  .meta  .meta(.grow) ...... .end
+ *
+ * .mt is doubled in selectors so these rules outrank each page's own table rules.
+ */
+
+/* Phone-only words, like "Opening" before an unlabelled amount */
+.cap {
+  display: none;
+}
+
+/* Icon buttons keep a short text label on wider screens */
+.act button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+@media (max-width: 640px) {
+  .mt.mt,
+  .mt.mt > thead,
+  .mt.mt > tbody,
+  .mt.mt > tfoot {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .hide {
+    display: none !important;
+  }
+
+  .cap {
+    display: inline;
+  }
+
+  .label {
+    display: none;
+  }
+
+  /* Column titles: a row of small (sort) buttons */
+  .mt.mt > thead > tr.head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.6rem 0.75rem 0;
+    background: transparent;
+  }
+
+  .mt.mt > thead > tr.head > th {
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    min-width: 0;
+    width: auto;
+    text-align: left;
+  }
+
+  /* Titles that do nothing on a phone (no sorting) */
+  .mt.mt > thead.plainHead {
+    display: none;
+  }
+
+  /* Filter inputs: two per line */
+  .mt.mt > thead > tr.filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    background: transparent;
+  }
+
+  .mt.mt > thead > tr.filters > th {
+    display: block;
+    padding: 0;
+    border: none;
+    background: transparent;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .mt.mt > thead > tr.filters > th.full {
+    grid-column: 1 / -1;
+  }
+
+  .mt.mt > thead > tr.filters input {
+    max-width: none;
+    min-width: 0;
+  }
+
+  /* A record: two lines */
+  .mt.mt > tbody > tr.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.6rem;
+    row-gap: 0.15rem;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--surface-table-inner-border, var(--hairline));
+  }
+
+  /* Rows with many small items on line 2 */
+  .mt.mt > tbody > tr.row.tight {
+    column-gap: 0.4rem;
+  }
+
+  /* Ends line 1 after the title and amount */
+  .mt.mt > tbody > tr.row::before {
+    content: '';
+    order: 3;
+    flex-basis: 100%;
+    height: 0;
+  }
+
+  .mt.mt > tbody > tr.row > td {
+    display: block;
+    padding: 0;
+    border: none;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+    text-align: left;
+    background: transparent;
+  }
+
+  .mt.mt > tbody > tr.row > td.title {
+    order: 1;
+    flex: 1 1 0;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mt.mt > tbody > tr.row > td.amount {
+    order: 2;
+    flex: 0 0 auto;
+    text-align: right;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .mt.mt > tbody > tr.row > td.meta {
+    order: 4;
+    flex: 0 1 auto;
+    color: var(--text-3);
+    font-size: 0.88rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mt.mt > tbody > tr.row > td.grow {
+    flex: 1 1 0;
+  }
+
+  .mt.mt > tbody > tr.row > td.end {
+    order: 5;
+    flex: 0 0 auto;
+    margin-left: auto;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* A second item at the end of line 2, after .end */
+  .mt.mt > tbody > tr.row > td.last {
+    order: 6;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .act button {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    justify-content: center;
+  }
+
+  /* Editing keeps the two lines, with fields */
+  .mt.mt > tbody > tr.row.editing {
+    row-gap: 0.45rem;
+    padding: 0.65rem 0.75rem;
+    background: var(--surface-table-hover, var(--raised));
+  }
+
+  .mt.mt > tbody > tr.row.editing > td.meta {
+    overflow: visible;
+  }
+
+  .mt.mt > tbody > tr.row.editing input {
+    min-width: 0;
+    height: 2.2rem;
+  }
+
+  .mt.mt > tbody > tr.row.editing > td.amount input {
+    width: 7rem;
+  }
+
+  /* Details, empty and loading rows: full width */
+  .mt.mt > tbody > tr:not(.row) {
+    display: block;
+  }
+
+  .mt.mt > tbody > tr:not(.row) > td {
+    display: block;
+    padding: 0.6rem 0.75rem;
+  }
+
+  .mt.mt > tbody > tr:not(.row) > td:empty {
+    display: none;
+  }
+
+  /* Totals */
+  .mt.mt > tfoot > tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.55rem 0.75rem;
+  }
+
+  .mt.mt > tfoot > tr > td {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+
+  .mt.mt > tfoot > tr > td:empty {
+    display: none;
+  }
+
+  .mt.mt > tbody > tr:hover {
+    background: transparent;
+  }
+}

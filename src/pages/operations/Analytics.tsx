@@ -23,6 +23,7 @@ import { useAppDataContext } from '../../context/AppDataContext'
 import { usePreferences } from '../../context/PreferencesContext'
 import { friendlyErrorMessage } from '../../utils/format'
 import styles from './Analytics.module.css'
+import m from '../../components/MobileTable.module.css'
 
 type ChartType = 'pie' | 'bar' | 'donut' | 'line' | 'point'
 type TimeRange = 'thisMonth' | 'lastMonth' | 'last3Months' | 'last6Months' | 'thisYear' | 'custom'
@@ -1124,8 +1125,8 @@ export default function Analytics(): ReactElement {
             <LoadingPlaceholder height={300} />
           ) : (
             <div className={styles.breakdownTable}>
-              <table className={styles.table}>
-                <thead>
+              <table className={`${styles.table} ${m.mt}`}>
+                <thead className={m.plainHead}>
                   <tr>
                     <th>Category</th>
                     <th>Amount</th>
@@ -1135,8 +1136,8 @@ export default function Analytics(): ReactElement {
                 </thead>
                 <tbody>
                   {expenseCategoryData.map((item, index) => (
-                    <tr key={index}>
-                      <td>
+                    <tr key={index} className={m.row}>
+                      <td className={m.title}>
                         <span className={styles.categoryCell}>
                           <span
                             className={styles.categoryDot}
@@ -1145,9 +1146,9 @@ export default function Analytics(): ReactElement {
                           {item.name}
                         </span>
                       </td>
-                      <td className={styles.amountCell}>{formatCurrency(item.amount)}</td>
-                      <td>{item.percentage.toFixed(1)}%</td>
-                      <td>
+                      <td className={`${styles.amountCell} ${m.amount}`}>{formatCurrency(item.amount)}</td>
+                      <td className={m.end}>{item.percentage.toFixed(1)}%</td>
+                      <td className={`${m.meta} ${m.grow}`}>
                         <div className={styles.progressBar}>
                           <div
                             className={styles.progressFill}

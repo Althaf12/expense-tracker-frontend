@@ -353,6 +353,8 @@ export async function fetchExpensesByRange(payload: { userId: string; start: str
   if (payload.filterCategory) body.filterCategory = payload.filterCategory
   if (payload.filterAmountOp && payload.filterAmountValue != null) { body.filterAmountOp = payload.filterAmountOp; body.filterAmountValue = payload.filterAmountValue }
   if (payload.filterDateType && payload.filterDateValue) { body.filterDateType = payload.filterDateType; body.filterDateValue = payload.filterDateValue }
+  if (payload.filterTag) body.filterTag = payload.filterTag
+  if (typeof payload.filterHasReceipt === 'boolean') body.filterHasReceipt = payload.filterHasReceipt
   const result = await request('/expense/range', { body })
   if (result && typeof result === 'object' && 'content' in result && Array.isArray((result as any).content)) {
     return result as PagedResponse<Expense>
@@ -374,6 +376,8 @@ export async function fetchExpensesByMonth(payload: { userId: string; month: num
   if (payload.filterCategory) body.filterCategory = payload.filterCategory
   if (payload.filterAmountOp && payload.filterAmountValue != null) { body.filterAmountOp = payload.filterAmountOp; body.filterAmountValue = payload.filterAmountValue }
   if (payload.filterDateType && payload.filterDateValue) { body.filterDateType = payload.filterDateType; body.filterDateValue = payload.filterDateValue }
+  if (payload.filterTag) body.filterTag = payload.filterTag
+  if (typeof payload.filterHasReceipt === 'boolean') body.filterHasReceipt = payload.filterHasReceipt
   const result = await request('/expense/month', { body })
   if (result && typeof result === 'object' && 'content' in result && Array.isArray((result as any).content)) {
     return result as PagedResponse<Expense>
@@ -417,6 +421,8 @@ export async function fetchExpensesByYear(payload: { userId: string; year: numbe
   if (payload.filterCategory) body.filterCategory = payload.filterCategory
   if (payload.filterAmountOp && payload.filterAmountValue != null) { body.filterAmountOp = payload.filterAmountOp; body.filterAmountValue = payload.filterAmountValue }
   if (payload.filterDateType && payload.filterDateValue) { body.filterDateType = payload.filterDateType; body.filterDateValue = payload.filterDateValue }
+  if (payload.filterTag) body.filterTag = payload.filterTag
+  if (typeof payload.filterHasReceipt === 'boolean') body.filterHasReceipt = payload.filterHasReceipt
   const result = await request('/expense/year', { body })
   if (result && typeof result === 'object' && 'content' in result && Array.isArray((result as any).content)) {
     return result as PagedResponse<Expense>
@@ -431,6 +437,8 @@ export async function addExpense(payload: {
   expenseAmount: number
   expenseDate: string
   expenseName?: string
+  /** Signed-in users only; guests keep no tags */
+  tags?: string[]
 }): Promise<unknown> {
   if (isGuestUserId(payload.userId)) {
     return guestStore.addExpense({
@@ -458,6 +466,8 @@ export async function updateExpense(payload: {
   expenseName?: string
   expenseDate?: string
   userExpenseCategoryId?: string | number
+  /** Leave out to keep the tags; an empty list removes them */
+  tags?: string[]
 }): Promise<unknown> {
   if (isGuestUserId(payload.userId)) {
     guestStore.updateExpense(payload.expensesId, {
@@ -777,6 +787,7 @@ export async function updateUserPreferences(payload: {
   theme?: ThemeCode
   incomeMonth?: IncomeMonth
   showHideInfo?: ShowHideInfo
+  budgetEmail?: 'Y' | 'N'
 }): Promise<void> {
   if (isGuestUserId(payload.userId)) {
     guestStore.updatePreferences({
@@ -794,6 +805,7 @@ export async function updateUserPreferences(payload: {
   if (payload.theme !== undefined) body.theme = payload.theme
   if (payload.incomeMonth !== undefined) body.incomeMonth = payload.incomeMonth
   if (payload.showHideInfo !== undefined) body.showHideInfo = payload.showHideInfo
+  if (payload.budgetEmail !== undefined) body.budgetEmail = payload.budgetEmail
   await request('/user/preferences', { method: 'POST', body })
 }
 
@@ -2049,3 +2061,5 @@ export default {
   updateIncomeEstimate,
   deleteIncomeEstimate,
 }
+
+export * from './features'

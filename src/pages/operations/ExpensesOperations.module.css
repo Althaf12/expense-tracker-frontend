@@ -1300,3 +1300,270 @@ td.actions > *:not(:last-child) {
 .table select {
   font-weight: 400;
 }
+
+/* ── Row actions: icon plus a short label; phones show the icon only ───── */
+.actionLabel {
+  white-space: nowrap;
+}
+
+td.actions button {
+  height: 2rem;
+  padding: 0 0.6rem;
+  gap: 0.35rem;
+  font-size: 0.92rem;
+}
+
+td.actions > *:not(:last-child) {
+  margin-right: 0.35rem;
+}
+
+/* Long bank-statement names stop at a readable width (full name on hover); amounts never wrap */
+.expenseRow > td:first-child .cellText {
+  max-width: 24rem;
+}
+
+.table td.numeric,
+.totalPill,
+.adjustmentBadge {
+  white-space: nowrap;
+}
+
+/* While editing, the buttons may wrap rather than push the row past the edge */
+tr.editingRow > td.actions {
+  white-space: normal;
+}
+
+/* ── Phones: each expense is two lines, nothing scrolls sideways ───────────
+   line 1: name ........ amount
+   line 2: category  date  actions                                       */
+@media (max-width: 640px) {
+  .tableContainer {
+    overflow: visible;
+  }
+
+  .table,
+  .table > thead,
+  .table > tbody,
+  .table > tfoot {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Column titles become a row of sort buttons */
+  .table > thead > tr:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.6rem 0.75rem 0;
+  }
+
+  .table > thead > tr:first-child > th {
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .table > thead > tr:first-child > th:last-child {
+    display: none;
+  }
+
+  /* Filters: two per line, the add button on its own line */
+  .table > thead > tr.tableFilterRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    background: transparent;
+  }
+
+  .table > thead > tr.tableFilterRow > th {
+    display: block;
+    padding: 0;
+    border: none;
+    background: transparent;
+    min-width: 0;
+  }
+
+  .table > thead > tr.tableFilterRow > th:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .tableFilterRow .filterCell {
+    min-width: 0;
+  }
+
+  .tableFilterRow .tableFilterInput {
+    max-width: none;
+    min-width: 0;
+    height: 2rem;
+  }
+
+  .tableFilterRow .filterActions {
+    justify-content: flex-start;
+  }
+
+  /* Expense rows */
+  .table > tbody > tr.expenseRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'name name amount'
+      'cat date actions';
+    column-gap: 0.6rem;
+    row-gap: 0.15rem;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--surface-table-inner-border);
+  }
+
+  .table > tbody > tr.expenseRow > td {
+    display: block;
+    padding: 0;
+    border: none;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .table > tbody > tr.expenseRow > td:nth-child(1) {
+    grid-area: name;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.35rem;
+    font-weight: 500;
+  }
+
+  .table > tbody > tr.expenseRow > td:nth-child(1) > .cellText {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  /* Tag chips and marks after the name shrink before the name does */
+  .table > tbody > tr.expenseRow > td:nth-child(1) > :not(.cellText) {
+    flex: 0 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow: hidden;
+    margin-left: 0;
+  }
+
+  .table > tbody > tr.expenseRow > td:nth-child(2) {
+    grid-area: cat;
+    color: var(--text-3);
+    font-size: 0.88rem;
+  }
+
+  .table > tbody > tr.expenseRow > td:nth-child(3) {
+    grid-area: amount;
+    text-align: right;
+    font-weight: 500;
+  }
+
+  /* Net amount and the refund badge only; the struck-out original adds a third line */
+  .table > tbody > tr.expenseRow > td:nth-child(3) .amountWithAdjustment {
+    align-items: flex-end;
+    gap: 0.15rem;
+  }
+
+  .table > tbody > tr.expenseRow > td:nth-child(3) .originalAmount {
+    display: none;
+  }
+
+  .table > tbody > tr.expenseRow > td:nth-child(3) .adjustmentBadgeRow {
+    gap: 0.25rem;
+  }
+
+  .table > tbody > tr.expenseRow > td:nth-child(3) .adjustmentBadge {
+    font-size: 0.78rem;
+  }
+
+  .table > tbody > tr.expenseRow > td:nth-child(4) {
+    grid-area: date;
+    color: var(--text-3);
+    font-size: 0.88rem;
+  }
+
+  .table > tbody > tr.expenseRow > td:nth-child(5) {
+    grid-area: actions;
+    text-align: right;
+  }
+
+  td.actions button {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    justify-content: center;
+  }
+
+  td.actions > *:not(:last-child) {
+    margin-right: 0.25rem;
+  }
+
+  .actionLabel {
+    display: none;
+  }
+
+  /* Editing: the same two lines, with fields */
+  .table > tbody > tr.expenseRow.editingRow {
+    row-gap: 0.45rem;
+    padding: 0.65rem 0.75rem;
+    background: var(--surface-table-hover);
+  }
+
+  .table > tbody > tr.editingRow .inlineInput {
+    height: 2.2rem;
+    min-width: 0;
+  }
+
+  .table > tbody > tr.editingRow > td:nth-child(3) .inlineInput {
+    width: 6.5rem;
+  }
+
+  .table > tbody > tr.editingRow > td:nth-child(4) .inlineInput {
+    width: 8.5rem;
+  }
+
+  /* Refund form, adjustments, empty and loading rows: full width */
+  .table > tbody > tr:not(.expenseRow) {
+    display: block;
+  }
+
+  .table > tbody > tr:not(.expenseRow) > td {
+    display: block;
+    padding: 0.6rem 0.75rem;
+    overflow-x: auto;
+  }
+
+  .table > tbody > tr:not(.expenseRow) > td:empty {
+    display: none;
+  }
+
+  /* Totals */
+  .table > tfoot > tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.55rem 0.75rem;
+  }
+
+  .table > tfoot > tr > td,
+  .table > tfoot > tr > td.numeric {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+
+  .table > tfoot > tr > td:empty {
+    display: none;
+  }
+
+  .table > tbody > tr:hover {
+    background: transparent;
+  }
+}

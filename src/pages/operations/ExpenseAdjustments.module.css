@@ -831,3 +831,22 @@
 .table select {
   font-weight: 400;
 }
+
+/* Phones: the expense name alone on line 1 (the original amount is in the expense list) */
+@media (max-width: 640px) {
+  .expenseInfo {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .expenseInfo .originalAmount {
+    display: none;
+  }
+
+  .typeBadge,
+  .statusBadge {
+    padding: 0.1rem 0.35rem;
+    font-size: 0.7rem;
+  }
+}

@@ -21,6 +21,7 @@ import { formatDate, parseAmount, friendlyErrorMessage } from '../../utils/forma
 import { FilterDropdown } from './FilterDropdown'
 import { usePreferences } from '../../context/PreferencesContext'
 import styles from './IncomeOperations.module.css'
+import m from '../../components/MobileTable.module.css'
 import Skeleton from '../../components/Skeleton'
 import Pagination from '../../components/Pagination'
 import ExportModal from '../../components/ExportModal'
@@ -981,9 +982,9 @@ export default function IncomeOperations(): ReactElement {
           </form>
 
           <div className={styles.tableContainer}>
-              <table className={styles.table}>
+              <table className={`${styles.table} ${m.mt}`}>
                 <thead>
-                  <tr>
+                  <tr className={m.head}>
                     <th scope="col" className={styles.sortableHeader} onClick={() => handleSort('source')}>
                       Source{sortConfig.field === 'source' ? (sortConfig.direction === 'asc' ? ' ↑' : ' ↓') : ''}
                     </th>
@@ -993,12 +994,12 @@ export default function IncomeOperations(): ReactElement {
                     <th scope="col" className={styles.sortableHeader} onClick={() => handleSort('date')}>
                       Received{sortConfig.field === 'date' ? (sortConfig.direction === 'asc' ? ' ↑' : ' ↓') : ''}
                     </th>
-                    <th scope="col" className={styles.sortableHeader} onClick={() => handleSort('monthYear')}>
+                    <th scope="col" className={`${styles.sortableHeader} ${m.hide}`} onClick={() => handleSort('monthYear')}>
                       Month &amp; Year{sortConfig.field === 'monthYear' ? (sortConfig.direction === 'asc' ? ' ↑' : ' ↓') : ''}
                     </th>
-                    <th scope="col" className={styles.actions}>Actions</th>
+                    <th scope="col" className={`${styles.actions} ${m.hide}`}>Actions</th>
                   </tr>
-                  <tr className={styles.tableFilterRow}>
+                  <tr className={`${styles.tableFilterRow} ${m.filters}`}>
                     <th scope="col">
                       <div className={styles.filterCell}>
                         <input
@@ -1151,7 +1152,7 @@ export default function IncomeOperations(): ReactElement {
                         )}
                       </div>
                     </th>
-                    <th scope="col">
+                    <th scope="col" className={m.hide}>
                       <input
                         className={styles.tableFilterInput}
                         type="search"
@@ -1160,7 +1161,7 @@ export default function IncomeOperations(): ReactElement {
                         onChange={(event) => handleFilterChange('monthYear', event.target.value)}
                       />
                     </th>
-                    <th scope="col">
+                    <th scope="col" className={m.full}>
                       <div className={styles.filterActions}>
                         <button
                           type="button"
@@ -1205,8 +1206,8 @@ export default function IncomeOperations(): ReactElement {
                     </tr>
                   ) : (<>
                   {addingInline && inlineAddDraft && (
-                    <tr key="__inline_add">
-                      <td>
+                    <tr key="__inline_add" className={`${m.row} ${m.editing}`}>
+                      <td className={m.title}>
                         <input
                           className={styles.inlineInput}
                           type="text"
@@ -1215,7 +1216,7 @@ export default function IncomeOperations(): ReactElement {
                           placeholder="Source"
                         />
                       </td>
-                      <td className={styles.numeric}>
+                      <td className={`${styles.numeric} ${m.amount}`}>
                         <input
                           className={styles.inlineInput}
                           type="number"
@@ -1223,9 +1224,10 @@ export default function IncomeOperations(): ReactElement {
                           step="0.01"
                           value={inlineAddDraft.amount}
                           onChange={(e) => updateInlineAddDraft('amount', e.target.value)}
+                          placeholder="Amount"
                         />
                       </td>
-                      <td className={styles.date}>
+                      <td className={`${styles.date} ${m.meta}`}>
                         <input
                           className={styles.inlineInput}
                           type="date"
@@ -1233,13 +1235,15 @@ export default function IncomeOperations(): ReactElement {
                           onChange={(e) => updateInlineAddDraft('receivedDate', e.target.value)}
                         />
                       </td>
-                      <td />
-                      <td className={styles.actions}>
-                        <button type="button" onClick={() => void confirmInlineAdd()} disabled={savingInlineAdd}>
-                          {savingInlineAdd ? 'Adding…' : 'Confirm'}
+                      <td className={m.hide} />
+                      <td className={`${styles.actions} ${m.end} ${m.act}`}>
+                        <button type="button" onClick={() => void confirmInlineAdd()} disabled={savingInlineAdd} title="Save" aria-label="Save">
+                          <Check size={15} aria-hidden />
+                          <span className={m.label}>{savingInlineAdd ? 'Adding…' : 'Save'}</span>
                         </button>
-                        <button type="button" onClick={cancelInlineAdd} disabled={savingInlineAdd}>
-                          Cancel
+                        <button type="button" onClick={cancelInlineAdd} disabled={savingInlineAdd} title="Cancel" aria-label="Cancel">
+                          <X size={15} aria-hidden />
+                          <span className={m.label}>Cancel</span>
                         </button>
                       </td>
                     </tr>
@@ -1267,8 +1271,8 @@ export default function IncomeOperations(): ReactElement {
                       const yearDisplay = derived?.year ?? income.year ?? fallbackDerived?.year ?? ''
 
                       return (
-                        <tr key={key}>
-                          <td>
+                        <tr key={key} className={`${m.row} ${isEditing ? m.editing : ''}`}>
+                          <td className={m.title} title={draftSource || undefined}>
                             {isEditing ? (
                               <input
                                 className={styles.inlineInput}
@@ -1280,7 +1284,7 @@ export default function IncomeOperations(): ReactElement {
                               draftSource || '-'
                             )}
                           </td>
-                          <td className={styles.numeric}>
+                          <td className={`${styles.numeric} ${m.amount}`}>
                             {isEditing ? (
                               <input
                                 className={styles.inlineInput}
@@ -1289,12 +1293,13 @@ export default function IncomeOperations(): ReactElement {
                                 step="0.01"
                                 value={draftAmount}
                                 onChange={(event) => updateInlineDraft('amount', event.target.value)}
+                                placeholder="Amount"
                               />
                             ) : (
                               formatCurrency(Number(income.amount ?? 0))
                             )}
                           </td>
-                          <td className={styles.date}>
+                          <td className={`${styles.date} ${m.meta}`}>
                             {isEditing ? (
                               <input
                                 className={styles.inlineInput}
@@ -1306,24 +1311,28 @@ export default function IncomeOperations(): ReactElement {
                               formatDate(income.receivedDate)
                             )}
                           </td>
-                          <td>{monthDisplay}, {yearDisplay}</td>
-                          <td className={styles.actions}>
+                          <td className={m.hide}>{monthDisplay}, {yearDisplay}</td>
+                          <td className={`${styles.actions} ${m.end} ${m.act}`}>
                             {isEditing ? (
                               <>
-                                <button type="button" onClick={() => void confirmInlineEdit(income)} disabled={savingInlineEdit}>
-                                  {savingInlineEdit ? 'Saving...' : 'Confirm'}
+                                <button type="button" onClick={() => void confirmInlineEdit(income)} disabled={savingInlineEdit} title="Save" aria-label="Save">
+                                  <Check size={15} aria-hidden />
+                                  <span className={m.label}>{savingInlineEdit ? 'Saving…' : 'Save'}</span>
                                 </button>
-                                <button type="button" onClick={cancelInlineEdit} disabled={savingInlineEdit}>
-                                  Cancel
+                                <button type="button" onClick={cancelInlineEdit} disabled={savingInlineEdit} title="Cancel" aria-label="Cancel">
+                                  <X size={15} aria-hidden />
+                                  <span className={m.label}>Cancel</span>
                                 </button>
                               </>
                             ) : (
                               <>
-                                <button type="button" onClick={() => startInlineEdit(income)} disabled={deletingIncomeIds.has(key) || savingInlineEdit || savingInlineAdd}>
-                                  Edit
+                                <button type="button" onClick={() => startInlineEdit(income)} disabled={deletingIncomeIds.has(key) || savingInlineEdit || savingInlineAdd} title="Edit" aria-label="Edit">
+                                  <Pencil size={15} aria-hidden />
+                                  <span className={m.label}>Edit</span>
                                 </button>
-                                <button type="button" onClick={() => void handleDelete(income)} disabled={deletingIncomeIds.has(key)}>
-                                  {deletingIncomeIds.has(key) ? 'Deleting...' : 'Delete'}
+                                <button type="button" onClick={() => void handleDelete(income)} disabled={deletingIncomeIds.has(key)} title="Delete" aria-label="Delete">
+                                  <Trash2 size={15} aria-hidden />
+                                  <span className={m.label}>{deletingIncomeIds.has(key) ? 'Deleting…' : 'Delete'}</span>
                                 </button>
                               </>
                             )}

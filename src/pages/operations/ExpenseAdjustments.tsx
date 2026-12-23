@@ -39,6 +39,7 @@ import { friendlyErrorMessage } from '../../utils/format'
 import { usePreferences } from '../../context/PreferencesContext'
 import { guestStore } from '../../utils/guestStore'
 import styles from './ExpenseAdjustments.module.css'
+import m from '../../components/MobileTable.module.css'
 import Skeleton from '../../components/Skeleton'
 import Pagination from '../../components/Pagination'
 
@@ -658,8 +659,8 @@ export default function ExpenseAdjustments(): ReactElement {
       {/* Adjustments Table */}
       <section className={styles.tableContainer}>
         <div className={styles.tableWrapper}>
-          <table className={styles.table}>
-            <thead>
+          <table className={`${styles.table} ${m.mt}`}>
+            <thead className={m.plainHead}>
               <tr>
                 <th className={styles.expandCol}></th>
                 <th className={styles.serialCol}>#</th>
@@ -711,8 +712,8 @@ export default function ExpenseAdjustments(): ReactElement {
                   const isExpanded = expandedRows.has(adjustment.expenseAdjustmentsId)
                   return (
                     <>
-                      <tr key={adjustment.expenseAdjustmentsId} className={isExpanded ? styles.expandedRow : ''}>
-                        <td className={styles.expandCell}>
+                      <tr key={adjustment.expenseAdjustmentsId} className={`${isExpanded ? styles.expandedRow : ''} ${m.row} ${m.tight}`}>
+                        <td className={`${styles.expandCell} ${m.end}`}>
                           <button
                             type="button"
                             className={styles.expandButton}
@@ -722,15 +723,15 @@ export default function ExpenseAdjustments(): ReactElement {
                             {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                           </button>
                         </td>
-                        <td className={styles.serialCell}>{adjustment.serial}</td>
-                        <td className={styles.dateCell}>{adjustment.adjustmentDate}</td>
-                        <td className={styles.typeCell}>
+                        <td className={`${styles.serialCell} ${m.hide}`}>{adjustment.serial}</td>
+                        <td className={`${styles.dateCell} ${m.meta}`}>{adjustment.adjustmentDate}</td>
+                        <td className={`${styles.typeCell} ${m.meta}`}>
                           <span className={`${styles.typeBadge} ${getTypeBadgeClass(adjustment.adjustmentType)}`}>
                             {adjustment.adjustmentType}
                           </span>
                         </td>
-                        <td className={styles.amountCell}>{formatCurrency(adjustment.adjustmentAmount)}</td>
-                        <td className={styles.expenseCell}>
+                        <td className={`${styles.amountCell} ${m.amount}`}>{formatCurrency(adjustment.adjustmentAmount)}</td>
+                        <td className={`${styles.expenseCell} ${m.title}`}>
                           <div className={styles.expenseInfo}>
                             <span className={styles.expenseName}>{adjustment.expenseName ?? `#${adjustment.expensesId}`}</span>
                             {adjustment.originalExpenseAmount != null && (
@@ -740,17 +741,17 @@ export default function ExpenseAdjustments(): ReactElement {
                             )}
                           </div>
                         </td>
-                        <td className={styles.statusCell}>
+                        <td className={`${styles.statusCell} ${m.meta}`}>
                           <span className={`${styles.statusBadge} ${getStatusBadgeClass(adjustment.status)}`}>
                             {adjustment.status}
                           </span>
                         </td>
-                        <td className={styles.reasonCell}>
+                        <td className={`${styles.reasonCell} ${m.meta} ${m.grow}`}>
                           <span className={styles.reasonText} title={adjustment.adjustmentReason ?? ''}>
                             {adjustment.adjustmentReason || '-'}
                           </span>
                         </td>
-                        <td className={styles.actionsCell}>
+                        <td className={`${styles.actionsCell} ${m.last}`}>
                           <div className={styles.actionButtons}>
                             <button
                               type="button"
