@@ -66,7 +66,7 @@ export default function Header({ session, onLogout, isMobile = false, isGuest = 
       <div className={styles.left}>
         {isMobile && (
           <Link to="/dashboard" aria-label="Dashboard" className={styles.mark}>
-            <BrandMark size={28} />
+            <BrandMark />
           </Link>
         )}
         <h1 className={styles.title}>{isMobile ? shortTitle(titleFor(location.pathname)) : titleFor(location.pathname)}</h1>
