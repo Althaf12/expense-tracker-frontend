@@ -43,7 +43,7 @@ import ExpenseExtrasDialog from './ExpenseExtrasDialog'
 import FeatureFilters, { type ExtraFilters } from './FeatureFilters'
 import LearnedRuleBanner from './LearnedRuleBanner'
 import { useRuleSuggestion } from './useRuleSuggestion'
-import { filteredTotal } from './expenseTotals'
+import { listTotal, netAmount } from './expenseTotals'
 import { attachReceipt } from './receipts'
 import type { Expense, UserExpenseCategory, PagedResponse, ExpenseAdjustment, AdjustmentType, ExpenseServerParams } from '../../types/app'
 import { useAppDataContext } from '../../context/AppDataContext'
@@ -282,6 +282,9 @@ export default function ExpensesOperations(): ReactElement {
   const [editingRowDraft, setEditingRowDraft] = useState<InlineEditDraft | null>(null)
   const [addingInline, setAddingInline] = useState<boolean>(false)
   const [inlineAddDraft, setInlineAddDraft] = useState<InlineEditDraft | null>(null)
+  // Tags for the inline add and edit rows (signed-in users)
+  const [inlineAddTags, setInlineAddTags] = useState<string[]>([])
+  const [editingRowTags, setEditingRowTags] = useState<string[]>([])
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState<boolean>(false)
   const categoryFieldRef = useRef<HTMLLabelElement | null>(null)
   const inlineCategoryFieldRef = useRef<HTMLDivElement | null>(null)
@@ -378,7 +381,7 @@ export default function ExpensesOperations(): ReactElement {
         setLastQuery({ mode: 'month', payload: { month: defaultMonth, year: defaultYear } })
         setStatus(null)
         // Background fetch of all-pages total when paginated
-        const initialTotal = filteredTotal(response, initialFilters)
+        const initialTotal = listTotal(response)
         if (response.totalPages > 1 && initialTotal !== null) {
           setAllPagesTotal(initialTotal)
         } else if (response.totalPages > 1) {
@@ -601,6 +604,7 @@ export default function ExpensesOperations(): ReactElement {
 
   const beginInlineAdd = () => {
     setAddingInline(true)
+    setInlineAddTags([])
     setInlineAddDraft({
       expenseName: '',
       expenseCategoryId: '',
@@ -698,6 +702,7 @@ export default function ExpensesOperations(): ReactElement {
         expenseAmount: numericAmount,
         expenseDate: inlineAddDraft.expenseDate,
         expenseName: inlineAddDraft.expenseName,
+        ...(signedIn && inlineAddTags.length ? { tags: inlineAddTags } : {}),
       })
       setStatus({ type: 'success', message: 'Expense added.' })
       await refreshAfterMutation()
@@ -809,8 +814,8 @@ export default function ExpensesOperations(): ReactElement {
       setTotalElements(response.totalElements)
       setTotalPages(response.totalPages)
       setStatus(null)
-      // Background fetch of all-pages total when paginated; with filters on, the list's own total
-      const serverTotal = filteredTotal(response, serverParams)
+      // All-pages total: the list's own total; guests fall back to a background fetch
+      const serverTotal = listTotal(response)
       if (response.totalPages > 1 && serverTotal !== null) {
         setAllPagesTotal(serverTotal)
       } else if (response.totalPages > 1) {
@@ -1172,6 +1177,7 @@ export default function ExpensesOperations(): ReactElement {
       expenseAmount: String(expense.amount ?? expense.expenseAmount ?? ''),
       expenseDate: (expense.expenseDate ?? '').slice(0, 10),
     })
+    setEditingRowTags(Array.isArray(expense.tags) ? expense.tags : [])
     setEditingCategoryDropdownOpen(false)
   }
 
@@ -1247,6 +1253,8 @@ export default function ExpensesOperations(): ReactElement {
         expenseName: editingRowDraft.expenseName,
         expenseDate: editingRowDraft.expenseDate,
         userExpenseCategoryId: categoryIdToUse,
+        // the row's tags as edited; an empty list clears them
+        ...(signedIn ? { tags: editingRowTags } : {}),
       })) as { learnedRule?: LearnedRule } | null
       if (updated?.learnedRule) setLearnedRule(updated.learnedRule)
       setStatus({ type: 'success', message: 'Expense updated.' })
@@ -1354,7 +1362,7 @@ export default function ExpensesOperations(): ReactElement {
   }
 
   const totalAmount = useMemo(
-    () => filteredResults.reduce((sum, expense) => sum + getAmount(expense), 0),
+    () => filteredResults.reduce((sum, expense) => sum + netAmount(expense), 0),
     [filteredResults],
   )
 
@@ -1824,12 +1832,15 @@ export default function ExpensesOperations(): ReactElement {
                   {addingInline && inlineAddDraft && (
                     <tr key="__inline_add" className={`${styles.expenseRow} ${styles.editingRow}`}>
                       <td className={styles.date}>
-                        <input
-                          className={styles.inlineInput}
-                          value={inlineAddDraft.expenseName}
-                          onChange={(e) => updateInlineAddDraft('expenseName', e.target.value)}
-                          placeholder="Expense"
-                        />
+                        <div className={styles.inlineNameStack}>
+                          <input
+                            className={styles.inlineInput}
+                            value={inlineAddDraft.expenseName}
+                            onChange={(e) => updateInlineAddDraft('expenseName', e.target.value)}
+                            placeholder="Expense"
+                          />
+                          {signedIn && <TagInput compact value={inlineAddTags} onChange={setInlineAddTags} suggestions={tagNames} />}
+                        </div>
                       </td>
                       <td>
                         <div className={styles.inlineDropdownField} ref={inlineCategoryFieldRef}>
@@ -1937,12 +1948,15 @@ export default function ExpensesOperations(): ReactElement {
                         <tr className={`${styles.expenseRow} ${isEditing ? styles.editingRow : ''}`}>
                           <td className={styles.date}>
                             {isEditing ? (
-                              <input
-                                className={styles.inlineInput}
-                                value={draft?.expenseName ?? ''}
-                                onChange={(event) => updateInlineDraft('expenseName', event.target.value)}
-                                placeholder="Expense"
-                              />
+                              <div className={styles.inlineNameStack}>
+                                <input
+                                  className={styles.inlineInput}
+                                  value={draft?.expenseName ?? ''}
+                                  onChange={(event) => updateInlineDraft('expenseName', event.target.value)}
+                                  placeholder="Expense"
+                                />
+                                {signedIn && <TagInput compact value={editingRowTags} onChange={setEditingRowTags} suggestions={tagNames} />}
+                              </div>
                             ) : (
                               <>
                                 <span className={styles.cellText} title={expense.expenseName ?? expense.description ?? undefined}>{expense.expenseName ?? expense.description ?? '-'}</span>

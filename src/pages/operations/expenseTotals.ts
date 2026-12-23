@@ -1,18 +1,19 @@
-import type { ExpenseServerParams } from '../../types/app'
+import type { Expense } from '../../types/app'
+
+const toNumber = (value: unknown): number | null => {
+  const n = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN
+  return Number.isFinite(n) ? n : null
+}
 
 /**
- * "Total (all pages)" while filters are on: the list response's totalAmount, which covers every
- * row the filters match. Null when nothing is filtered or the response has no total (guests),
- * so the existing month or range total is used instead.
+ * "Total (all pages)": the list response's own total, which covers every row the current
+ * dates and filters match, net of completed refunds. Null when the response has none (guests).
  */
-export function filteredTotal(response: { totalAmount?: number }, params: ExpenseServerParams): number | null {
-  const filtered =
-    !!params.filterName ||
-    !!params.filterCategory ||
-    (!!params.filterAmountOp && params.filterAmountValue != null) ||
-    (!!params.filterDateType && !!params.filterDateValue) ||
-    !!params.filterTag ||
-    typeof params.filterHasReceipt === 'boolean'
-  if (!filtered || typeof response.totalAmount !== 'number') return null
-  return response.totalAmount
+export function listTotal(response: { totalAmount?: number }): number | null {
+  return typeof response.totalAmount === 'number' ? response.totalAmount : null
+}
+
+/** What an expense costs after its completed refunds and cashback; the amount when there are none. */
+export function netAmount(expense: Expense): number {
+  return toNumber(expense.netExpenseAmount) ?? toNumber(expense.amount ?? expense.expenseAmount) ?? 0
 }

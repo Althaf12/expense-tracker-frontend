@@ -18,10 +18,12 @@ type TagInputProps = {
   onChange: (tags: string[]) => void
   suggestions: string[]
   label?: string
+  /** For table rows: no visible label, a shorter box */
+  compact?: boolean
 }
 
 /** Tag chips: type and press Enter or comma; Backspace on an empty field removes the last one. */
-export default function TagInput({ value, onChange, suggestions, label = 'Tags' }: TagInputProps): ReactElement {
+export default function TagInput({ value, onChange, suggestions, label = 'Tags', compact = false }: TagInputProps): ReactElement {
   const [text, setText] = useState('')
   const listId = useId()
   const commit = (raw: string) => {
@@ -41,8 +43,8 @@ export default function TagInput({ value, onChange, suggestions, label = 'Tags' 
   }
   const full = value.length >= MAX_TAGS
   return (
-    <div className={styles.tagField}>
-      <span className={styles.tagLabel}>{label}</span>
+    <div className={`${styles.tagField} ${compact ? styles.tagCompact : ''}`}>
+      {!compact && <span className={styles.tagLabel}>{label}</span>}
       <div className={styles.tagBox}>
         {value.map((t) => (
           <span key={t.toLowerCase()} className={styles.tagChip}>
@@ -58,7 +60,7 @@ export default function TagInput({ value, onChange, suggestions, label = 'Tags' 
           list={listId}
           maxLength={MAX_TAG_LENGTH}
           disabled={full}
-          placeholder={full ? 'Up to 10 tags' : value.length ? '' : 'Goa trip, Work…'}
+          placeholder={full ? 'Up to 10 tags' : value.length ? '' : compact ? 'Tags' : 'Goa trip, Work…'}
           onChange={(e) => {
             const v = e.target.value
             // Picking a suggestion from the list adds it straight away

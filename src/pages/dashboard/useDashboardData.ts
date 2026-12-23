@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
+import { netAmount } from '../operations/expenseTotals'
 import {
   addExpense,
   fetchCurrentBalance,
@@ -499,15 +500,15 @@ export default function useDashboardData() {
 
   const unpaidPlannedExpensesTotal = useMemo(() => visibleTemplates.reduce((sum, expense) => ((expense.paid ?? 'N') === 'Y' ? sum : sum + amountFromUserExpense(expense)), 0), [visibleTemplates])
 
-  const monthlyTotal = useMemo(() => filteredMonthlyExpenses.reduce((sum, expense) => sum + amountFromExpense(expense), 0), [filteredMonthlyExpenses])
+  const monthlyTotal = useMemo(() => filteredMonthlyExpenses.reduce((sum, expense) => sum + netAmount(expense), 0), [filteredMonthlyExpenses])
 
   const currentMonthExpenseTotal = useMemo(
-    () => currentMonthExpenseTotalFromApi ?? monthlyExpenses.reduce((sum, expense) => sum + amountFromExpense(expense), 0),
+    () => currentMonthExpenseTotalFromApi ?? monthlyExpenses.reduce((sum, expense) => sum + netAmount(expense), 0),
     [currentMonthExpenseTotalFromApi, monthlyExpenses],
   )
 
   const previousMonthExpenseTotal = useMemo(
-    () => previousMonthExpenseTotalFromApi ?? previousMonthExpenses.reduce((sum, expense) => sum + amountFromExpense(expense), 0),
+    () => previousMonthExpenseTotalFromApi ?? previousMonthExpenses.reduce((sum, expense) => sum + netAmount(expense), 0),
     [previousMonthExpenseTotalFromApi, previousMonthExpenses],
   )
 
@@ -793,7 +794,7 @@ export default function useDashboardData() {
         }
       }
 
-      const amount = amountFromExpense(expense)
+      const amount = netAmount(expense)
       if (!totals.has(name)) totals.set(name, { name, total: 0 })
       const entry = totals.get(name)
       if (entry) entry.total += amount

@@ -1567,3 +1567,12 @@ tr.editingRow > td.actions {
     background: transparent;
   }
 }
+
+/* Name and tags stacked in the inline add and edit rows */
+.inlineNameStack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+  min-width: 0;
+}

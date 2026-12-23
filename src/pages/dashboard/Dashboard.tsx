@@ -1,4 +1,5 @@
 import { Typography } from '@mui/material'
+import { netAmount } from '../operations/expenseTotals'
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactElement } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -36,18 +37,6 @@ const getPreviousMonth = (month: number, year: number) => {
     return { month: 12, year: year - 1 }
   }
   return { month: month - 1, year }
-}
-
-const amountFromExpense = (expense: Expense): number => {
-  const value = expense.amount ?? expense.expenseAmount
-  if (typeof value === 'number') {
-    return value
-  }
-  if (typeof value === 'string') {
-    const parsed = Number(value)
-    return Number.isFinite(parsed) ? parsed : 0
-  }
-  return 0
 }
 
 const amountFromIncome = (income: Income): number => {
@@ -128,7 +117,7 @@ const buildCategorySummary = (expenses: Expense[], categories: UserExpenseCatego
       expense.expenseCategoryId
     const key = rawKey !== undefined && rawKey !== null ? String(rawKey) : 'uncategorised'
     const name = explicitName ?? categoryMap.get(key) ?? 'Uncategorised'
-    const amount = amountFromExpense(expense)
+    const amount = netAmount(expense)
     if (!totals.has(name)) {
       totals.set(name, { name, total: 0 })
     }

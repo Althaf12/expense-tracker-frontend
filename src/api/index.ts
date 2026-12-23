@@ -390,7 +390,8 @@ export async function fetchExpenseTotalByMonth(payload: { userId: string; month:
   if (isGuestUserId(payload.userId)) {
     const result = guestStore.getExpensesByMonth(payload.month, payload.year)
     return result.content.reduce((sum: number, e: Expense) => {
-      const v = e.amount ?? e.expenseAmount
+      // net of refunds and cashback, as the server counts it
+      const v = e.netExpenseAmount ?? e.amount ?? e.expenseAmount
       const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v) : 0
       return sum + (Number.isFinite(n) ? n : 0)
     }, 0)

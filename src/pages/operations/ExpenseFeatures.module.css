@@ -277,3 +277,28 @@
   border-radius: 0.5rem;
   align-self: center;
 }
+
+/* Tags inside an inline table row */
+.tagCompact {
+  width: 100%;
+  min-width: 0;
+}
+
+.tagCompact .tagBox {
+  min-height: 2rem;
+  padding: 0.15rem 0.4rem;
+}
+
+.tagCompact .tagChip {
+  font-size: 0.75rem;
+}
+
+/* Table cells size their inputs; keep this one short so it sits beside the chips */
+.tagCompact .tagBox .tagText {
+  flex: 1 1 3rem;
+  min-width: 3rem;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  font-size: 0.85rem;
+}
