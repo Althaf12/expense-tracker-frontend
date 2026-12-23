@@ -2,7 +2,6 @@
   min-height: 100vh;
   display: flex;
   align-items: flex-start;
-  background: var(--layout-background);
 }
 
 .column {
@@ -28,5 +27,5 @@
 
 /* Phones: room for the bottom bar and the home indicator */
 .phone .main {
-  padding: 16px 16px calc(var(--bottom-nav-height) + 24px + env(safe-area-inset-bottom));
+  padding: 16px 16px calc(var(--bottom-nav-height) + 36px + env(safe-area-inset-bottom));
 }

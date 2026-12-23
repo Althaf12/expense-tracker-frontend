@@ -4,12 +4,15 @@
 }
 
 .card {
-  background: var(--surface-card);
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
   height: -webkit-fill-available;
-  border-radius: 0.5rem;
-  box-shadow: var(--surface-card-shadow);
+  border-radius: 22px;
+  box-shadow: var(--pane-light);
   padding: 1.5rem;
-  border: 1px solid var(--surface-card-border);
+  border: 1px solid var(--hairline-strong);
+  position: relative;
 }
 
 .summaryGrid {
@@ -116,7 +119,7 @@
 .cardTitle {
   margin: 0;
   font-size: 1.4rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text-strong);
 }
 
@@ -146,7 +149,7 @@
   border: 1px solid var(--secondary-button-border);
   background: transparent;
   color: var(--secondary-button-text);
-  border-radius: 0.55rem;
+  border-radius: 999px;
   padding: 0.35rem 0.75rem;
   cursor: pointer;
   transition: background 0.2s ease;
@@ -585,7 +588,7 @@
   border: 1px solid var(--secondary-button-border);
   background: transparent;
   color: var(--secondary-button-text);
-  border-radius: 0.55rem;
+  border-radius: 999px;
   padding: 0.35rem 0.75rem;
   cursor: pointer;
   transition: background 0.2s ease;

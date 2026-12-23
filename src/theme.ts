@@ -13,34 +13,38 @@ const buildPalette = (mode: PaletteMode) => {
   if (mode === 'light') {
     return {
       mode,
-      primary: { main: '#6a4ce2', light: '#8a72ec', dark: '#5236c4' },
+      primary: { main: '#47750b', light: '#6a9c27', dark: '#365b06' },
       secondary: { main: '#12865c' },
       error: { main: '#d6365a' },
       success: { main: '#12865c' },
-      background: { default: '#f6f5fb', paper: '#ffffff' },
-      text: { primary: '#1c1638', secondary: '#524b6e' },
-      divider: 'rgba(28,22,56,0.09)',
+      background: { default: '#f3f6ee', paper: '#ffffff' },
+      text: { primary: '#141d16', secondary: '#46514a' },
+      divider: 'rgba(18,28,20,0.09)',
     }
   }
 
   return {
     mode,
-    primary: { main: '#a08bff', light: '#c4b5ff', dark: '#8670f0' },
+    primary: { main: '#b2e84a', light: '#c9f279', dark: '#94c936' },
     secondary: { main: '#45d39b' },
     error: { main: '#ff6b8a' },
     success: { main: '#45d39b' },
-    background: { default: '#121022', paper: '#1a172e' },
-    text: { primary: '#eeecfa', secondary: '#b0abc9' },
-    divider: 'rgba(236,233,250,0.08)',
+    background: { default: '#080c1a', paper: '#111a2c' },
+    text: { primary: '#eef1fa', secondary: '#bcc4d9' },
+    divider: 'rgba(226,232,255,0.1)',
   }
 }
 
+const displayFont = '"Red Hat Display Variable", "Instrument Sans Variable", system-ui, sans-serif'
+
 const baseTypography = {
-  fontFamily: '"Sora Variable", system-ui, -apple-system, "Segoe UI", sans-serif',
-  h1: { fontWeight: 600, fontSize: '2.4615rem', lineHeight: 1.15 },
-  h2: { fontWeight: 600, fontSize: '1.8462rem', lineHeight: 1.25 },
-  h3: { fontWeight: 600, fontSize: '1.5385rem', lineHeight: 1.3 },
-  h4: { fontWeight: 500, fontSize: '1.2308rem', lineHeight: 1.3 },
+  fontFamily: '"Instrument Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif',
+  h1: { fontFamily: displayFont, fontWeight: 700, fontSize: '2.4615rem', lineHeight: 1.15 },
+  h2: { fontFamily: displayFont, fontWeight: 700, fontSize: '1.8462rem', lineHeight: 1.25 },
+  h3: { fontFamily: displayFont, fontWeight: 700, fontSize: '1.5385rem', lineHeight: 1.3 },
+  h4: { fontFamily: displayFont, fontWeight: 700, fontSize: '1.2308rem', lineHeight: 1.3 },
+  h5: { fontFamily: displayFont, fontWeight: 700 },
+  h6: { fontFamily: displayFont, fontWeight: 700 },
   body1: { fontSize: '1.0769rem', lineHeight: 1.65 },
   body2: { fontSize: '1rem', lineHeight: 1.6 },
   subtitle1: { fontSize: '1.0769rem', fontWeight: 500 },
@@ -56,6 +60,8 @@ const buildTheme = (mode: PaletteMode) =>
     typography: baseTypography,
     shape: { borderRadius: 12 },
     components: {
+      // The page itself is clear: the colour wash sits behind it, over the colour on <html>
+      MuiCssBaseline: { styleOverrides: { body: { backgroundColor: 'transparent' } } },
       MuiTypography: { defaultProps: { color: 'inherit' } },
       MuiButton: { defaultProps: { disableElevation: true }, styleOverrides: { root: { borderRadius: 999 } } },
       MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' } } },

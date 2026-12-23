@@ -1,12 +1,12 @@
 /* One series: a single hue, validated for contrast and lightness on each theme's surface. */
 .chart {
-  --bar: #9580f7;
+  --bar: #94c936;
   position: relative;
   margin-top: 0.75rem;
 }
 
 :global(html[data-theme='light']) .chart {
-  --bar: #6a4ce2;
+  --bar: #5c9410;
 }
 
 .svg {
@@ -110,12 +110,12 @@
 }
 
 .rankFill {
-  --bar: #9580f7;
+  --bar: #94c936;
   height: 100%;
   border-radius: 999px;
   background: var(--bar);
 }
 
 :global(html[data-theme='light']) .rankFill {
-  --bar: #6a4ce2;
+  --bar: #5c9410;
 }

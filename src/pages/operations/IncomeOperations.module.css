@@ -4,11 +4,14 @@
 }
 
 .card {
-  background: var(--surface-card);
-  border-radius: 0.5rem;
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border-radius: 22px;
   padding: 1.75rem;
-  border: 1px solid var(--surface-card-border);
-  box-shadow: var(--surface-card-shadow);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--pane-light);
+  position: relative;
 }
 
 .cardWithDropdown {
@@ -39,7 +42,7 @@
 .title {
   margin: 0;
   font-size: 1.45rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text-strong);
 }
 
@@ -103,7 +106,7 @@
   gap: 0.4rem;
   padding: 0.45rem 0.9rem;
   border: 1px solid var(--surface-input-border);
-  border-radius: 0.5rem;
+  border-radius: 999px;
   background: var(--surface-card);
   color: var(--color-text);
   font-size: 0.85rem;
@@ -338,7 +341,7 @@
 
 .primaryButton,
 .secondaryButton {
-  border-radius: 0.75rem;
+  border-radius: 999px;
   padding: 0.65rem 1.4rem;
   border: none;
   font-weight: 600;
@@ -701,7 +704,7 @@
   padding: 0.28rem 0.55rem;
   font-size: 0.76rem;
   border: 1px solid var(--input-border);
-  border-radius: 0.45rem;
+  border-radius: 999px;
   background: var(--input-background);
   color: var(--color-text-muted);
   cursor: pointer;
@@ -753,7 +756,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: 8px;
+  border-radius: 999px;
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
@@ -780,7 +783,7 @@
 .card,
 .section,
 .panel {
-  border-radius: 12px;
+  border-radius: 22px;
 }
 
 .table th {

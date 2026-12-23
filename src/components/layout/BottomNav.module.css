@@ -1,14 +1,18 @@
 .bar {
   position: fixed;
-  inset-inline: 0;
-  bottom: 0;
+  inset-inline: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
   z-index: 50;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-  background: var(--surface);
-  border-top: 1px solid var(--hairline);
+  height: var(--bottom-nav-height);
+  padding: 0 6px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--pane-light);
 }
 
 .item {
@@ -40,13 +44,14 @@
 
 .sheet {
   position: fixed;
-  inset-inline: 0;
-  bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+  inset-inline: 10px;
+  bottom: calc(var(--bottom-nav-height) + 18px + env(safe-area-inset-bottom));
   z-index: 49;
   padding: 8px 12px 12px;
-  background: var(--surface);
-  border-top: 1px solid var(--hairline);
-  border-radius: 16px 16px 0 0;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 26px;
+  background: var(--menu);
+  box-shadow: var(--surface-menu-shadow);
   animation: rise 220ms var(--ease);
 }
 
@@ -78,7 +83,7 @@
   align-items: center;
   gap: 12px;
   padding: 0 12px;
-  border-radius: 10px;
+  border-radius: 999px;
   font-size: 15px;
   color: var(--text-1);
 }

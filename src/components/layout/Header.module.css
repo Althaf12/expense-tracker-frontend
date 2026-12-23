@@ -1,15 +1,20 @@
 .header {
   position: sticky;
-  top: 0;
+  top: 12px;
   z-index: 40;
   height: var(--app-header-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 0 24px 0 32px;
-  background: var(--surface-header);
-  border-bottom: 1px solid var(--surface-header-border);
+  margin: 12px 24px 0;
+  padding: 0 10px 0 22px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--pane-light);
 }
 
 .left {
@@ -24,7 +29,8 @@
 }
 
 .title {
-  font-size: 16px;
+  font-family: var(--font-display);
+  font-size: 17px;
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
@@ -34,7 +40,7 @@
 .guest {
   padding: 2px 8px;
   border: 1px solid var(--hairline-strong);
-  border-radius: 6px;
+  border-radius: 999px;
   font-size: 12px;
   color: var(--text-3);
 }
@@ -46,16 +52,16 @@
 }
 
 .signIn {
-  height: 32px;
+  height: 38px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   margin-left: 4px;
-  padding: 0 12px;
+  padding: 0 18px;
   border: 0;
-  border-radius: 8px;
-  background: var(--text-1);
-  color: var(--bg);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--color-text-inverse);
   font: 500 14px/1 var(--font-sans);
   cursor: pointer;
 }
@@ -70,8 +76,8 @@
 }
 
 .avatar {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
   border: 1px solid var(--hairline-strong);
@@ -94,10 +100,10 @@
   top: calc(100% + 8px);
   right: 0;
   min-width: 220px;
-  padding: 4px;
+  padding: 6px;
   background: var(--surface-menu);
   border: 1px solid var(--surface-menu-border);
-  border-radius: 12px;
+  border-radius: 18px;
   box-shadow: var(--surface-menu-shadow);
   animation: pop 160ms var(--ease);
 }
@@ -135,7 +141,7 @@
   gap: 10px;
   padding: 0 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   background: none;
   color: var(--text-2);
   font: 400 14px/1 var(--font-sans);
@@ -150,7 +156,9 @@
 
 @media (max-width: 960px) {
   .header {
-    padding: 0 12px 0 16px;
+    top: 10px;
+    margin: 10px 10px 0;
+    padding: 0 8px 0 14px;
   }
 
   .signIn span {
@@ -167,7 +175,7 @@
 }
 
 .title {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 @media (max-width: 640px) {

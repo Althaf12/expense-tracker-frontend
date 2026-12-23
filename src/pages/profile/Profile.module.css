@@ -21,12 +21,15 @@
 
 /* User Card */
 .userCard {
-  background: var(--surface-card);
-  border: 1px solid var(--surface-card-border);
-  border-radius: 1.25rem;
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 22px;
   padding: 2rem;
-  box-shadow: var(--surface-card-shadow);
+  box-shadow: var(--pane-light);
   animation: slideIn 0.4s ease-out;
+  position: relative;
 }
 
 @keyframes slideIn {
@@ -120,12 +123,15 @@
 
 /* Settings Section */
 .settingsSection {
-  background: var(--surface-card);
-  border: 1px solid var(--surface-card-border);
-  border-radius: 1.25rem;
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 22px;
   padding: 1.5rem;
-  box-shadow: var(--surface-card-shadow);
+  box-shadow: var(--pane-light);
   animation: slideIn 0.5s ease-out 0.1s backwards;
+  position: relative;
 }
 
 .sectionTitle {
@@ -133,7 +139,7 @@
   align-items: center;
   gap: 0.75rem;
   font-size: 1.1rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text-strong);
   margin: 0 0 1.25rem;
 }
@@ -463,11 +469,14 @@
 
 /* Management Sections */
 .managementSection {
-  background: var(--surface-card);
-  border: 1px solid var(--surface-card-border);
-  border-radius: 1.25rem;
-  box-shadow: var(--surface-card-shadow);
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 22px;
+  box-shadow: var(--pane-light);
   animation: slideIn 0.5s ease-out 0.2s backwards;
+  position: relative;
 }
 
 .sectionHeader {
@@ -625,7 +634,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.6rem 1rem;
-  border-radius: 0.75rem;
+  border-radius: 999px;
   font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
@@ -634,7 +643,7 @@
 
 .addButton {
   background: var(--accent-primary);
-  color: white;
+  color: var(--color-text-inverse);
   border: none;
 }
 
@@ -730,7 +739,7 @@
   justify-content: center;
   width: 2rem;
   height: 2rem;
-  border-radius: 0.5rem;
+  border-radius: 999px;
   border: none;
   cursor: pointer;
   transition: color 150ms var(--ease), background-color 150ms var(--ease), border-color 150ms var(--ease), opacity 150ms var(--ease), transform 150ms var(--ease);
@@ -738,7 +747,7 @@
 
 .saveButton {
   background: var(--positive);
-  color: white;
+  color: var(--color-text-inverse);
 }
 
 .saveButton:hover:not(:disabled) {

@@ -75,9 +75,10 @@
   padding: 12px 12px 12px 36px;
   border: 1px solid var(--hairline-strong);
   border-left: 4px solid var(--tone);
-  border-radius: 14px;
-  background: var(--surface);
+  border-radius: 22px;
+  background: var(--menu);
   font-weight: 500;
+  box-shadow: var(--surface-menu-shadow);
 }
 
 .card::before {

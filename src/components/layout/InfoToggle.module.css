@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 50%;
   background: none;
   color: var(--text-2);
   cursor: pointer;

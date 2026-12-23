@@ -8,11 +8,14 @@
 }
 
 .pageHeader {
-  background: var(--surface-card);
-  border-radius: 1rem;
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border-radius: 22px;
   padding: 1.5rem;
-  border: 1px solid var(--surface-card-border);
-  box-shadow: var(--surface-card-shadow);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--pane-light);
+  position: relative;
 }
 
 .headerContent {
@@ -48,7 +51,7 @@
 .pageTitle {
   margin: 0;
   font-size: 1.35rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text-strong);
 }
 
@@ -70,11 +73,14 @@
 }
 
 .tableContainer {
-  background: var(--surface-card);
-  border-radius: 1rem;
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border-radius: 22px;
   padding: 1.5rem;
-  border: 1px solid var(--surface-card-border);
-  box-shadow: var(--surface-card-shadow);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--pane-light);
+  position: relative;
 }
 
 .tableWrapper {
@@ -239,7 +245,7 @@
   justify-content: center;
   width: 2rem;
   height: 2rem;
-  border-radius: 0.5rem;
+  border-radius: 999px;
   border: none;
   cursor: pointer;
   transition: background 0.15s ease, transform 0.1s ease;
@@ -333,7 +339,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: 8px;
+  border-radius: 999px;
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
@@ -360,7 +366,7 @@
 .card,
 .section,
 .panel {
-  border-radius: 12px;
+  border-radius: 22px;
 }
 
 .table th {

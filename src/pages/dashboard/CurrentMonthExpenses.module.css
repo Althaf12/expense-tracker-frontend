@@ -79,7 +79,7 @@
   gap: 0.35rem;
   padding: 0.35rem 0.7rem;
   border: 1px solid var(--surface-input-border);
-  border-radius: 0.4rem;
+  border-radius: 999px;
   background: var(--surface-card);
   color: var(--color-text);
   font-size: 0.8rem;

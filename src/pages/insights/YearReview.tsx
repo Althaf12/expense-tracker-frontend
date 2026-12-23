@@ -93,7 +93,7 @@ function summarySvg(r: Review, money: (n: number) => string): string {
       const w = Math.max(8, (c.total / maxCat) * 760)
       return `<text x="100" y="${y}" ${font} font-size="36" fill="#1c1638">${escapeXml(c.categoryName ?? 'Other')}</text>
 <text x="980" y="${y}" ${font} font-size="36" fill="#1c1638" text-anchor="end">${escapeXml(money(c.total))}</text>
-<rect x="100" y="${y + 22}" width="${w}" height="16" rx="8" fill="#6a4ce2"/>`
+<rect x="100" y="${y + 22}" width="${w}" height="16" rx="8" fill="#5c9410"/>`
     })
     .join('\n')
   const saved = r.savedPercent != null ? `${r.savedPercent}% of income saved` : `${r.expenseCount} expenses`

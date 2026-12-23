@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactElement, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import styles from './Feature.module.css'
 
@@ -22,7 +23,8 @@ export default function Dialog({ title, onClose, children }: DialogProps): React
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  return (
+  // Outside the page's glass panes: a blurred parent would trap a fixed overlay inside itself
+  return createPortal(
     <div className={styles.scrim} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={styles.dialog} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <div className={styles.dialogHeader}>
@@ -33,6 +35,7 @@ export default function Dialog({ title, onClose, children }: DialogProps): React
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

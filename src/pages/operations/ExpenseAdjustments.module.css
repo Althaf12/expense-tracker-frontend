@@ -8,16 +8,19 @@
 }
 
 .pageHeader {
-  background: var(--surface-card);
-  border-radius: 1rem;
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border-radius: 22px;
   padding: 1.5rem;
-  border: 1px solid var(--surface-card-border);
-  box-shadow: var(--surface-card-shadow);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--pane-light);
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 1rem;
+  position: relative;
 }
 
 .headerContent {
@@ -53,7 +56,7 @@
 .pageTitle {
   margin: 0;
   font-size: 1.35rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text-strong);
 }
 
@@ -93,9 +96,9 @@
   gap: 0.5rem;
   padding: 0.6rem 1rem;
   background: var(--accent-primary);
-  color: white;
+  color: var(--color-text-inverse);
   border: none;
-  border-radius: 0.5rem;
+  border-radius: 999px;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -113,11 +116,14 @@
 
 /* Filter Section */
 .filterSection {
-  background: var(--surface-card);
-  border-radius: 1rem;
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border-radius: 22px;
   padding: 1rem 1.5rem;
-  border: 1px solid var(--surface-card-border);
-  box-shadow: var(--surface-card-shadow);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--pane-light);
+  position: relative;
 }
 
 .filterRow {
@@ -165,7 +171,7 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
+  border-radius: 999px;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -174,7 +180,7 @@
 
 .filterButton {
   background: var(--accent-primary);
-  color: white;
+  color: var(--color-text-inverse);
   border: none;
 }
 
@@ -194,17 +200,20 @@
 
 /* Form Section */
 .formSection {
-  background: var(--surface-card);
-  border-radius: 1rem;
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border-radius: 22px;
   padding: 1.5rem;
-  border: 1px solid var(--accent-primary);
-  box-shadow: var(--surface-card-shadow);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--pane-light);
+  position: relative;
 }
 
 .formTitle {
   margin: 0 0 1rem;
   font-size: 1.1rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text-strong);
 }
 
@@ -360,7 +369,7 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
+  border-radius: 999px;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -369,7 +378,7 @@
 
 .submitButton {
   background: var(--positive);
-  color: white;
+  color: var(--color-text-inverse);
   border: none;
 }
 
@@ -394,11 +403,14 @@
 
 /* Table Section */
 .tableContainer {
-  background: var(--surface-card);
-  border-radius: 1rem;
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border-radius: 22px;
   padding: 1.5rem;
-  border: 1px solid var(--surface-card-border);
-  box-shadow: var(--surface-card-shadow);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--pane-light);
+  position: relative;
 }
 
 .tableWrapper {
@@ -802,7 +814,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: 8px;
+  border-radius: 999px;
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
@@ -829,7 +841,7 @@
 .card,
 .section,
 .panel {
-  border-radius: 12px;
+  border-radius: 22px;
 }
 
 .table th {

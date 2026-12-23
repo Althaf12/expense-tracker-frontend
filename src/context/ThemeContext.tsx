@@ -54,8 +54,8 @@ const getPreferredTheme = (): Theme => {
   } catch {
     /* ignore storage issues */
   }
-  // No saved choice: the light look is the default
-  return 'light'
+  // No saved choice: the dark glass look is the default
+  return 'dark'
 }
 
 type ThemeProviderProps = PropsWithChildren<{

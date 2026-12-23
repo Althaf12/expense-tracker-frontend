@@ -24,7 +24,7 @@
   padding: 28px;
   background: var(--surface-modal);
   border: 1px solid var(--hairline-strong);
-  border-radius: 16px;
+  border-radius: 26px;
   box-shadow: var(--surface-menu-shadow);
   animation: slideIn 220ms var(--ease);
   color: var(--text-1);
@@ -201,7 +201,7 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
-  border-radius: 8px;
+  border-radius: 999px;
   font: 500 15px/1 var(--font-sans);
   cursor: pointer;
   transition: background-color 150ms var(--ease), border-color 150ms var(--ease), opacity 150ms var(--ease);

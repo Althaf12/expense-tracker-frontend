@@ -2,7 +2,8 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
-import '@fontsource-variable/sora'
+import '@fontsource-variable/instrument-sans'
+import '@fontsource-variable/red-hat-display'
 import './styles.css'
 
 const rootElement = document.getElementById('root') as HTMLElement | null

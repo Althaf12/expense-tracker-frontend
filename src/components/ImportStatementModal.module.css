@@ -11,9 +11,9 @@
 }
 
 .modal {
-  background: var(--surface-card);
+  background: var(--menu);
   border: 1px solid var(--surface-card-border);
-  border-radius: 0.75rem;
+  border-radius: 26px;
   box-shadow: var(--surface-card-shadow);
   width: 100%;
   max-width: 460px;
@@ -329,7 +329,7 @@
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
-  border-radius: 0.5rem;
+  border-radius: 999px;
   transition: background 0.15s, border-color 0.15s;
 }
 
@@ -354,7 +354,7 @@
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
-  border-radius: 0.5rem;
+  border-radius: 999px;
   transition: background 0.15s, transform 0.1s;
 }
 

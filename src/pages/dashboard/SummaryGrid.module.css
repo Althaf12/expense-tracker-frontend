@@ -1,4 +1,4 @@
-/* The month at a glance: the violet money card beside four figures and the spending bar */
+/* The month at a glance: the lime money card beside four figures and the spending bar */
 .summary {
   display: grid;
   grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
@@ -6,7 +6,7 @@
   margin-bottom: 16px;
 }
 
-/* A bank card in violet: one hue, a small tone shift, a chip */
+/* A bank card in the logo's lime glass: one hue, a small tone shift, a gold chip */
 .moneyCard {
   position: relative;
   display: flex;
@@ -17,8 +17,8 @@
   color: #ffffff;
   background:
     radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.16), transparent 55%),
-    linear-gradient(150deg, #7458ec 0%, #5b3fd6 60%, #4a30bd 100%);
-  box-shadow: 0 2px 4px rgba(40, 24, 110, 0.12), 0 20px 40px -18px rgba(74, 48, 189, 0.55);
+    linear-gradient(150deg, #56851a 0%, #3b6410 55%, #274808 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 1px 0 0 rgba(255, 255, 255, 0.12), 0 24px 48px -22px rgba(60, 100, 10, 0.7);
   overflow: hidden;
   isolation: isolate;
 }

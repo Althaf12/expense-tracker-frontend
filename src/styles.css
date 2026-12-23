@@ -1,27 +1,28 @@
 /*
  * Expense Tracker. Direction: a pocket diary for income, spending and monthly plans in rupees.
- * Light and colourful: a violet accent, a vivid colour per spending category, Sora throughout
- * with tabular figures for amounts. Design pass by unslop (Damir Sokolovsky, @heydamir, CC BY 4.0).
+ * Frosted glass panes over a plain, softly tinted page, in the lime of the wallet logo,
+ * a vivid colour per spending category and tabular figures for amounts. Design pass by unslop (Damir Sokolovsky, @heydamir, CC BY 4.0).
  */
 :root {
   color-scheme: dark;
   /* 1rem is 13px by default; the font-size preference moves it to 14 or 15px. */
   font-size: 81.25%;
-  font-family: 'Sora Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-sans: 'Sora Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Sora Variable', ui-sans-serif, system-ui, sans-serif;
+  font-family: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Red Hat Display Variable', var(--font-sans);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Pocket diary, dark */
-  --bg: #121022;
-  --surface: #1a172e;
-  --raised: #242040;
-  --hairline: rgba(236, 233, 250, 0.08);
-  --hairline-strong: rgba(236, 233, 250, 0.14);
-  --text-1: #eeecfa;
-  --text-2: #b0abc9;
-  --text-3: #8a85a6;
-  --accent: #a08bff;
+  /* Pocket diary, dark: glass over plain night blue (default) */
+  --bg: #080c1a;
+  --surface: rgba(11, 17, 32, 0.7);
+  --raised: rgba(226, 232, 255, 0.1);
+  --hairline: rgba(226, 232, 255, 0.1);
+  --hairline-strong: rgba(226, 232, 255, 0.2);
+  --text-1: #eef1fa;
+  --text-2: #bcc4d9;
+  --text-3: #98a2bf;
+  --accent: #b2e84a;
   --positive: #45d39b;
   --negative: #ff6b8a;
   --warning: #f2b544;
@@ -39,22 +40,22 @@
   --color-text-strong: var(--text-1);
   --color-text-muted: var(--text-3);
   --color-text-soft: var(--text-2);
-  --color-text-inverse: #120f24;
+  --color-text-inverse: #131f04;
   --accent-primary: var(--accent);
-  --accent-primary-strong: #c4b5ff;
-  --accent-primary-soft: rgba(160, 139, 255, 0.12);
-  --accent-primary-soft-strong: rgba(160, 139, 255, 0.16);
-  --accent-primary-border: rgba(160, 139, 255, 0.32);
+  --accent-primary-strong: #c9f279;
+  --accent-primary-soft: rgba(178, 232, 74, 0.12);
+  --accent-primary-soft-strong: rgba(178, 232, 74, 0.16);
+  --accent-primary-border: rgba(178, 232, 74, 0.32);
   --layout-background: var(--bg);
   --body-background: var(--bg);
-  --surface-main: var(--surface);
+  --surface-main: rgba(226, 232, 255, 0.05);
   --surface-main-border: var(--hairline);
   --surface-main-shadow: none;
   --surface-card: var(--surface);
-  --surface-card-border: var(--hairline);
-  --surface-card-shadow: none;
-  --surface-card-hover-shadow: none;
-  --surface-modal: var(--surface);
+  --surface-card-border: var(--hairline-strong);
+  --surface-card-shadow: var(--pane-light);
+  --surface-card-hover-shadow: var(--pane-light);
+  --surface-modal: var(--menu);
   --surface-header: var(--bg);
   --surface-header-border: var(--hairline);
   --surface-sidebar: var(--bg);
@@ -64,39 +65,39 @@
   --sidebar-toggle-background: transparent;
   --sidebar-toggle-icon: var(--text-2);
   --sidebar-link-color: var(--text-2);
-  --sidebar-link-hover-bg: var(--surface);
+  --sidebar-link-hover-bg: rgba(226, 232, 255, 0.07);
   --sidebar-link-hover-text: var(--text-1);
   --sidebar-link-active-bg: var(--raised);
   --sidebar-link-active-text: var(--text-1);
   --sidebar-icon-background: transparent;
   --sidebar-icon-color: var(--text-3);
-  --surface-menu: var(--raised);
+  --surface-menu: var(--menu);
   --surface-menu-border: var(--hairline-strong);
-  --surface-menu-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-  --menu-item-hover: rgba(236, 233, 250, 0.06);
+  --surface-menu-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 60px rgba(2, 4, 12, 0.6);
+  --menu-item-hover: rgba(226, 232, 255, 0.06);
   --menu-button-background: transparent;
   --menu-button-border: var(--hairline);
   --menu-button-icon: var(--text-2);
-  --menu-button-hover: var(--surface);
+  --menu-button-hover: var(--raised);
   --theme-toggle-background: transparent;
   --theme-toggle-border: var(--hairline);
   --theme-toggle-icon: var(--text-2);
-  --theme-toggle-hover: var(--surface);
+  --theme-toggle-hover: var(--raised);
   --overlay-scrim: rgba(0, 0, 0, 0.6);
   --surface-table-border: var(--hairline);
   --surface-table-inner-border: var(--hairline);
   --surface-table-head: transparent;
   --surface-table-filter-row: transparent;
-  --surface-table-hover: rgba(236, 233, 250, 0.03);
-  --surface-table-footer: var(--raised);
+  --surface-table-hover: rgba(226, 232, 255, 0.03);
+  --surface-table-footer: rgba(226, 232, 255, 0.06);
   --table-text-primary: var(--text-1);
   --total-pill-background: transparent;
   --total-pill-text: var(--text-1);
-  --input-background: var(--bg);
+  --input-background: rgba(4, 7, 18, 0.5);
   --input-border: var(--hairline-strong);
-  --input-border-strong: rgba(236, 233, 250, 0.22);
+  --input-border-strong: rgba(226, 232, 255, 0.22);
   --input-placeholder: var(--text-3);
-  --input-focus-outline: rgba(160, 139, 255, 0.22);
+  --input-focus-outline: rgba(178, 232, 74, 0.22);
   --secondary-button-background: transparent;
   --secondary-button-border: var(--hairline-strong);
   --secondary-button-text: var(--text-1);
@@ -114,45 +115,57 @@
   --status-loading-border: var(--hairline-strong);
   --status-loading-text: var(--text-2);
   --accent-info: var(--accent);
-  --accent-info-soft: rgba(160, 139, 255, 0.1);
-  --accent-info-border: rgba(160, 139, 255, 0.24);
+  --accent-info-soft: rgba(178, 232, 74, 0.1);
+  --accent-info-border: rgba(178, 232, 74, 0.24);
   --auth-card-background: var(--surface);
   --auth-card-border: var(--hairline);
   --auth-label: var(--text-2);
   --auth-secondary-button-text: var(--text-1);
   --auth-secondary-button-border: var(--hairline-strong);
-  --auth-secondary-button-hover-border: rgba(236, 233, 250, 0.28);
+  --auth-secondary-button-hover-border: rgba(226, 232, 255, 0.28);
   --auth-secondary-button-hover-text: var(--text-1);
   --link-accent: var(--accent);
-  --dropdown-background: var(--raised);
+  --dropdown-background: var(--menu);
   --dropdown-border: var(--hairline-strong);
-  --dropdown-item-hover: rgba(236, 233, 250, 0.06);
-  --dropdown-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  --dropdown-item-hover: rgba(226, 232, 255, 0.06);
+  --dropdown-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 60px rgba(2, 4, 12, 0.6);
   --footer-text: var(--text-3);
   --mobile-close-background: transparent;
   --mobile-close-text: var(--text-2);
-  --mobile-close-hover: var(--surface);
+  --mobile-close-hover: var(--raised);
   --app-header-height: 56px;
   --bottom-nav-height: 64px;
   --section-heading: var(--text-3);
   --table-empty-text: var(--text-3);
   --placeholder-text: var(--text-3);
-  --selection-background: rgba(160, 139, 255, 0.3);
+  --selection-background: rgba(178, 232, 74, 0.3);
   --selection-text: var(--text-1);
+
+  /* Glass: a pane is a soft sheen over a see-through tint, blurred, with a lit top edge */
+  --menu: #111a2c;
+  --blur: blur(26px) saturate(1.5);
+  --pane: linear-gradient(155deg, var(--sheen), var(--sheen-end) 42%), var(--surface);
+  --pane-light: inset 0 1px 0 var(--glint), inset 1px 0 0 var(--glint-side), var(--pane-drop);
+  --pane-drop: 0 24px 48px -24px rgba(2, 4, 12, 0.75);
+  --sheen: rgba(255, 255, 255, 0.13);
+  --sheen-end: rgba(255, 255, 255, 0.02);
+  --glint: rgba(255, 255, 255, 0.22);
+  --glint-side: rgba(255, 255, 255, 0.06);
+  --wash: radial-gradient(90% 70% at 0% 0%, rgba(150, 210, 60, 0.13), transparent 70%), radial-gradient(80% 70% at 100% 100%, rgba(70, 120, 210, 0.1), transparent 70%);
 }
 
-/* Pocket diary, light (the default) */
+/* Pocket diary, light: the same glass in daylight */
 html[data-theme='light'] {
   color-scheme: light;
-  --bg: #f6f5fb;
-  --surface: #ffffff;
-  --raised: #efedf7;
-  --hairline: rgba(28, 22, 56, 0.08);
-  --hairline-strong: rgba(28, 22, 56, 0.14);
-  --text-1: #1c1638;
-  --text-2: #524b6e;
-  --text-3: #6a6485;
-  --accent: #6a4ce2;
+  --bg: #f3f6ee;
+  --surface: rgba(255, 255, 255, 0.62);
+  --raised: rgba(18, 28, 20, 0.07);
+  --hairline: rgba(18, 28, 20, 0.08);
+  --hairline-strong: rgba(18, 28, 20, 0.14);
+  --text-1: #141d16;
+  --text-2: #46514a;
+  --text-3: #5f6b63;
+  --accent: #47750b;
   --positive: #12865c;
   --negative: #d6365a;
   --warning: #a35c00;
@@ -167,47 +180,72 @@ html[data-theme='light'] {
   --series-8: #ec4647;
 
   --color-text-inverse: #ffffff;
-  --accent-primary-strong: #5236c4;
-  --accent-primary-soft: rgba(106, 76, 226, 0.08);
-  --accent-primary-soft-strong: rgba(106, 76, 226, 0.12);
-  --accent-primary-border: rgba(106, 76, 226, 0.3);
-  --surface-main-shadow: 0 1px 2px rgba(28, 22, 56, 0.04);
-  --surface-card-shadow: 0 1px 2px rgba(28, 22, 56, 0.04);
-  --surface-card-hover-shadow: 0 1px 2px rgba(28, 22, 56, 0.04);
-  --surface-menu-shadow: 0 8px 24px rgba(28, 22, 56, 0.1);
-  --menu-item-hover: rgba(28, 22, 56, 0.04);
-  --overlay-scrim: rgba(28, 22, 56, 0.32);
-  --surface-table-hover: rgba(28, 22, 56, 0.02);
-  --input-background: #ffffff;
-  --input-border-strong: rgba(28, 22, 56, 0.24);
-  --input-focus-outline: rgba(106, 76, 226, 0.16);
+  --accent-primary-strong: #365b06;
+  --accent-primary-soft: rgba(84, 140, 14, 0.08);
+  --accent-primary-soft-strong: rgba(84, 140, 14, 0.12);
+  --accent-primary-border: rgba(84, 140, 14, 0.3);
+  --surface-main-shadow: none;
+  --surface-card-shadow: var(--pane-light);
+  --surface-card-hover-shadow: var(--pane-light);
+  --surface-menu-shadow: 0 24px 60px rgba(18, 28, 20, 0.22);
+  --menu-item-hover: rgba(18, 28, 20, 0.04);
+  --overlay-scrim: rgba(18, 28, 20, 0.32);
+  --surface-table-hover: rgba(18, 28, 20, 0.02);
+  --input-background: rgba(255, 255, 255, 0.7);
+  --input-border-strong: rgba(18, 28, 20, 0.24);
+  --input-focus-outline: rgba(84, 140, 14, 0.16);
   --status-error-background: #fdf0f3;
   --status-error-border: #f7c4d0;
   --status-error-text: #9b1f3f;
   --status-success-background: #f0fdf4;
   --status-success-border: #bbf7d0;
   --status-success-text: #166534;
-  --accent-info-soft: rgba(106, 76, 226, 0.06);
-  --accent-info-border: rgba(106, 76, 226, 0.2);
-  --auth-secondary-button-hover-border: rgba(28, 22, 56, 0.28);
-  --dropdown-item-hover: rgba(28, 22, 56, 0.04);
-  --dropdown-shadow: 0 8px 24px rgba(28, 22, 56, 0.1);
-  --selection-background: rgba(106, 76, 226, 0.18);
+  --accent-info-soft: rgba(84, 140, 14, 0.06);
+  --accent-info-border: rgba(84, 140, 14, 0.2);
+  --auth-secondary-button-hover-border: rgba(18, 28, 20, 0.28);
+  --dropdown-item-hover: rgba(18, 28, 20, 0.04);
+  --dropdown-shadow: 0 24px 60px rgba(18, 28, 20, 0.22);
+  --selection-background: rgba(84, 140, 14, 0.18);
+  --surface-main: rgba(255, 255, 255, 0.45);
+  --sidebar-link-hover-bg: rgba(18, 28, 20, 0.05);
+  --surface-table-footer: rgba(18, 28, 20, 0.04);
+  --menu: #fcfdfa;
+  --pane-drop: 0 20px 40px -24px rgba(18, 28, 20, 0.35);
+  --sheen: rgba(255, 255, 255, 0.75);
+  --sheen-end: rgba(255, 255, 255, 0.2);
+  --glint: rgba(255, 255, 255, 0.95);
+  --glint-side: rgba(255, 255, 255, 0.5);
+  --wash: radial-gradient(90% 70% at 0% 0%, rgba(110, 170, 30, 0.13), transparent 70%), radial-gradient(80% 70% at 100% 100%, rgba(60, 130, 160, 0.09), transparent 70%);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  background: var(--bg);
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--body-background);
+  /* Clear, so the colour wash behind the page shows */
+  background: transparent;
   color: var(--color-text-primary);
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* A plain, still wash of colour behind the glass: enough for the panes to show, nothing to look at */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--wash);
+  pointer-events: none;
 }
 
 /* Money and dates line up in columns */
@@ -263,9 +301,68 @@ p {
   margin: 0;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+/* Each glass pane layers on its own, so one with an open list has to rise above the next */
+main :is(section, div, form):has([class*='dropdownList'], [class*='viewModeMenu'], [class*='FilterDropdown'][class*='menu']) {
+  z-index: 5;
+}
+
+/* Without background blur the panes need to be solid to stay readable */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-theme] {
+    --surface: var(--menu);
+  }
+}
+
 ::selection {
   background: var(--selection-background);
   color: var(--selection-text);
+}
+
+/* Checkboxes are drawn from the theme colours, so they match the glass in dark and light */
+input[type="checkbox"] {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+  margin: 0;
+  border: 1.5px solid var(--text-3);
+  border-radius: 4px;
+  background: var(--input-background);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+}
+
+input[type="checkbox"]::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--color-text-inverse);
+  clip-path: polygon(14% 47%, 4% 58%, 39% 90%, 97% 22%, 86% 12%, 38% 68%);
+  transform: scale(0);
+  transition: transform 150ms var(--ease);
+}
+
+input[type="checkbox"]:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+input[type="checkbox"]:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+input[type="checkbox"]:checked::before {
+  transform: scale(1);
+}
+
+input[type="checkbox"]:disabled {
+  cursor: default;
 }
 
 /* Remove native number input spinner controls globally */
@@ -363,7 +460,7 @@ select option {
 
 /* Improve dark mode native select option appearance */
 html[data-theme='dark'] select option {
-  background: #1f1f23;
+  background: #111a2c;
   color: #ededf0;
 }
 

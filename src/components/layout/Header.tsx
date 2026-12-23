@@ -30,7 +30,7 @@ const titleFor = (path: string): string => {
 }
 
 /** Phones have room for a short title only */
-const SHORT_TITLES: Record<string, string> = { 'Next month estimates': 'Estimates', 'Monthly balance': 'Balance' }
+const SHORT_TITLES: Record<string, string> = { Dashboard: 'Home', 'Next month estimates': 'Estimates', 'Monthly balance': 'Balance' }
 const shortTitle = (title: string): string => SHORT_TITLES[title] ?? title
 
 export default function Header({ session, onLogout, isMobile = false, isGuest = false, onSignIn }: HeaderProps): ReactElement {
