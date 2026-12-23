@@ -221,3 +221,11 @@
     margin-top: 0.5rem;
   }
 }
+
+@media (max-width: 640px) {
+  .pageButton,
+  .navButton {
+    min-width: 36px;
+    height: 36px;
+  }
+}

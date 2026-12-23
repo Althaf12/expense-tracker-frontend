@@ -459,6 +459,36 @@
     padding: 0 0.75rem 1.5rem;
   }
 
+  .iconButton {
+    flex: none;
+    width: 36px;
+    height: 36px;
+  }
+
+  .rowMeta.num {
+    white-space: normal;
+  }
+
+  .listRow {
+    column-gap: 0.4rem;
+  }
+
+  /* Rows with three buttons: the name gets the first line to itself */
+  .listRow:has(> .iconButton ~ .iconButton ~ .iconButton) {
+    flex-wrap: wrap;
+  }
+
+  .listRow:has(> .iconButton ~ .iconButton ~ .iconButton) > .grow {
+    flex-basis: 100%;
+  }
+
+  .listRow:has(> .iconButton ~ .iconButton ~ .iconButton) > .grow + div {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin-right: auto;
+  }
+
   .stats {
     gap: 1.25rem;
   }

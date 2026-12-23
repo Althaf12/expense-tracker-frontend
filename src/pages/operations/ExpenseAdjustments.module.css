@@ -872,3 +872,24 @@
     font-size: 0.7rem;
   }
 }
+
+@media (max-width: 640px) {
+  .expandButton,
+  .editButton,
+  .deleteButton {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* The three buttons together, on a line of their own */
+  .table > tbody > tr:has(> .expandCell)::after {
+    content: '';
+    order: 4;
+    flex-basis: 100%;
+  }
+
+  /* The reason is in the row's details */
+  .table .reasonCell {
+    display: none !important;
+  }
+}

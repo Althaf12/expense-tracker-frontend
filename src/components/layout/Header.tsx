@@ -26,6 +26,7 @@ const getInitial = (session: SessionData | null): string => {
 
 const titleFor = (path: string): string => {
   if (path.startsWith('/profile')) return 'Profile'
+  if (path.startsWith('/rules')) return 'Rules'
   return navItems.find((item) => path.startsWith(item.to))?.label ?? 'Expense Tracker'
 }
 

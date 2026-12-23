@@ -544,7 +544,7 @@
   padding: 0.35rem 0.7rem;
   border-radius: 999px;
   background: var(--accent);
-  color: #fff;
+  color: var(--color-text-inverse);
   border: none;
   font-size: 0.8rem;
   font-weight: 600;
@@ -966,5 +966,23 @@
     align-items: baseline;
     border-right: 0;
     background: var(--raised);
+  }
+}
+
+@media (max-width: 600px) {
+  .iconButton {
+    width: 36px;
+    height: 36px;
+  }
+
+  .itemActions {
+    margin-right: -8px;
+  }
+
+  .saveButton,
+  .cancelButton {
+    height: 40px;
+    min-width: 40px;
+    padding: 0 14px;
   }
 }

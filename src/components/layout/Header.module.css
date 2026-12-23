@@ -184,8 +184,8 @@
     min-width: 0;
   }
 
+  /* The sign-in button already says it, and the page title needs the room */
   .guest {
-    padding: 0 6px;
-    font-size: 11px;
+    display: none;
   }
 }

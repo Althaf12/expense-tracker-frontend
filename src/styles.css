@@ -491,3 +491,18 @@ body {
     font-size: 1rem;
   }
 }
+
+/* Phones: iOS zooms the page in on any field with smaller text than this */
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Hints stay small, so they fit in narrow fields */
+  input::placeholder,
+  textarea::placeholder {
+    font-size: 14px;
+  }
+}
