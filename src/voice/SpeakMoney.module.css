@@ -1,0 +1,231 @@
+.bar {
+  position: relative;
+  width: 100%;
+}
+
+.plus {
+  position: absolute;
+  left: 18px;
+  top: 16px;
+  color: var(--accent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bar input {
+  width: 100%;
+  height: 52px;
+  box-sizing: border-box;
+  padding: 0 58px 0 50px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 26px;
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--pane-light);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+
+.bar input::placeholder {
+  color: var(--text-3);
+}
+
+.bar input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--input-focus-outline);
+}
+
+.bar button {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--color-text-inverse);
+  cursor: pointer;
+}
+
+.bar button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.body {
+  --voice-accent: var(--accent);
+  --voice-on-accent: var(--color-text-inverse);
+  --voice-live: #d63a5c;
+  --voice-text: var(--text-1);
+  --voice-text-2: var(--text-2);
+  --voice-text-3: var(--text-3);
+  --voice-line: var(--hairline-strong);
+  --voice-field: var(--input-background);
+  --voice-problem: var(--status-error-background);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.said {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 16px;
+  background: var(--raised);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fields label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  font-size: 1rem;
+  color: var(--text-2);
+}
+
+.fields .wide {
+  grid-column: 1 / -1;
+}
+
+.fields input,
+.fields select,
+.kind {
+  min-width: 0;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
+  background: var(--input-background);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 1.0769rem;
+}
+
+.fields input,
+.fields select {
+  width: 100%;
+}
+
+.fields option,
+.kind option {
+  background: var(--menu);
+  color: var(--text-1);
+}
+
+.fields [aria-invalid='true'] {
+  border-color: var(--negative);
+}
+
+.fields input:focus,
+.fields select:focus,
+.kind:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--input-focus-outline);
+}
+
+.remove {
+  width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: var(--raised);
+  color: var(--text-1);
+}
+
+.error {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--status-error-border);
+  border-radius: 10px;
+  background: var(--status-error-background);
+  color: var(--text-1);
+  font-size: 1rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.actions button {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 1.0769rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  background: var(--accent);
+  color: var(--color-text-inverse);
+}
+
+.primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.secondary {
+  border: 1px solid var(--hairline-strong);
+  background: none;
+  color: var(--text-1);
+}
+
+@media (max-width: 600px) {
+  /* 16px, so iPhones do not zoom in */
+  .fields input,
+  .fields select,
+  .kind {
+    height: 44px;
+    font-size: 16px;
+  }
+
+  .actions button {
+    flex: 1;
+    height: 44px;
+  }
+}

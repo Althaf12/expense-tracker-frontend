@@ -55,6 +55,7 @@ import styles from './ExpensesOperations.module.css'
 import Skeleton from '../../components/Skeleton'
 import Pagination from '../../components/Pagination'
 import ExportModal from '../../components/ExportModal'
+import SpeakBar from '../../voice/SpeakBar'
 import ImportStatementModal from '../../components/ImportStatementModal'
 
 const DEFAULT_PAGE_SIZE = 20
@@ -1411,6 +1412,9 @@ export default function ExpensesOperations(): ReactElement {
 
   return (
     <Grid container component="section" className={styles.page} spacing={3}>
+      <Grid size={12}>
+        <SpeakBar onAdded={() => void refreshAfterMutation()} />
+      </Grid>
       <Grid size={{ xs: 12, xl: 8 }}>
         <section className={styles.card}>
           <header className={styles.cardHeader}>

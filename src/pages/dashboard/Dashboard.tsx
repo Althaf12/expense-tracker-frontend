@@ -18,6 +18,7 @@ import PlannedExpenses from './PlannedExpenses'
 import SpendByCategory from './SpendByCategory'
 import CurrentMonthExpenses from './CurrentMonthExpenses'
 import FeatureCards from './FeatureCards'
+import SpeakBar from '../../voice/SpeakBar'
 import ExportModal from '../../components/ExportModal'
 
 const getCurrentMonthContext = () => {
@@ -138,6 +139,7 @@ type TemplateGroup = {
 
 export default function Dashboard(): ReactElement {
   const {
+    reload,
     session,
     setStatus,
     loading,
@@ -256,6 +258,9 @@ export default function Dashboard(): ReactElement {
 
   return (
     <section className={styles.dashboard}>
+      <div className={styles.speak}>
+        <SpeakBar onAdded={reload} />
+      </div>
       <SummaryGrid
         label={label}
         totalBalance={totalBalance}

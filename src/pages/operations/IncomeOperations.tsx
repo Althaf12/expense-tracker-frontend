@@ -25,6 +25,7 @@ import m from '../../components/MobileTable.module.css'
 import Skeleton from '../../components/Skeleton'
 import Pagination from '../../components/Pagination'
 import ExportModal from '../../components/ExportModal'
+import SpeakBar from '../../voice/SpeakBar'
 import ImportStatementModal from '../../components/ImportStatementModal'
 
 const DEFAULT_PAGE_SIZE = 20
@@ -809,6 +810,14 @@ export default function IncomeOperations(): ReactElement {
 
   return (
     <Grid container component="section" className={styles.page} spacing={3}>
+      <Grid size={12}>
+        <SpeakBar
+          kind="income"
+          onAdded={() => {
+            if (lastQuery) void loadIncomes(lastQuery.mode, lastQuery.payload, currentPage, pageSize)
+          }}
+        />
+      </Grid>
       <Grid size={{ xs: 12, xl: 8 }}>
         <section className={`${styles.card} ${styles.cardWithDropdown}`}>
           <header className={styles.cardHeader}>

@@ -1,0 +1,255 @@
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.stage {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 10px 0 2px;
+  text-align: center;
+}
+
+.mic {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--voice-accent);
+  color: var(--voice-on-accent);
+  cursor: pointer;
+  transition: transform 150ms var(--ease), opacity 150ms var(--ease);
+}
+
+.mic:active {
+  transform: scale(0.96);
+}
+
+.mic:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.mic:focus-visible,
+.option:focus-visible,
+.link:focus-visible,
+.type button:focus-visible {
+  outline: 2px solid var(--voice-accent);
+  outline-offset: 3px;
+}
+
+.live {
+  background: var(--voice-live);
+  color: #fff;
+}
+
+.live::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--voice-live);
+  z-index: -1;
+  animation: ring 1.5s var(--ease) infinite;
+}
+
+.mic,
+.stage {
+  isolation: isolate;
+}
+
+.live {
+  isolation: auto;
+}
+
+@keyframes ring {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.line {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 1.1538rem;
+  line-height: 1.45;
+  color: var(--voice-text-2);
+  overflow-wrap: anywhere;
+}
+
+.heard,
+.question {
+  color: var(--voice-text);
+  font-weight: 500;
+}
+
+.examples {
+  display: grid;
+  gap: 4px;
+  font-size: 1rem;
+  color: var(--voice-text-3);
+}
+
+.small {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--voice-text-3);
+}
+
+.problem {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--voice-problem);
+  color: var(--voice-text);
+  font-size: 1rem;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--voice-accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.choice {
+  display: grid;
+  gap: 10px;
+}
+
+.choice h3 {
+  margin: 0;
+  font-size: 1.1538rem;
+  font-weight: 600;
+  color: var(--voice-text);
+}
+
+.choice p {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--voice-text-2);
+}
+
+.option {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--voice-line);
+  border-radius: 14px;
+  background: var(--voice-field);
+  color: var(--voice-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.option:hover {
+  border-color: var(--voice-accent);
+}
+
+.option strong {
+  font-size: 1.0769rem;
+  font-weight: 600;
+}
+
+.option span {
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--voice-text-2);
+}
+
+.type {
+  position: relative;
+}
+
+.type input {
+  width: 100%;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 48px 0 16px;
+  border: 1px solid var(--voice-line);
+  border-radius: 22px;
+  background: var(--voice-field);
+  color: var(--voice-text);
+  font: inherit;
+  font-size: 1.0769rem;
+}
+
+.type input:focus {
+  outline: none;
+  border-color: var(--voice-accent);
+}
+
+.type input::placeholder {
+  color: var(--voice-text-3);
+}
+
+.type button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--voice-accent);
+  color: var(--voice-on-accent);
+  cursor: pointer;
+}
+
+.type button:disabled {
+  background: transparent;
+  color: var(--voice-text-3);
+  cursor: default;
+}
+
+@media (max-width: 600px) {
+  /* 16px, so iPhones do not zoom in */
+  .type input {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live::before {
+    animation: none;
+    transform: scale(1.2);
+    opacity: 0.35;
+  }
+
+  .spin {
+    animation-duration: 3s;
+  }
+}

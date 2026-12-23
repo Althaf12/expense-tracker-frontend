@@ -152,6 +152,8 @@ export default function useDashboardData() {
   const [templateCategoryOrder, setTemplateCategoryOrder] = useState<string[]>([])
   const [templateSaving, setTemplateSaving] = useState<Record<string, boolean>>({})
   const dragCategoryIdRef = useRef<string | null>(null)
+  // Bumped to load everything again, after an entry was added on this page
+  const [reloads, setReloads] = useState(0)
   const lastLoadKeyRef = useRef<string | null>(null)
   const inflightLoadKeyRef = useRef<string | null>(null)
   // Pagination state for current month expenses
@@ -189,7 +191,7 @@ export default function useDashboardData() {
     }
 
     const userId = session.userId
-    const loadKey = `${userId}:${month}:${year}`
+    const loadKey = `${userId}:${month}:${year}:${reloads}`
     // For guest users, always reload to pick up changes from other pages
     // For regular users, use the caching mechanism
     const isGuestUser = userId === 'guest-user'
@@ -297,6 +299,7 @@ export default function useDashboardData() {
     twoMonthsAgoContext.month,
     twoMonthsAgoContext.year,
     setStatus,
+    reloads,
   ])
 
   // Listen for monthly balance updates dispatched by the global scheduler
@@ -871,7 +874,10 @@ export default function useDashboardData() {
     })()
   }, [session, month, year, setStatus])
 
+  const reload = useCallback(() => setReloads((n) => n + 1), [])
+
   return {
+    reload,
     userExpenses,
     session,
     setStatus,
