@@ -799,6 +799,12 @@ export default function ExpenseAdjustments(): ReactElement {
                                     {adjustment.lastUpdateTmstp ? new Date(adjustment.lastUpdateTmstp).toLocaleString() : '-'}
                                   </span>
                                 </div>
+                                {adjustment.adjustmentReason && (
+                                  <div className={`${styles.detailItem} ${styles.detailWide}`}>
+                                    <span className={styles.detailLabel}>Reason</span>
+                                    <span className={`${styles.detailValue} ${styles.detailReason}`}>{adjustment.adjustmentReason}</span>
+                                  </div>
+                                )}
                               </div>
                             </div>
                           </td>

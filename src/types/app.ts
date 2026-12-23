@@ -162,6 +162,8 @@ export type PagedResponse<T> = {
   totalPages: number
   page: number
   size: number
+  /** Expenses only: total of every row the filters match, across all pages */
+  totalAmount?: number
 }
 
 export type ExpenseServerParams = {

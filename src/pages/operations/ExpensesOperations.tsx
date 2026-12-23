@@ -43,6 +43,7 @@ import ExpenseExtrasDialog from './ExpenseExtrasDialog'
 import FeatureFilters, { type ExtraFilters } from './FeatureFilters'
 import LearnedRuleBanner from './LearnedRuleBanner'
 import { useRuleSuggestion } from './useRuleSuggestion'
+import { filteredTotal } from './expenseTotals'
 import { attachReceipt } from './receipts'
 import type { Expense, UserExpenseCategory, PagedResponse, ExpenseAdjustment, AdjustmentType, ExpenseServerParams } from '../../types/app'
 import { useAppDataContext } from '../../context/AppDataContext'
@@ -359,14 +360,16 @@ export default function ExpensesOperations(): ReactElement {
       setLoading(true)
       setStatus({ type: 'loading', message: 'Fetching expenses...' })
       try {
+        // A link from the Tags page (?tag=) opens the list already filtered
+        const initialFilters: ExpenseServerParams =
+          !guestStore.isGuestUser(session.userId) && extraFiltersRef.current.tag ? { filterTag: extraFiltersRef.current.tag } : {}
         const response = await fetchExpensesByMonth({
           userId: session.userId,
           month: defaultMonth,
           year: defaultYear,
           page: 0,
           size: DEFAULT_PAGE_SIZE,
-          // A link from the Tags page (?tag=) opens the list already filtered
-          ...(!guestStore.isGuestUser(session.userId) && extraFiltersRef.current.tag ? { filterTag: extraFiltersRef.current.tag } : {}),
+          ...initialFilters,
         })
         setResults(sortExpensesByDateDesc(response.content))
         setCurrentPage(response.page)
@@ -375,7 +378,10 @@ export default function ExpensesOperations(): ReactElement {
         setLastQuery({ mode: 'month', payload: { month: defaultMonth, year: defaultYear } })
         setStatus(null)
         // Background fetch of all-pages total when paginated
-        if (response.totalPages > 1) {
+        const initialTotal = filteredTotal(response, initialFilters)
+        if (response.totalPages > 1 && initialTotal !== null) {
+          setAllPagesTotal(initialTotal)
+        } else if (response.totalPages > 1) {
           const uid = session.userId
           const m = defaultMonth
           const y = defaultYear
@@ -803,8 +809,11 @@ export default function ExpensesOperations(): ReactElement {
       setTotalElements(response.totalElements)
       setTotalPages(response.totalPages)
       setStatus(null)
-      // Background fetch of all-pages total when paginated
-      if (response.totalPages > 1) {
+      // Background fetch of all-pages total when paginated; with filters on, the list's own total
+      const serverTotal = filteredTotal(response, serverParams)
+      if (response.totalPages > 1 && serverTotal !== null) {
+        setAllPagesTotal(serverTotal)
+      } else if (response.totalPages > 1) {
         setAllPagesTotal(null)
         const uid = userId
         const rm = resolvedMonth

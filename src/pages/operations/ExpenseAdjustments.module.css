@@ -690,6 +690,16 @@
   color: var(--color-text-strong);
 }
 
+/* The full reason: the table cell cuts it short */
+.detailWide {
+  grid-column: 1 / -1;
+}
+
+.detailReason {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* Empty State */
 .emptyRow {
   text-align: center;
