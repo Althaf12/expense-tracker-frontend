@@ -1,21 +1,19 @@
-# Expense Tracker Frontend
+# Expense Tracker frontend
 
-Simple React + Vite frontend that fetches expenses from `http://localhost:8081/api/expenses` and displays them.
+React 18, MUI 7, Vite 7, TypeScript, CSS modules. Port 5176. Expenses, income, budgets, recurring expenses, tags,
+receipts, goals and insights. Guests get a working demo.
 
-Prerequisites
-- Node.js (v16+ recommended) and npm installed.
+- `src/api/index.ts` and `src/api/features.ts` hold every API call. They go through `authFetch` (`src/auth/`), which
+  refreshes the session on 401.
+- `src/utils/guestStore.ts` is the guests' copy of the API, kept in `sessionStorage`. A new call in `index.ts` that
+  works on a user's data needs a guest branch.
+- `src/types/app.ts` holds the shared types. Update them first when an API shape changes.
+- `src/context/` holds session data, preferences, theme and notifications.
 
-Run (PowerShell)
-
-```powershell
-npm install
-npm run dev
+```
+npm run dev     # needs eternivity-auth on 8080, the backend on 8081 and the portal on 5175
+npm run build
+npm test
 ```
 
-Open the site at the URL printed by Vite (usually http://localhost:5173).
-
-Notes
-- The backend API must be running and accessible at `http://localhost:8081/api/expenses`.
-- The app expects the endpoint to return a JSON array of expense objects. Example item: `{ "id": 1, "date": "2025-10-27", "description": "Lunch", "amount": 12.50 }`.
-
-If you want CORS disabled locally for testing, ensure the backend allows requests from the dev server origin (usually http://localhost:5173).
+Pushes to `main` deploy to the Pi.
