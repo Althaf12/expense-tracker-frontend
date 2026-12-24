@@ -3,7 +3,7 @@ name: Expense Tracker Frontend
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "develop"]
   pull_request:
   workflow_dispatch:
 
@@ -21,7 +21,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run build
+      - run: npm run build ${{ github.ref == 'refs/heads/develop' && '-- --mode staging' || '' }}
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request'
         with:
@@ -50,3 +50,31 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  # The develop branch goes to the test server at home. That server fetches this build itself every few
+  # minutes, so GitHub needs no access to the home network.
+  publish-test:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: expense-tracker-frontend-test-build
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: in
+      - name: Publish the build for the test server
+        run: |
+          mkdir build
+          tar -czf build/build.tar.gz -C in .
+          printf '%s %s\n' "$(sha256sum build/build.tar.gz | cut -d' ' -f1)" "$GITHUB_SHA" > build/build.txt
+          gh release view test-build >/dev/null 2>&1 || gh release create test-build --prerelease --target develop \
+            --title "Test build" --notes "The latest develop build, for the test server. Not for production."
+          gh release upload test-build build/build.tar.gz build/build.txt --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
