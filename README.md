@@ -16,4 +16,4 @@ npm run build
 npm test
 ```
 
-Pushes to `main` deploy to the Pi.
+Pushes to `main` are built on GitHub and go live on Cloudflare Pages. Pushes to `develop` go to the test server.
