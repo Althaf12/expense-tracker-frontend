@@ -282,6 +282,26 @@ export type AnalyticsSummary = {
   incomeMonthPreference?: string
 }
 
+/** One expense for the analytics page, net of its completed refunds and cashback */
+export type SpentRow = {
+  id: number | string
+  date: string
+  name: string
+  /** The merchant word in the name; left out when there is none */
+  merchant?: string
+  category: string
+  amount: number
+}
+
+export type AnalyticsRecords = {
+  /** P: income counts for the month after it was received; C: for the same month */
+  incomeMonthPreference: IncomeMonth
+  /** The oldest expenses were left out because there are too many */
+  truncated: boolean
+  expenses: SpentRow[]
+  incomes: { date: string; source: string; amount: number }[]
+}
+
 export type AnalyticsCategorySummary = {
   totalExpenses: number
   totalAdjustments: number
