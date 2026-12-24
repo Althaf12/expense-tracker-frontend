@@ -2064,3 +2064,4 @@ export default {
 }
 
 export * from './features'
+export * from './analytics'
