@@ -36,6 +36,8 @@ export default function PlannedExpenses({ month, today, plans, groups, coming, d
   const [managing, setManaging] = useState(false)
   // Ticked on this visit: these get the stamp animation, the others just show it
   const [justPaid, setJustPaid] = useState<ReadonlySet<string>>(() => new Set())
+  // A short card would leave a hole beside the tall lists, so it becomes a strip across the page
+  const wide = plans.length > 0 && (allPaid || !open)
   const dragged = useRef<string | null>(null)
 
   useEffect(() => setOpen(!allPaid), [allPaid])
@@ -45,7 +47,7 @@ export default function PlannedExpenses({ month, today, plans, groups, coming, d
   }
 
   return (
-    <section id="to-pay" className={`${feature.card} ${page.card} ${styles.card}`}>
+    <section id="to-pay" className={`${feature.card} ${page.card} ${styles.card} ${wide ? `${page.wide} ${styles.strip}` : ''}`}>
       <header className={page.cardHead}>
         <div>
           <h2 className={page.cardTitle}>To pay in {month}</h2>
@@ -91,74 +93,78 @@ export default function PlannedExpenses({ month, today, plans, groups, coming, d
         </div>
       )}
 
-      {open && groups.map((g) => (
-        <div
-          key={g.categoryId}
-          className={styles.group}
-          onDragOver={(e) => dragged.current && e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault()
-            if (dragged.current) onMove(dragged.current, g.categoryId)
-            dragged.current = null
-          }}
-        >
-          <div
-            className={styles.groupHead}
-            draggable={groups.length > 1}
-            onDragStart={(e) => { dragged.current = g.categoryId; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', g.categoryName) }}
-            onDragEnd={() => { dragged.current = null }}
-            title={groups.length > 1 ? 'Drag to reorder' : undefined}
-          >
-            {groups.length > 1 && <GripVertical size={14} aria-hidden className={styles.grip} />}
-            <h3>{g.categoryName}</h3>
-          </div>
-          <ul className={page.list}>
-            {g.expenses.map((plan) => {
-              const id = String(plan.userExpensesId)
-              const done = isPaid(plan)
-              const busy = saving.has(id)
-              return (
-                <li key={id} className={done ? styles.paid : undefined}>
-                  <span className={page.rowName}>{plan.userExpenseName}</span>
-                  <span className={feature.num}>{money(Number(plan.amount) || 0)}</span>
-                  {done ? (
-                    <span className={`${styles.stamp} ${justPaid.has(id) ? styles.stampIn : ''}`}>Paid</span>
-                  ) : (
-                    <button
-                      type="button"
-                      className={styles.pay}
-                      disabled={busy}
-                      onClick={() => {
-                        setJustPaid((s) => new Set(s).add(id))
-                        void onPaid(plan)
-                      }}
-                      aria-label={`Mark ${plan.userExpenseName} as paid`}
-                    >
-                      {busy ? 'Saving…' : 'Mark paid'}
-                    </button>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      ))}
+      {((open && groups.length > 0) || coming.length > 0) && (
+        <div className={styles.groups}>
+          {open && groups.map((g) => (
+            <div
+              key={g.categoryId}
+              className={styles.group}
+              onDragOver={(e) => dragged.current && e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault()
+                if (dragged.current) onMove(dragged.current, g.categoryId)
+                dragged.current = null
+              }}
+            >
+              <div
+                className={styles.groupHead}
+                draggable={groups.length > 1}
+                onDragStart={(e) => { dragged.current = g.categoryId; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', g.categoryName) }}
+                onDragEnd={() => { dragged.current = null }}
+                title={groups.length > 1 ? 'Drag to reorder' : undefined}
+              >
+                {groups.length > 1 && <GripVertical size={14} aria-hidden className={styles.grip} />}
+                <h3>{g.categoryName}</h3>
+              </div>
+              <ul className={page.list}>
+                {g.expenses.map((plan) => {
+                  const id = String(plan.userExpensesId)
+                  const done = isPaid(plan)
+                  const busy = saving.has(id)
+                  return (
+                    <li key={id} className={done ? styles.paid : undefined}>
+                      <span className={page.rowName}>{plan.userExpenseName}</span>
+                      <span className={feature.num}>{money(Number(plan.amount) || 0)}</span>
+                      {done ? (
+                        <span className={`${styles.stamp} ${justPaid.has(id) ? styles.stampIn : ''}`}>Paid</span>
+                      ) : (
+                        <button
+                          type="button"
+                          className={styles.pay}
+                          disabled={busy}
+                          onClick={() => {
+                            setJustPaid((s) => new Set(s).add(id))
+                            void onPaid(plan)
+                          }}
+                          aria-label={`Mark ${plan.userExpenseName} as paid`}
+                        >
+                          {busy ? 'Saving…' : 'Mark paid'}
+                        </button>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          ))}
 
-      {coming.length > 0 && (
-        <div className={styles.group}>
-          <div className={styles.groupHead}>
-            <Repeat size={14} aria-hidden className={styles.grip} />
-            <h3>Added automatically</h3>
-          </div>
-          <ul className={page.list}>
-            {coming.map((u) => (
-              <li key={u.id}>
-                <span className={page.rowName}>{u.name}</span>
-                <span className={feature.num}>{money(u.amount)}</span>
-                <span className={styles.on}>{u.date === today ? 'Today' : dayName(u.date)}</span>
-              </li>
-            ))}
-          </ul>
+          {coming.length > 0 && (
+            <div className={styles.group}>
+              <div className={styles.groupHead}>
+                <Repeat size={14} aria-hidden className={styles.grip} />
+                <h3>Added automatically</h3>
+              </div>
+              <ul className={page.list}>
+                {coming.map((u) => (
+                  <li key={u.id}>
+                    <span className={page.rowName}>{u.name}</span>
+                    <span className={feature.num}>{money(u.amount)}</span>
+                    <span className={styles.on}>{u.date === today ? 'Today' : dayName(u.date)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       )}
 
