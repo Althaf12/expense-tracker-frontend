@@ -1,247 +1,168 @@
-import { Typography } from '@mui/material'
-import { useState, useEffect, type ReactElement } from 'react'
-import { GripVertical, RefreshCw, ChevronDown, Settings } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactElement } from 'react'
+import { ChevronDown, GripVertical, Repeat, RotateCcw, Settings } from 'lucide-react'
 import type { UserExpense, UserExpenseCategory } from '../../types/app'
-import styles from './Dashboard.shared.module.css'
-import localStyles from './PlannedExpenses.module.css'
-import Skeleton from '../../components/Skeleton'
+import { dayName } from '../analytics/period'
+import feature from '../features/Feature.module.css'
+import { isPaid, paidEarlier, type Upcoming } from './home'
 import PlannedExpensesModal from './PlannedExpensesModal'
-
-type TemplateGroup = {
-  categoryId: string
-  categoryName: string
-  expenses: UserExpense[]
-}
+import type { PlanGroup } from './useHomeData'
+import page from './Dashboard.module.css'
+import styles from './PlannedExpenses.module.css'
 
 type Props = {
-  loading?: boolean
-  groupedUserExpenses: TemplateGroup[]
-  completedMonthlyTemplates: number
-  visibleTemplates: UserExpense[]
-  monthlyTemplateProgress: number
-  templateSaving: Record<string, boolean>
-  handleResetMonthlyStatus: () => Promise<void>
-  handleCategoryDragStart: (categoryId: string) => void
-  handleCategoryDragOver: (e: React.DragEvent<HTMLElement>) => void
-  handleCategoryDrop: (e: React.DragEvent<HTMLElement>, targetId: string) => void
-  handleCategoryDragEnd: () => void
-  handleTemplateMarkPaid: (expense: UserExpense) => Promise<void>
-  expenseTemplatesTotal: number
-  formatCurrency: (n: number) => string
-  userExpenses: UserExpense[]
-  expenseCategories: UserExpenseCategory[]
-  onAddUserExpense: (payload: { userExpenseName: string; userExpenseCategoryId: string | number; amount: number }) => Promise<void>
-  onEditUserExpense: (payload: { id: string | number; userExpenseName: string; amount: number }) => Promise<void>
-  onDeleteUserExpense: (id: string | number) => Promise<void>
+  month: string
+  today: string
+  plans: UserExpense[]
+  groups: PlanGroup[]
+  coming: Upcoming[]
+  due: number
+  saving: ReadonlySet<string>
+  money: (n: number) => string
+  categories: UserExpenseCategory[]
+  onPaid: (plan: UserExpense) => Promise<void>
+  onUnpaid: (plans: UserExpense[]) => Promise<void>
+  onMove: (from: string, to: string) => void
+  onAdd: (p: { userExpenseName: string; userExpenseCategoryId: string | number; amount: number }) => Promise<void>
+  onEdit: (p: { id: string | number; userExpenseName: string; amount: number }) => Promise<void>
+  onDelete: (id: string | number) => Promise<void>
 }
 
-export default function PlannedExpenses({
-  groupedUserExpenses,
-  completedMonthlyTemplates,
-  visibleTemplates,
-  monthlyTemplateProgress,
-  templateSaving,
-  handleResetMonthlyStatus,
-  handleCategoryDragStart,
-  handleCategoryDragOver,
-  handleCategoryDrop,
-  handleCategoryDragEnd,
-  handleTemplateMarkPaid,
-  expenseTemplatesTotal,
-  formatCurrency,
-  userExpenses,
-  expenseCategories,
-  onAddUserExpense,
-  onEditUserExpense,
-  onDeleteUserExpense,
-  loading = false,
-}: Props): ReactElement {
-  const [collapsed, setCollapsed] = useState(false)
-  // Expenses ticked on this visit get the stamp animation; ones already paid just show it
-  const [justPaid, setJustPaid] = useState<Set<string>>(() => new Set())
-  const [manageOpen, setManageOpen] = useState(false)
+/** What is still to be paid this month: plans to tick off, and recurring expenses that add themselves. */
+export default function PlannedExpenses({ month, today, plans, groups, coming, due, saving, money, categories, onPaid, onUnpaid, onMove, onAdd, onEdit, onDelete }: Props): ReactElement {
+  const paid = plans.filter(isPaid)
+  const allPaid = plans.length > 0 && paid.length === plans.length
+  const stale = paidEarlier(plans, today)
+  const [open, setOpen] = useState(!allPaid)
+  const [managing, setManaging] = useState(false)
+  // Ticked on this visit: these get the stamp animation, the others just show it
+  const [justPaid, setJustPaid] = useState<ReadonlySet<string>>(() => new Set())
+  const dragged = useRef<string | null>(null)
 
-  // Auto-collapse when all planned expenses are paid, auto-expand when any are unpaid
-  useEffect(() => {
-    if (visibleTemplates.length === 0) {
-      return
-    }
+  useEffect(() => setOpen(!allPaid), [allPaid])
 
-    const allPaid = visibleTemplates.every((expense) => (expense.paid ?? 'N') === 'Y')
-    setCollapsed(allPaid)
-  }, [visibleTemplates])
-
-  if (loading) {
-    return (
-      <section className={styles.card} aria-live="polite">
-        <header className={styles.cardHeader}>
-          <div>
-            <Typography variant="h5" component="h2" className={styles.cardTitle}>
-              Planned expenses
-            </Typography>
-            <Typography variant="body2" component="p" className={styles.cardSubtitle}>
-                  Drag categories to prioritise and track their monthly status.
-                </Typography>
-          </div>
-          <div className={styles.headerActions}>
-            <span className={styles.cardBadge}>—</span>
-          </div>
-        </header>
-        <div style={{ padding: '1rem' }}>
-          {[0, 1, 2].map((i) => (
-            <div key={i} style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
-              <div style={{ width: 120 }}><Skeleton /></div>
-              <div style={{ flex: 1 }}><Skeleton /></div>
-            </div>
-          ))}
-        </div>
-      </section>
-    )
+  const reset = () => {
+    if (window.confirm('Mark every planned expense as not paid? Do this when a new month starts. Expenses you already recorded stay.')) void onUnpaid(paid)
   }
+
   return (
-    <section className={styles.card} aria-live="polite">
-      <header className={styles.cardHeader}>
-        <div className={localStyles.headerWithIcon}>
-          <div>
-            <Typography variant="h5" component="h2" className={styles.cardTitle}>
-              Planned expenses
-            </Typography>
-            <Typography variant="body2" component="p" className={styles.cardSubtitle}>
-              Drag categories to prioritise and track their monthly status.
-            </Typography>
-          </div>
+    <section id="to-pay" className={`${feature.card} ${page.card} ${styles.card}`}>
+      <header className={page.cardHead}>
+        <div>
+          <h2 className={page.cardTitle}>To pay in {month}</h2>
+          <p className={page.note}>{due > 0 ? `${money(due)} still to pay` : plans.length > 0 ? 'Everything is paid' : 'Bills and other things you pay every month'}</p>
         </div>
-        <div className={styles.headerActions}>
-          <span className={styles.cardBadge}>{completedMonthlyTemplates}/{visibleTemplates.length} completed</span>
-          <button
-            type="button"
-            className={localStyles.manageButton}
-            onClick={() => setManageOpen(true)}
-            aria-label="Manage planned expenses"
-          >
-            <Settings size={15} />
-            Manage
+        <div className={page.actions}>
+          {paid.length > 0 && (
+            <button type="button" className={feature.iconButton} onClick={reset} title="Mark all as not paid" aria-label="Mark all as not paid">
+              <RotateCcw size={16} aria-hidden />
+            </button>
+          )}
+          <button type="button" className={feature.iconButton} onClick={() => setManaging(true)} title="Manage planned expenses" aria-label="Manage planned expenses">
+            <Settings size={17} aria-hidden />
           </button>
-          <button type="button" className={localStyles.resetButton} onClick={handleResetMonthlyStatus} disabled={visibleTemplates.length === 0} aria-label="Reset month">
-            <RefreshCw size={16} />
-            Reset month
-          </button>
-          <button
-            type="button"
-            className={localStyles.collapseButton}
-            onClick={() => setCollapsed((c) => !c)}
-            aria-expanded={!collapsed}
-            aria-label={collapsed ? 'Expand planned expenses' : 'Collapse planned expenses'}
-          >
-            <ChevronDown size={18} className={collapsed ? localStyles.chevronCollapsed : localStyles.chevronExpanded} />
-          </button>
+          {plans.length > 0 && (
+            <button type="button" className={feature.iconButton} onClick={() => setOpen((o) => !o)} aria-expanded={open} title={open ? 'Hide the list' : 'Show the list'} aria-label={open ? 'Hide the list' : 'Show the list'}>
+              <ChevronDown size={18} aria-hidden className={open ? styles.up : undefined} />
+            </button>
+          )}
         </div>
       </header>
 
-      <div className={`${localStyles.collapseWrapper} ${collapsed ? localStyles.collapseWrapperCollapsed : ''}`}>
-        <div className={localStyles.collapseInner}>
-          {visibleTemplates.length === 0 ? (
-            <Typography variant="body2" component="p" className={styles.placeholder}>
-              {userExpenses.length === 0
-                ? 'No planned expenses yet. Add them in your profile to plan monthly spending.'
-                : 'All planned expenses are inactive. Activate planned expenses in your profile to track them here.'}
-            </Typography>
-          ) : (
-            <>
-              <div className={localStyles.progressTrack} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(monthlyTemplateProgress)}>
-                <div className={localStyles.progressFill} style={{ width: `${monthlyTemplateProgress}%` }} />
-              </div>
-          <div className={localStyles.plannedTableContainer} role="group" aria-label="Planned expenses grouped by category">
-            <div className={localStyles.gridHeader}>
-              <div className={localStyles.gridHeaderCell}>Category</div>
-              <div className={localStyles.gridHeaderCell}>Planned expenses</div>
-            </div>
-
-            <div className={localStyles.gridBody}>
-              {groupedUserExpenses.map((group) => {
-                const groupTotal = group.expenses.reduce((sum, expense) => sum + Number(expense.amount ?? 0), 0)
-                return (
-                  <div
-                    key={group.categoryId}
-                    className={localStyles.plannedRow}
-                    draggable
-                    onDragStart={() => handleCategoryDragStart(group.categoryId)}
-                    onDragOver={handleCategoryDragOver}
-                    onDrop={(event) => handleCategoryDrop(event, group.categoryId)}
-                    onDragEnd={handleCategoryDragEnd}
-                  >
-                    <div className={localStyles.plannedCategoryCell}>
-                      <span className={localStyles.dragHandle} aria-hidden="true">
-                        <GripVertical size={18} />
-                      </span>
-                      <div className={localStyles.plannedCategoryMeta}>
-                        <span className={localStyles.plannedCategoryName}>{group.categoryName}</span>
-                        <span className={localStyles.plannedCategoryTotal}>{formatCurrency(groupTotal)}</span>
-                      </div>
-                    </div>
-
-                    <div className={localStyles.plannedExpenseListCell}>
-                      {group.expenses.length === 0 ? (
-                        <span className={localStyles.plannedEmpty}>No planned expenses in this category.</span>
-                      ) : (
-                        <ul className={localStyles.plannedExpenseList}>
-                          {group.expenses.map((expense) => {
-                            const expenseId = String(expense.userExpensesId)
-                            const checked = (expense.paid ?? 'N') === 'Y'
-                            const saving = templateSaving[expenseId] === true
-                            const statusLabel = saving ? 'Saving…' : checked ? 'Paid' : 'Mark paid'
-                            return (
-                              <li key={expenseId} className={`${localStyles.plannedExpenseItem} ${checked ? localStyles.isPaid : ''}`}>
-                                <div className={localStyles.plannedExpenseInfo}>
-                                  <span className={localStyles.plannedExpenseName}>{expense.userExpenseName}</span>
-                                  <span className={localStyles.plannedExpenseAmount}>{formatCurrency(Number(expense.amount ?? 0))}</span>
-                                </div>
-                                <label className={`${localStyles.plannedCheckboxLabel} ${checked ? localStyles.paidLabel : ''}`}>
-                                  <input
-                                    type="checkbox"
-                                    checked={checked}
-                                    disabled={checked || saving}
-                                    onChange={() => {
-                                      setJustPaid((set) => new Set(set).add(expenseId))
-                                      handleTemplateMarkPaid(expense)
-                                    }}
-                                    aria-label={`Mark ${expense.userExpenseName} as paid for this month`}
-                                  />
-                                  {checked ? (
-                                    <span className={`${localStyles.stamp} ${justPaid.has(expenseId) ? localStyles.stampIn : ''}`}>Paid</span>
-                                  ) : (
-                                    <span>{statusLabel}</span>
-                                  )}
-                                </label>
-                              </li>
-                            )
-                          })}
-                        </ul>
-                      )}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-              <div className={localStyles.plannedFooter}>
-                <span className={localStyles.plannedFooterLabel}>Total planned</span>
-                <span className={localStyles.plannedFooterAmount}>{formatCurrency(expenseTemplatesTotal)}</span>
-              </div>
-            </>
-          )}
+      {stale.length > 0 && (
+        <div className={styles.stale}>
+          <p>{stale.length === 1 ? `${stale[0].userExpenseName} was` : `${stale.length} of these were`} marked paid in an earlier month, so {stale.length === 1 ? 'it is' : 'they are'} missing from what is still to pay.</p>
+          <button type="button" className={feature.secondary} disabled={stale.some((p) => saving.has(String(p.userExpensesId)))} onClick={() => void onUnpaid(stale)}>Start {month}</button>
         </div>
-      </div>
-      <PlannedExpensesModal
-        open={manageOpen}
-        onClose={() => setManageOpen(false)}
-        groupedUserExpenses={groupedUserExpenses}
-        expenseCategories={expenseCategories}
-        formatCurrency={formatCurrency}
-        onAdd={onAddUserExpense}
-        onEdit={onEditUserExpense}
-        onDelete={onDeleteUserExpense}
-      />
+      )}
+
+      {plans.length > 0 && (
+        <div className={styles.progress}>
+          <div className={feature.track} role="progressbar" aria-label="Planned expenses paid" aria-valuemin={0} aria-valuemax={plans.length} aria-valuenow={paid.length}>
+            <div className={`${feature.fill} ${feature.fillDone}`} style={{ width: `${(paid.length / plans.length) * 100}%` }} />
+          </div>
+          <span className={page.note}>{paid.length} of {plans.length} paid</span>
+        </div>
+      )}
+
+      {plans.length === 0 && coming.length === 0 && (
+        <div className={styles.none}>
+          <p className={page.note}>Add rent, bills or an EMI, and tick each one off when you pay it. It is then added to your expenses.</p>
+          <button type="button" className={feature.secondary} onClick={() => setManaging(true)}>Add planned expenses</button>
+        </div>
+      )}
+
+      {open && groups.map((g) => (
+        <div
+          key={g.categoryId}
+          className={styles.group}
+          onDragOver={(e) => dragged.current && e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault()
+            if (dragged.current) onMove(dragged.current, g.categoryId)
+            dragged.current = null
+          }}
+        >
+          <div
+            className={styles.groupHead}
+            draggable={groups.length > 1}
+            onDragStart={(e) => { dragged.current = g.categoryId; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', g.categoryName) }}
+            onDragEnd={() => { dragged.current = null }}
+            title={groups.length > 1 ? 'Drag to reorder' : undefined}
+          >
+            {groups.length > 1 && <GripVertical size={14} aria-hidden className={styles.grip} />}
+            <h3>{g.categoryName}</h3>
+          </div>
+          <ul className={page.list}>
+            {g.expenses.map((plan) => {
+              const id = String(plan.userExpensesId)
+              const done = isPaid(plan)
+              const busy = saving.has(id)
+              return (
+                <li key={id} className={done ? styles.paid : undefined}>
+                  <span className={page.rowName}>{plan.userExpenseName}</span>
+                  <span className={feature.num}>{money(Number(plan.amount) || 0)}</span>
+                  {done ? (
+                    <span className={`${styles.stamp} ${justPaid.has(id) ? styles.stampIn : ''}`}>Paid</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.pay}
+                      disabled={busy}
+                      onClick={() => {
+                        setJustPaid((s) => new Set(s).add(id))
+                        void onPaid(plan)
+                      }}
+                      aria-label={`Mark ${plan.userExpenseName} as paid`}
+                    >
+                      {busy ? 'Saving…' : 'Mark paid'}
+                    </button>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ))}
+
+      {coming.length > 0 && (
+        <div className={styles.group}>
+          <div className={styles.groupHead}>
+            <Repeat size={14} aria-hidden className={styles.grip} />
+            <h3>Added automatically</h3>
+          </div>
+          <ul className={page.list}>
+            {coming.map((u) => (
+              <li key={u.id}>
+                <span className={page.rowName}>{u.name}</span>
+                <span className={feature.num}>{money(u.amount)}</span>
+                <span className={styles.on}>{u.date === today ? 'Today' : dayName(u.date)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <PlannedExpensesModal open={managing} onClose={() => setManaging(false)} groupedUserExpenses={groups} expenseCategories={categories} formatCurrency={money} onAdd={onAdd} onEdit={onEdit} onDelete={onDelete} />
     </section>
   )
 }

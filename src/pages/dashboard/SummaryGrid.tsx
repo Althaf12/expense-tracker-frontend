@@ -1,150 +1,107 @@
-import type { ReactElement } from 'react'
-import styles from './Dashboard.shared.module.css'
-import local from './SummaryGrid.module.css'
-import type { TrendSummary } from './types'
+import type { ReactElement, ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import Skeleton from '../../components/Skeleton'
+import feature from '../features/Feature.module.css'
 import { spendShare } from './passbook'
 import { useCountUp } from './useCountUp'
+import local from './SummaryGrid.module.css'
 
-type Props = {
-  loading?: boolean
-  label: string
-  totalBalance: number
-  totalAfterDueBalance: number
-  unpaidPlannedExpensesTotal: number
-  preferredIncomeTotal: number
-  currentMonthExpenseTotal: number
-  incomeMonthLabel: string
-  balanceTrend: TrendSummary | null
-  incomeTrend: TrendSummary | null
-  expenseTrend: TrendSummary | null
-  formatCurrency: (v: number) => string
-  getTrendHint: (t: TrendSummary | null) => string
-  renderTrend: (t: TrendSummary | null) => ReactElement | null
+export type Figures = {
+  balance: number
+  due: number
+  left: number
+  perDay: { amount: number; days: number } | null
+  income: number
+  /** The month the income came in, when it is not this one */
+  incomeFrom: string | null
+  incomeChange: ReactNode
+  spent: number
+  spentChange: ReactNode
 }
 
-/** The violet "This month" card, drawn like a bank card, holding what is left to spend. */
-function MoneyCard({ label, value, hint, format }: { label: string; value: number | null; hint: string; format: (v: number) => string }) {
-  const shown = useCountUp(value ?? 0)
+type Props = {
+  month: string
+  /** Null while loading */
+  figures: Figures | null
+  money: (v: number) => string
+}
+
+/** The lime "This month" card, drawn like a bank card, holding what is left to spend. */
+function MoneyCard({ month, figures, money }: Props): ReactElement {
+  const shown = useCountUp(figures?.left ?? 0)
+  const short = figures != null && figures.left < 0
   return (
     <div className={local.moneyCard}>
       <div className={local.cardTop}>
-        <span className={local.cardPeriod}>{label}</span>
+        <span className={local.cardPeriod}>{month}</span>
         <span className={local.chip} aria-hidden="true" />
       </div>
-      <p className={local.cardLabel}>Left to spend</p>
-      {value === null ? (
-        <Skeleton size="large" />
+      <p className={local.cardLabel}>{short ? 'Short this month' : 'Left to spend'}</p>
+      {figures ? (
+        <p className={local.cardValue} aria-label={money(Math.abs(figures.left))}>
+          <span aria-hidden="true">{money(Math.abs(shown))}</span>
+        </p>
       ) : (
-        <p className={local.cardValue} aria-label={format(value)}>
-          <span aria-hidden="true">{format(shown)}</span>
+        <Skeleton size="large" />
+      )}
+      <p className={local.cardHint}>
+        {!figures ? '\u00a0' : figures.due > 0 ? `After the ${money(figures.due)} still to pay` : 'Nothing is left to pay this month'}
+      </p>
+      {figures?.perDay && (
+        <p className={local.perDay}>
+          {figures.perDay.days === 1
+            ? <><strong>{money(figures.perDay.amount)}</strong> for today, the last day</>
+            : <><strong>{money(figures.perDay.amount)}</strong> a day for {figures.perDay.days} days</>}
         </p>
       )}
-      <p className={local.cardHint}>{hint}</p>
     </div>
   )
 }
 
-/** The month at a glance: the money card, four figures, and spending against income. */
-export default function SummaryGrid({
-  label,
-  totalBalance,
-  totalAfterDueBalance,
-  unpaidPlannedExpensesTotal,
-  preferredIncomeTotal,
-  currentMonthExpenseTotal,
-  incomeMonthLabel,
-  incomeTrend,
-  expenseTrend,
-  formatCurrency,
-  getTrendHint,
-  renderTrend,
-  loading = false,
-}: Props): ReactElement {
-  const bar = spendShare(preferredIncomeTotal, currentMonthExpenseTotal)
+/** The month at a glance: the money card, four figures that open their page, and spending against income. */
+export default function SummaryGrid({ month, figures, money }: Props): ReactElement {
+  const bar = spendShare(figures?.income ?? 0, figures?.spent ?? 0)
   const barNote = bar.empty
     ? 'No income or spending yet this month'
     : bar.over > 0
-      ? `${formatCurrency(bar.over)} more spent than earned`
+      ? `${money(bar.over)} more spent than earned`
       : `${Math.round(bar.share * 100)}% of income spent`
 
-  const tiles = [
-    { key: 'balance', name: 'Balance today', value: totalBalance, hint: 'In your bank', tone: local.toneBalance },
-    { key: 'due', name: 'Still to pay', value: unpaidPlannedExpensesTotal, hint: 'Planned, not yet paid', tone: local.toneDue },
-    {
-      key: 'income',
-      name: 'Income',
-      value: preferredIncomeTotal,
-      hint: (
-        <>
-          {incomeMonthLabel !== label && <span>{incomeMonthLabel}</span>}
-          {renderTrend(incomeTrend)} {getTrendHint(incomeTrend)}
-        </>
-      ),
-      tone: local.toneIncome,
-    },
-    {
-      key: 'spent',
-      name: 'Spent',
-      value: currentMonthExpenseTotal,
-      hint: (
-        <>
-          {renderTrend(expenseTrend)} {getTrendHint(expenseTrend)}
-        </>
-      ),
-      tone: local.toneSpent,
-    },
+  const tiles: { name: string; value?: number; hint: ReactNode; tone: string; to: string }[] = [
+    { name: 'Balance today', value: figures?.balance, hint: 'In your bank', tone: local.toneBalance, to: '/operations/monthly-balance' },
+    { name: 'Still to pay', value: figures?.due, hint: 'Until the month ends', tone: local.toneDue, to: '#to-pay' },
+    { name: 'Income', value: figures?.income, hint: <>{figures?.incomeFrom && <span>{figures.incomeFrom}</span>}{figures?.incomeChange}</>, tone: local.toneIncome, to: '/operations/income' },
+    { name: 'Spent', value: figures?.spent, hint: figures?.spentChange, tone: local.toneSpent, to: '/operations/expenses' },
   ]
 
   return (
-    <section className={local.summary} aria-label={`${label} summary`} aria-busy={loading || undefined}>
-      <MoneyCard
-        label={label}
-        value={loading ? null : totalAfterDueBalance}
-        hint={
-          loading
-            ? '\u00a0'
-            : unpaidPlannedExpensesTotal > 0
-              ? `After the ${formatCurrency(unpaidPlannedExpensesTotal)} still to pay`
-              : 'Nothing planned is left to pay'
-        }
-        format={formatCurrency}
-      />
-
-      <div className={`${styles.card} ${local.panel}`}>
-        <dl className={local.tiles}>
-          {tiles.map((t) => (
-            <div key={t.key} className={`${local.tile} ${t.tone}`}>
-              <dt>
-                <i className={local.dot} aria-hidden="true" />
-                {t.name}
-              </dt>
-              <dd className={local.tileValue}>{loading ? <Skeleton size="small" /> : formatCurrency(t.value)}</dd>
-              <dd className={local.tileHint}>{loading ? '\u00a0' : t.hint}</dd>
-            </div>
-          ))}
-        </dl>
-
-        {!loading && (
+    <section className={local.summary} aria-label={`${month} summary`} aria-busy={!figures || undefined}>
+      <MoneyCard month={month} figures={figures} money={money} />
+      <div className={`${feature.card} ${local.panel}`}>
+        <ul className={local.tiles}>
+          {tiles.map((t) => {
+            const inside = (
+              <>
+                <span className={local.tileName}><i className={local.dot} aria-hidden="true" />{t.name}</span>
+                <span className={local.tileValue}>{t.value == null ? <Skeleton size="small" /> : money(t.value)}</span>
+                <span className={local.tileHint}>{figures ? t.hint : '\u00a0'}</span>
+              </>
+            )
+            return (
+              <li key={t.name}>
+                {t.to.startsWith('#')
+                  ? <a href={t.to} className={`${local.tile} ${t.tone}`} onClick={(e) => { e.preventDefault(); document.querySelector(t.to)?.scrollIntoView({ block: 'start' }) }}>{inside}</a>
+                  : <Link to={t.to} className={`${local.tile} ${t.tone}`}>{inside}</Link>}
+              </li>
+            )
+          })}
+        </ul>
+        {figures && (
           <div className={local.compare}>
-            <div
-              className={`${local.bar} ${bar.empty ? local.barEmpty : ''}`}
-              role="img"
-              aria-label={`Spent ${formatCurrency(currentMonthExpenseTotal)} of ${formatCurrency(preferredIncomeTotal)} income. ${barNote}`}
-            >
+            <div className={`${local.bar} ${bar.empty ? local.barEmpty : ''}`} role="img" aria-label={`Spent ${money(figures.spent)} of ${money(figures.income)} income. ${barNote}`}>
               <span className={local.barFill} style={{ width: `${bar.share * 100}%` }} />
             </div>
-            <div className={local.barLegend}>
-              <span>
-                <i className={local.keyOut} aria-hidden="true" />
-                Spent
-              </span>
-              <span>
-                <i className={local.keyIn} aria-hidden="true" />
-                Income
-              </span>
-              <span className={`${local.barNote} ${bar.over > 0 ? local.over : ''}`}>{barNote}</span>
-            </div>
+            <p className={`${local.barNote} ${bar.over > 0 ? local.over : ''}`}>{barNote}</p>
           </div>
         )}
       </div>

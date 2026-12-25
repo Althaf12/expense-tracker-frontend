@@ -3,7 +3,6 @@
   display: grid;
   grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
   gap: 16px;
-  margin-bottom: 16px;
 }
 
 /* A bank card in the logo's lime glass: one hue, a small tone shift, a gold chip */
@@ -83,9 +82,23 @@
 .cardHint {
   margin: 8px 0 0;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.82);
 }
 
+.perDay {
+  align-self: flex-start;
+  margin: 14px 0 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.24);
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.perDay strong {
+  font-weight: 650;
+  color: #ffffff;
+}
 
 /* Four figures, each with its colour */
 .panel {
@@ -101,16 +114,28 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tiles li {
+  min-width: 0;
 }
 
 .tile {
-  min-width: 0;
+  display: block;
+  height: 100%;
+  box-sizing: border-box;
   padding: 14px 16px;
   border-radius: 16px;
   background: color-mix(in srgb, var(--tone) 9%, transparent);
 }
 
-.tile dt {
+.tile:hover {
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+}
+
+.tileName {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -127,6 +152,7 @@
 }
 
 .tileValue {
+  display: block;
   margin: 6px 0 0;
   font-size: 22px;
   font-weight: 650;
@@ -149,8 +175,8 @@
 
 .toneBalance { --tone: var(--accent); }
 .toneDue { --tone: var(--warning); }
-.toneIncome { --tone: var(--positive); }
-.toneSpent { --tone: var(--negative); }
+.toneIncome { --tone: var(--income); }
+.toneSpent { --tone: var(--spent); }
 
 /* Spending against income: income is the track, spending fills it */
 .compare {
@@ -161,7 +187,7 @@
   position: relative;
   height: 12px;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--positive) 28%, transparent);
+  background: color-mix(in srgb, var(--income) 30%, transparent);
   overflow: hidden;
 }
 
@@ -173,43 +199,13 @@
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: 6px;
-  background: var(--negative);
+  background: var(--spent);
   transition: width 600ms var(--ease);
 }
 
-.barLegend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 16px;
-  margin-top: 8px;
-  font-size: 12px;
-  color: var(--text-3);
-}
-
-.barLegend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.keyIn,
-.keyOut {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-}
-
-.keyIn {
-  background: color-mix(in srgb, var(--positive) 28%, transparent);
-}
-
-.keyOut {
-  background: var(--negative);
-}
-
 .barNote {
-  margin-left: auto;
+  margin: 8px 0 0;
+  font-size: 13px;
   color: var(--text-2);
 }
 
@@ -250,9 +246,15 @@
   .tileValue {
     font-size: 17px;
   }
+}
 
-  .barNote {
-    margin-left: 0;
-    width: 100%;
+/* Beside the sidebar on a small screen: the card gives way so the amounts stay whole */
+@media (min-width: 1001px) and (max-width: 1240px) {
+  .summary {
+    grid-template-columns: minmax(0, 290px) minmax(0, 1fr);
+  }
+
+  .cardValue {
+    font-size: 32px;
   }
 }

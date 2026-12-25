@@ -1,350 +1,226 @@
-import { Typography } from '@mui/material'
-import { netAmount } from '../operations/expenseTotals'
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactElement } from 'react'
-import { Link } from 'react-router-dom'
-import {
-  addExpense,
-  fetchExpensesByMonth,
-  fetchIncomeByMonth,
-  resolveUserExpenseCategoryId,
-  updateUserExpense,
-} from '../../api'
-import { useAppDataContext } from '../../context/AppDataContext'
-import type { Expense, Income, UserExpense, UserExpenseCategory } from '../../types/app'
-import styles from './Dashboard.shared.module.css'
-import useDashboardData from './useDashboardData'
-import SummaryGrid from './SummaryGrid'
-import PlannedExpenses from './PlannedExpenses'
-import SpendByCategory from './SpendByCategory'
-import CurrentMonthExpenses from './CurrentMonthExpenses'
-import FeatureCards from './FeatureCards'
+import { useCallback, useMemo, type ReactElement, type ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { OctagonAlert, TriangleAlert } from 'lucide-react'
+import { usePreferences } from '../../context/PreferencesContext'
+import type { Goal } from '../../types/app'
 import SpeakBar from '../../voice/SpeakBar'
-import ExportModal from '../../components/ExportModal'
+import { compactNumber, type Analysis } from '../analytics/analyze'
+import { PaceChart } from '../analytics/charts'
+import { Change, FindingLine } from '../analytics/parts'
+import { addDays, addMonthsTo, dayName, daysIn, monthOf, shortMonth, type Period } from '../analytics/period'
+import chart from '../analytics/Analytics.module.css'
+import feature from '../features/Feature.module.css'
+import { MONTHS } from '../features/useSignedIn'
+import { categoryColors } from './categoryColors'
+import CategorySpending from './CategorySpending'
+import { safePerDay } from './home'
+import PlannedExpenses from './PlannedExpenses'
+import RecentExpenses from './RecentExpenses'
+import SummaryGrid from './SummaryGrid'
+import useHomeData from './useHomeData'
+import styles from './Dashboard.module.css'
 
-const getCurrentMonthContext = () => {
-  const current = new Date()
-  const month = current.getMonth() + 1
-  const year = current.getFullYear()
-  const formatter = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' })
-  return {
-    month,
-    year,
-    label: formatter.format(current),
-  }
+function Card({ title, note, action, className = '', children }: { title: string; note?: string; action?: ReactNode; className?: string; children: ReactNode }): ReactElement {
+  return (
+    <section className={`${feature.card} ${styles.card} ${className}`}>
+      <header className={styles.cardHead}>
+        <div>
+          <h2 className={styles.cardTitle}>{title}</h2>
+          {note && <p className={styles.note}>{note}</p>}
+        </div>
+        {action}
+      </header>
+      {children}
+    </section>
+  )
 }
 
-const getPreviousMonth = (month: number, year: number) => {
-  if (month === 1) {
-    return { month: 12, year: year - 1 }
-  }
-  return { month: month - 1, year }
+const CardLink = ({ to, children }: { to: string; children: ReactNode }): ReactElement => (
+  <Link to={to} className={`${feature.link} ${feature.small}`}>{children}</Link>
+)
+
+function Pace({ a, period, money, short }: { a: Analysis; period: Period; money: (n: number) => string; short: (n: number) => string }): ReactElement {
+  const month = shortMonth(monthOf(period.start))
+  const before = shortMonth(monthOf(period.compare.start))
+  return (
+    <Card
+      title="Spending this month"
+      note={a.expected != null ? `Expected to reach ${money(a.expected)} by ${dayName(period.end)}` : undefined}
+      action={<CardLink to="/operations/analytics">Analytics</CardLink>}
+    >
+      <p className={chart.legend}>
+        <span><i className={chart.keyNow} aria-hidden="true" />{month}</span>
+        <span><i className={chart.keyBefore} aria-hidden="true" />{before}</span>
+        {a.expected != null && <span><i className={chart.keyExpected} aria-hidden="true" />Expected</span>}
+      </p>
+      <PaceChart
+        now={a.pace.now}
+        before={a.pace.before}
+        length={daysIn(period.start, period.end)}
+        nowLabel={month}
+        beforeLabel={before}
+        dayLabel={(i) => ({ now: a.pace.days[i] ? dayName(a.pace.days[i]) : null, before: a.pace.daysBefore[i] ? dayName(a.pace.daysBefore[i]) : null })}
+        tick={(i) => dayName(addDays(period.start, i))}
+        expected={a.expected}
+        limit={null}
+        money={money}
+        short={short}
+      />
+    </Card>
+  )
 }
 
-const amountFromIncome = (income: Income): number => {
-  const value = income.amount
-  if (typeof value === 'number') return value
-  if (typeof value === 'string') {
-    const parsed = Number(value)
-    return Number.isFinite(parsed) ? parsed : 0
-  }
-  return 0
+function Goals({ goals, money }: { goals: Goal[]; money: (n: number) => string }): ReactElement | null {
+  const open = goals.filter((g) => !g.reached)
+  if (open.length === 0) return null
+  return (
+    <Card title="Goals" action={<CardLink to="/goals">All goals</CardLink>}>
+      <ul className={styles.goals}>
+        {open.slice(0, 3).map((g) => {
+          const share = g.targetAmount > 0 ? Math.min(100, (g.saved / g.targetAmount) * 100) : 0
+          return (
+            <li key={g.id}>
+              <span className={styles.goalTop}><span>{g.name}</span><strong>{Math.floor(share)}%</strong></span>
+              <span className={feature.track} role="progressbar" aria-label={`${g.name} saved`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(share)}>
+                <i className={feature.fill} style={{ display: 'block', width: `${share}%` }} />
+              </span>
+              <span className={styles.note}>
+                {money(g.saved)} of {money(g.targetAmount)}{g.perMonthNeeded != null ? `, ${money(g.perMonthNeeded)} a month to get there` : ''}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+    </Card>
+  )
 }
 
-const amountFromUserExpense = (expense: UserExpense): number => {
-  const value = expense.amount
-  if (typeof value === 'number') return value
-  if (typeof value === 'string') {
-    const parsed = Number(value)
-    return Number.isFinite(parsed) ? parsed : 0
-  }
-  return 0
-}
-
-const toISODate = (date: Date): string => {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
-
-import type { TrendSummary } from './types'
-
-const calculateTrend = (current: number, previous: number, preferHigher: boolean): TrendSummary => {
-  const safeCurrent = Number.isFinite(current) ? current : 0
-  const safePrevious = Number.isFinite(previous) ? previous : 0
-
-  if (!Number.isFinite(previous) || previous === 0) {
-    const delta = safeCurrent - safePrevious
-    if (delta === 0) {
-      return { deltaDirection: 'flat', tone: 'neutral', percentage: 0 }
-    }
-    const improvement = preferHigher ? delta > 0 : delta < 0
-    return {
-      deltaDirection: delta > 0 ? 'up' : 'down',
-      tone: improvement ? 'positive' : 'negative',
-      percentage: null,
-    }
-  }
-
-  const difference = safeCurrent - safePrevious
-  if (difference === 0) {
-    return { deltaDirection: 'flat', tone: 'neutral', percentage: 0 }
-  }
-
-  const percentage = Math.abs(difference) / Math.abs(safePrevious) * 100
-  const improvement = preferHigher ? difference > 0 : difference < 0
-
-  return {
-    deltaDirection: difference > 0 ? 'up' : 'down',
-    tone: improvement ? 'positive' : 'negative',
-    percentage,
-  }
-}
-
-const buildCategorySummary = (expenses: Expense[], categories: UserExpenseCategory[]) => {
-  // Normalize category ids to strings so lookups work regardless of numeric/string types
-  const categoryMap = new Map<string, string>()
-  categories.forEach((category) => {
-    const id = String(category.userExpenseCategoryId)
-    categoryMap.set(id, category.userExpenseCategoryName)
-  })
-
-  const totals = new Map<string, { name: string; total: number }>()
-
-  expenses.forEach((expense) => {
-    const explicitName = (expense as Expense & { expenseCategoryName?: string }).expenseCategoryName
-    const rawKey =
-      (expense as Expense & { userExpenseCategoryId?: string | number }).userExpenseCategoryId ??
-      expense.expenseCategoryId
-    const key = rawKey !== undefined && rawKey !== null ? String(rawKey) : 'uncategorised'
-    const name = explicitName ?? categoryMap.get(key) ?? 'Uncategorised'
-    const amount = netAmount(expense)
-    if (!totals.has(name)) {
-      totals.set(name, { name, total: 0 })
-    }
-    const entry = totals.get(name)
-    if (entry) {
-      entry.total += amount
-    }
-  })
-
-  return Array.from(totals.values()).sort((a, b) => b.total - a.total)
-}
-
-type TemplateGroup = {
-  categoryId: string
-  categoryName: string
-  expenses: UserExpense[]
-}
-
+/** The home page: what is left, what is still to pay, and how this month is going. */
 export default function Dashboard(): ReactElement {
-  const {
-    reload,
-    session,
-    setStatus,
-    loading,
-    monthlyExpenses,
-    previousMonthExpenses,
-    currentMonthIncome,
-    previousMonthIncome,
-    twoMonthsAgoIncome,
-    expenseTableFilters,
-    categoryTableFilters,
-    templateCategoryOrder,
-    templateSaving,
-    visibleTemplates,
-    month,
-    year,
-    label,
-    previousContext,
-    twoMonthsAgoContext,
-    filteredMonthlyExpenses,
-    categoryNameMap,
-    categoryNameLookup,
-    resolveCategoryForExpense,
-    activeCategoryIds,
-    groupedUserExpenses,
-    expenseTemplatesTotal,
-    completedMonthlyTemplates,
-    monthlyTemplateProgress,
-    unpaidPlannedExpensesTotal,
-    monthlyTotal,
-    currentMonthExpenseTotal,
-    previousMonthExpenseTotal,
-    currentMonthIncomeTotal,
-    previousMonthIncomeTotal,
-    twoMonthsAgoIncomeTotal,
-    preferredIncomeTotal,
-    totalBalance,
-    previousBalance,
-    balanceTrend,
-    incomeTrend,
-    expenseTrend,
-    totalAfterDueBalance,
-    formatCurrency,
-    incomeMonthLabel,
-    getTrendHint,
-    userExpenses,
-    categorySummary,
-    handleCategoryDragStart,
-    handleCategoryDragOver,
-    handleCategoryDrop,
-    handleCategoryDragEnd,
-    handleTemplateMarkPaid,
-    handleResetMonthlyStatus,
-    handleAddUserExpense,
-    handleEditUserExpense,
-    handleDeleteUserExpense,
-    expenseCategories,
-    handleExpenseFilterChange,
-    handleCategoryFilterChange,
-    clearExpenseFilters,
-    clearCategoryFilters,
-    filteredCategorySummary,
-    expenseFiltersApplied,
-    categoryFiltersApplied,
-    // Pagination
-    expenseCurrentPage,
-    expensePageSize,
-    expenseTotalElements,
-    expenseTotalPages,
-    handleExpensePageChange,
-    handleExpensePageSizeChange,
-  } = useDashboardData()
+  const home = useHomeData()
+  const { formatCurrency: money, maskAmount, currencyCode, currencySymbol } = usePreferences()
+  const navigate = useNavigate()
+  const { data, analysis: a, period, due } = home
+  const short = useCallback((n: number) => maskAmount(`${currencySymbol}${compactNumber(n, currencyCode === 'INR')}`), [maskAmount, currencySymbol, currencyCode])
 
-  const [dashboardExportOpen, setDashboardExportOpen] = useState(false)
-
-  // Current month date range for export
-  const currentMonthExportDates = useMemo(() => {
-    const lastDay = new Date(year, month, 0).getDate()
-    const mm = String(month).padStart(2, '0')
-    return {
-      start: `${year}-${mm}-01`,
-      end: `${year}-${mm}-${String(lastDay).padStart(2, '0')}`,
-    }
-  }, [month, year])
-  const renderTrend = (trend: TrendSummary | null) => {
-    if (!trend || trend.percentage === null) {
-      return null
-    }
-
-    const orientationClass =
-      trend.tone === 'positive'
-        ? styles.trendIndicatorUp
-        : trend.tone === 'negative'
-        ? styles.trendIndicatorDown
-        : trend.deltaDirection === 'up'
-        ? styles.trendIndicatorUp
-        : trend.deltaDirection === 'down'
-        ? styles.trendIndicatorDown
-        : styles.trendIndicatorFlat
-
-    const toneClass =
-      trend.tone === 'positive'
-        ? styles.trendPositive
-        : trend.tone === 'negative'
-        ? styles.trendNegative
-        : styles.trendNeutral
-
-    const prefix = trend.deltaDirection === 'up' ? '+' : trend.deltaDirection === 'down' ? '−' : ''
-
-    return (
-      <span className={`${styles.trendIndicator} ${orientationClass} ${toneClass}`}>
-        {`${prefix}${trend.percentage.toFixed(1)}%`}
-      </span>
-    )
-  }
-
+  const month = monthOf(period.start)
+  const monthLabel = MONTHS[Number(month.slice(5)) - 1]
+  const lastMonth = MONTHS[Number(monthOf(period.compare.start).slice(5)) - 1]
+  const colors = useMemo(
+    () => categoryColors([...home.expenseCategories.map((c) => c.userExpenseCategoryName), ...(data?.records.expenses.map((e) => e.category) ?? [])]),
+    [home.expenseCategories, data],
+  )
+  const rows = useMemo(() => data?.records.expenses.filter((e) => e.date >= period.start && e.date <= period.end) ?? [], [data, period])
+  const today = data?.today ?? period.until
+  const left = home.balance - due.total
+  const watch = (data?.budgets ?? []).filter((b) => b.state === 'OVER' || b.state === 'NEAR').sort((x, y) => (y.spent / (y.limit || 1)) - (x.spent / (x.limit || 1)))
+  const pastIncome = a?.expected != null && a.income > 0 && a.expected > a.income ? a.expected - a.income : 0
+  const isNew = data != null && data.records.expenses.length === 0 && data.records.incomes.length === 0 && home.plans.length === 0
+  const inReview = month.endsWith('-12') || month.endsWith('-01')
 
   return (
-    <section className={styles.dashboard}>
-      <div className={styles.speak}>
-        <SpeakBar onAdded={reload} />
-      </div>
-      <SummaryGrid
-        label={label}
-        totalBalance={totalBalance}
-        totalAfterDueBalance={totalAfterDueBalance}
-        unpaidPlannedExpensesTotal={unpaidPlannedExpensesTotal}
-        preferredIncomeTotal={preferredIncomeTotal}
-        currentMonthExpenseTotal={currentMonthExpenseTotal}
-        incomeMonthLabel={incomeMonthLabel}
-        balanceTrend={balanceTrend}
-        incomeTrend={incomeTrend}
-        expenseTrend={expenseTrend}
-        formatCurrency={formatCurrency}
-        getTrendHint={getTrendHint}
-        renderTrend={renderTrend}
-        loading={loading}
-      />
+    <div className={styles.page}>
+      <h1 className={chart.srOnly}>Home</h1>
+      <SpeakBar onAdded={() => void home.reload()} />
 
-      <FeatureCards refreshKey={currentMonthExpenseTotal} />
-
-      <div className={styles.templatesRow}>
-        <div className={styles.templatesColumn}>
-          <PlannedExpenses
-            groupedUserExpenses={groupedUserExpenses}
-            completedMonthlyTemplates={completedMonthlyTemplates}
-            visibleTemplates={visibleTemplates}
-            monthlyTemplateProgress={monthlyTemplateProgress}
-            templateSaving={templateSaving}
-            handleResetMonthlyStatus={handleResetMonthlyStatus}
-            handleCategoryDragStart={handleCategoryDragStart}
-            handleCategoryDragOver={handleCategoryDragOver}
-            handleCategoryDrop={handleCategoryDrop}
-            handleCategoryDragEnd={handleCategoryDragEnd}
-            handleTemplateMarkPaid={handleTemplateMarkPaid}
-            expenseTemplatesTotal={expenseTemplatesTotal}
-            formatCurrency={formatCurrency}
-            userExpenses={userExpenses}
-            expenseCategories={expenseCategories}
-            onAddUserExpense={handleAddUserExpense}
-            onEditUserExpense={handleEditUserExpense}
-            onDeleteUserExpense={handleDeleteUserExpense}
-            loading={loading}
-          />
-          <SpendByCategory
-            label={label}
-            categorySummary={categorySummary}
-            filteredCategorySummary={filteredCategorySummary}
-            categoryTableFilters={categoryTableFilters}
-            handleCategoryFilterChange={handleCategoryFilterChange}
-            clearCategoryFilters={clearCategoryFilters}
-            categoryFiltersApplied={categoryFiltersApplied}
-            formatCurrency={formatCurrency}
-            loading={loading}
-          />
+      {home.failed && (
+        <div className={`${feature.error} ${styles.failed}`} role="alert">
+          <span>{data ? 'These figures could not be updated and may be out of date.' : 'Your home page could not be loaded.'}</span>
+          <button type="button" className={feature.secondary} onClick={() => void home.reload()}>Try again</button>
         </div>
+      )}
 
-        <CurrentMonthExpenses
-          label={label}
-          monthlyExpenses={monthlyExpenses}
-          filteredMonthlyExpenses={filteredMonthlyExpenses}
-          loading={loading}
-          expenseTableFilters={expenseTableFilters}
-          handleExpenseFilterChange={handleExpenseFilterChange}
-          clearExpenseFilters={clearExpenseFilters}
-          expenseFiltersApplied={expenseFiltersApplied}
-          formatCurrency={formatCurrency}
-          monthlyTotal={monthlyTotal}
-          allPagesTotal={expenseTotalPages > 1 ? currentMonthExpenseTotal : undefined}
-          onExportClick={() => setDashboardExportOpen(true)}
-          currentPage={expenseCurrentPage}
-          totalPages={expenseTotalPages}
-          totalElements={expenseTotalElements}
-          pageSize={expensePageSize}
-          onPageChange={handleExpensePageChange}
-          onPageSizeChange={handleExpensePageSizeChange}
+      {(data || !home.failed) && (
+        <SummaryGrid
+          month={`${monthLabel} ${month.slice(0, 4)}`}
+          money={money}
+          figures={a && data ? {
+            balance: home.balance,
+            due: due.total,
+            left,
+            perDay: safePerDay(left, today, period.end),
+            income: a.income,
+            incomeFrom: data.records.incomeMonthPreference === 'P' ? `Received in ${MONTHS[Number(addMonthsTo(month, -1).slice(5)) - 1]}` : null,
+            incomeChange: data.records.incomeMonthPreference === 'P' ? null : <Change percent={a.incomeBefore > 0 ? ((a.income - a.incomeBefore) / a.incomeBefore) * 100 : null} moreIsGood against={lastMonth} />,
+            spent: a.spent,
+            spentChange: a.spentChange != null ? <Change percent={a.spentChange} against={period.compare.label} /> : 'This month',
+          } : null}
         />
-      </div>
+      )}
 
-      <ExportModal
-        open={dashboardExportOpen}
-        onClose={() => setDashboardExportOpen(false)}
-        defaultExportType="EXPENSES"
-        defaultStartDate={currentMonthExportDates.start}
-        defaultEndDate={currentMonthExportDates.end}
-      />
-    </section>
+      {!a && !home.failed && (
+        <div className={styles.columns} aria-hidden="true">
+          {[0, 1, 2].map((i) => <div key={i} className={`${feature.card} ${chart.skeletonTall}`} />)}
+        </div>
+      )}
+
+      {a && data && isNew && (
+        <Card title="Set up your month">
+          <ol className={styles.steps}>
+            <li><strong>Add your income.</strong> It is what the month has to live on. <CardLink to="/operations/income">Add income</CardLink></li>
+            <li><strong>Add an expense.</strong> Say or type it at the top, such as “spent 250 on groceries”.</li>
+            <li><strong>List what you pay every month.</strong> Rent, bills and EMIs are kept aside from what is left to spend. Use the list below.</li>
+          </ol>
+        </Card>
+      )}
+
+      {a && data && !isNew && (
+        <div className={styles.lead}>
+          <Pace a={a} period={period} money={money} short={short} />
+          <Card title="Worth knowing" action={!home.isGuest && inReview ? <CardLink to="/insights">Your year in review</CardLink> : undefined}>
+            <ul className={chart.findings}>
+              {watch.slice(0, 3).map((b) => (
+                <li key={b.categoryId}>
+                  <Link to="/budgets" className={styles.alert} data-over={b.state === 'OVER' || undefined}>
+                    {b.state === 'OVER' ? <OctagonAlert size={16} aria-hidden /> : <TriangleAlert size={16} aria-hidden />}
+                    <span>
+                      {b.state === 'OVER'
+                        ? <><strong>{b.categoryName}</strong> is {money(b.spent - (b.limit ?? 0))} over its {money(b.limit ?? 0)} budget.</>
+                        : <><strong>{b.categoryName}</strong> has {money((b.limit ?? 0) - b.spent)} left of its {money(b.limit ?? 0)} budget.</>}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+              {pastIncome > 0 && <li>This month is heading for {money(pastIncome)} more than you earned.</li>}
+              {a.findings.slice(0, watch.length > 1 ? 3 : 4).map((f, i) => (
+                <li key={i}><FindingLine f={f} money={money} against={period.compare.label} onCategory={(name) => navigate(`/operations/analytics?cat=${encodeURIComponent(name)}`)} /></li>
+              ))}
+              {watch.length === 0 && pastIncome === 0 && a.findings.length === 0 && <li>Nothing unusual so far.</li>}
+            </ul>
+          </Card>
+        </div>
+      )}
+
+      {a && data && (
+        <div className={styles.columns}>
+          <PlannedExpenses
+            month={monthLabel}
+            today={today}
+            plans={home.plans}
+            groups={home.groups}
+            coming={due.coming}
+            due={due.total}
+            saving={home.saving}
+            money={money}
+            categories={home.expenseCategories}
+            onPaid={home.markPaid}
+            onUnpaid={home.markUnpaid}
+            onMove={home.moveCategory}
+            onAdd={home.addPlan}
+            onEdit={home.editPlan}
+            onDelete={home.deletePlan}
+          />
+          {!isNew && (
+            <>
+              <RecentExpenses month={monthLabel} today={today} start={period.start} end={period.end} rows={rows} colors={colors} money={money} />
+              <div className={styles.stack}>
+                <CategorySpending against={period.compare.label} categories={a.categories} budgets={data.budgets} colors={colors} money={money} />
+                <Goals goals={data.goals} money={money} />
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
   )
 }

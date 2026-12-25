@@ -35,6 +35,10 @@
   --series-6: #0aac23;
   --series-7: #9887ef;
   --series-8: #eb6263;
+  /* Money charts: spending in the app's lime, income in blue, checked for colour blindness and contrast on the panes */
+  --spent: #7fae22;
+  --income: #338ced;
+  --before: var(--text-3);
 
   --color-text-primary: var(--text-1);
   --color-text-strong: var(--text-1);
@@ -178,6 +182,8 @@ html[data-theme='light'] {
   --series-6: #008a17;
   --series-7: #6a4ce2;
   --series-8: #ec4647;
+  --spent: #5c9410;
+  --income: #257de0;
 
   --color-text-inverse: #ffffff;
   --accent-primary-strong: #365b06;
