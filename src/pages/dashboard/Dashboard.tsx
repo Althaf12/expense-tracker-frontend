@@ -1,13 +1,10 @@
-import { useCallback, useMemo, type ReactElement, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { OctagonAlert, TriangleAlert } from 'lucide-react'
+import { useMemo, type ReactElement, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { usePreferences } from '../../context/PreferencesContext'
 import type { Goal } from '../../types/app'
 import SpeakBar from '../../voice/SpeakBar'
-import { compactNumber, type Analysis } from '../analytics/analyze'
-import { PaceChart } from '../analytics/charts'
-import { Change, FindingLine } from '../analytics/parts'
-import { addDays, addMonthsTo, dayName, daysIn, monthOf, shortMonth, type Period } from '../analytics/period'
+import { Change } from '../analytics/parts'
+import { addMonthsTo, monthOf } from '../analytics/period'
 import chart from '../analytics/Analytics.module.css'
 import feature from '../features/Feature.module.css'
 import { MONTHS } from '../features/useSignedIn'
@@ -39,37 +36,6 @@ const CardLink = ({ to, children }: { to: string; children: ReactNode }): ReactE
   <Link to={to} className={`${feature.link} ${feature.small}`}>{children}</Link>
 )
 
-function Pace({ a, period, money, short }: { a: Analysis; period: Period; money: (n: number) => string; short: (n: number) => string }): ReactElement {
-  const month = shortMonth(monthOf(period.start))
-  const before = shortMonth(monthOf(period.compare.start))
-  return (
-    <Card
-      title="Spending this month"
-      note={a.expected != null ? `Expected to reach ${money(a.expected)} by ${dayName(period.end)}` : undefined}
-      action={<CardLink to="/operations/analytics">Analytics</CardLink>}
-    >
-      <p className={chart.legend}>
-        <span><i className={chart.keyNow} aria-hidden="true" />{month}</span>
-        <span><i className={chart.keyBefore} aria-hidden="true" />{before}</span>
-        {a.expected != null && <span><i className={chart.keyExpected} aria-hidden="true" />Expected</span>}
-      </p>
-      <PaceChart
-        now={a.pace.now}
-        before={a.pace.before}
-        length={daysIn(period.start, period.end)}
-        nowLabel={month}
-        beforeLabel={before}
-        dayLabel={(i) => ({ now: a.pace.days[i] ? dayName(a.pace.days[i]) : null, before: a.pace.daysBefore[i] ? dayName(a.pace.daysBefore[i]) : null })}
-        tick={(i) => dayName(addDays(period.start, i))}
-        expected={a.expected}
-        limit={null}
-        money={money}
-        short={short}
-      />
-    </Card>
-  )
-}
-
 function Goals({ goals, money }: { goals: Goal[]; money: (n: number) => string }): ReactElement | null {
   const open = goals.filter((g) => !g.reached)
   if (open.length === 0) return null
@@ -95,13 +61,11 @@ function Goals({ goals, money }: { goals: Goal[]; money: (n: number) => string }
   )
 }
 
-/** The home page: what is left, what is still to pay, and how this month is going. */
+/** The home page: what is left, what is still to pay, and where the money went. */
 export default function Dashboard(): ReactElement {
   const home = useHomeData()
-  const { formatCurrency: money, maskAmount, currencyCode, currencySymbol } = usePreferences()
-  const navigate = useNavigate()
+  const { formatCurrency: money } = usePreferences()
   const { data, analysis: a, period, due } = home
-  const short = useCallback((n: number) => maskAmount(`${currencySymbol}${compactNumber(n, currencyCode === 'INR')}`), [maskAmount, currencySymbol, currencyCode])
 
   const month = monthOf(period.start)
   const monthLabel = MONTHS[Number(month.slice(5)) - 1]
@@ -113,10 +77,7 @@ export default function Dashboard(): ReactElement {
   const rows = useMemo(() => data?.records.expenses.filter((e) => e.date >= period.start && e.date <= period.end) ?? [], [data, period])
   const today = data?.today ?? period.until
   const left = home.balance - due.total
-  const watch = (data?.budgets ?? []).filter((b) => b.state === 'OVER' || b.state === 'NEAR').sort((x, y) => (y.spent / (y.limit || 1)) - (x.spent / (x.limit || 1)))
-  const pastIncome = a?.expected != null && a.income > 0 && a.expected > a.income ? a.expected - a.income : 0
   const isNew = data != null && data.records.expenses.length === 0 && data.records.incomes.length === 0 && home.plans.length === 0
-  const inReview = month.endsWith('-12') || month.endsWith('-01')
 
   return (
     <div className={styles.page}>
@@ -162,33 +123,6 @@ export default function Dashboard(): ReactElement {
             <li><strong>List what you pay every month.</strong> Rent, bills and EMIs are kept aside from what is left to spend. Use the list below.</li>
           </ol>
         </Card>
-      )}
-
-      {a && data && !isNew && (
-        <div className={styles.lead}>
-          <Pace a={a} period={period} money={money} short={short} />
-          <Card title="Worth knowing" action={!home.isGuest && inReview ? <CardLink to="/insights">Your year in review</CardLink> : undefined}>
-            <ul className={chart.findings}>
-              {watch.slice(0, 3).map((b) => (
-                <li key={b.categoryId}>
-                  <Link to="/budgets" className={styles.alert} data-over={b.state === 'OVER' || undefined}>
-                    {b.state === 'OVER' ? <OctagonAlert size={16} aria-hidden /> : <TriangleAlert size={16} aria-hidden />}
-                    <span>
-                      {b.state === 'OVER'
-                        ? <><strong>{b.categoryName}</strong> is {money(b.spent - (b.limit ?? 0))} over its {money(b.limit ?? 0)} budget.</>
-                        : <><strong>{b.categoryName}</strong> has {money((b.limit ?? 0) - b.spent)} left of its {money(b.limit ?? 0)} budget.</>}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-              {pastIncome > 0 && <li>This month is heading for {money(pastIncome)} more than you earned.</li>}
-              {a.findings.slice(0, watch.length > 1 ? 3 : 4).map((f, i) => (
-                <li key={i}><FindingLine f={f} money={money} against={period.compare.label} onCategory={(name) => navigate(`/operations/analytics?cat=${encodeURIComponent(name)}`)} /></li>
-              ))}
-              {watch.length === 0 && pastIncome === 0 && a.findings.length === 0 && <li>Nothing unusual so far.</li>}
-            </ul>
-          </Card>
-        </div>
       )}
 
       {a && data && (
