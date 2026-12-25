@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest'
+import type { RecurringItem, SpentRow, UserExpense } from '../../types/app'
+import { byDay, dayTitle, find, paidEarlier, safePerDay, stillToPay, upcoming } from './home'
+
+const rule = (over: Partial<RecurringItem>): RecurringItem => ({
+  id: 1, name: 'Netflix', amount: 649, categoryId: 1, categoryName: 'Fun', frequency: 'MONTHLY', dayOfMonth: 27, dayOfWeek: null,
+  monthOfYear: null, startDate: '2026-01-01', endDate: null, active: true, nextDate: '2026-12-27', monthlyAmount: 649, ...over,
+})
+const plan = (name: string, amount: number, paid: 'Y' | 'N', lastUpdateTmstp?: string): UserExpense => ({
+  userExpensesId: name, userId: 'u', userExpenseName: name, userExpenseCategoryName: 'Bills', amount, paid, status: 'A', lastUpdateTmstp,
+})
+const row = (id: number, date: string, name: string, amount: number, category = 'Food'): SpentRow => ({ id, date, name, amount, category })
+
+describe('upcoming', () => {
+  it('lists what posts itself up to the end of the month, soonest first', () => {
+    const list = upcoming([rule({}), rule({ id: 2, name: 'Rent', nextDate: '2027-01-01' }), rule({ id: 3, name: 'Gym', nextDate: '2026-12-25' })], '2026-12-31')
+    expect(list.map((u) => [u.name, u.date])).toEqual([['Gym', '2026-12-25'], ['Netflix', '2026-12-27']])
+  })
+
+  it('repeats a weekly one until the month or the rule ends', () => {
+    const weekly = rule({ frequency: 'WEEKLY', nextDate: '2026-12-08' })
+    expect(upcoming([weekly], '2026-12-31').map((u) => u.date)).toEqual(['2026-12-08', '2026-12-15', '2026-12-22', '2026-12-29'])
+    expect(upcoming([{ ...weekly, endDate: '2026-12-20' }], '2026-12-31')).toHaveLength(2)
+  })
+
+  it('leaves out paused and ended ones', () => {
+    expect(upcoming([rule({ active: false }), rule({ nextDate: null })], '2026-12-31')).toEqual([])
+  })
+})
+
+describe('stillToPay', () => {
+  it('adds unpaid plans and what posts itself', () => {
+    expect(stillToPay([plan('Water', 360, 'N'), plan('Petrol', 2500, 'Y')], upcoming([rule({})], '2026-12-31')).total).toBe(1009)
+  })
+
+  it('counts an expense that is both planned and recurring once', () => {
+    const { total, coming } = stillToPay([plan(' netflix ', 700, 'N')], upcoming([rule({})], '2026-12-31'))
+    expect(total).toBe(700)
+    expect(coming).toEqual([])
+  })
+})
+
+describe('safePerDay', () => {
+  it('spreads what is left over today and the days after it', () => {
+    expect(safePerDay(8000, '2026-12-24', '2026-12-31')).toEqual({ amount: 1000, days: 8 })
+    expect(safePerDay(100, '2026-12-31', '2026-12-31')).toEqual({ amount: 100, days: 1 })
+  })
+
+  it('rounds down, so following it never overspends', () => {
+    expect(safePerDay(1000, '2026-12-29', '2026-12-31')?.amount).toBe(333)
+  })
+
+  it('is null when nothing is left', () => {
+    expect(safePerDay(0, '2026-12-24', '2026-12-31')).toBeNull()
+    expect(safePerDay(-5, '2026-12-24', '2026-12-31')).toBeNull()
+  })
+})
+
+describe('the expense list', () => {
+  const rows = [row(3, '2026-12-24', 'Uber', 178.14, 'Transport'), row(2, '2026-12-24', 'Zomato', 301.9), row(1, '2026-12-23', 'UPI-SWIGGY-1@ybl', 1250)]
+
+  it('groups by day with the day total', () => {
+    expect(byDay(rows).map((d) => [d.date, d.total, d.rows.length])).toEqual([['2026-12-24', 480.04, 2], ['2026-12-23', 1250, 1]])
+  })
+
+  it('names the last two days in words', () => {
+    expect(dayTitle('2026-12-24', '2026-12-24')).toBe('Today')
+    expect(dayTitle('2026-12-23', '2026-12-24')).toBe('Yesterday')
+    expect(dayTitle('2026-12-19', '2026-12-24')).toBe('Saturday, 19 Dec')
+  })
+
+  it('finds by name, category, amount or day', () => {
+    expect(find(rows, 'swiggy').map((r) => r.id)).toEqual([1])
+    expect(find(rows, 'transport').map((r) => r.id)).toEqual([3])
+    expect(find(rows, '1,250').map((r) => r.id)).toEqual([1])
+    expect(find(rows, '178.14').map((r) => r.id)).toEqual([3])
+    expect(find(rows, '23 dec').map((r) => r.id)).toEqual([1])
+    expect(find(rows, '  ')).toHaveLength(3)
+    expect(find(rows, 'zomato food').map((r) => r.id)).toEqual([2])
+  })
+})
+
+describe('paidEarlier', () => {
+  it('finds plans still marked paid from an earlier month', () => {
+    const plans = [plan('Rent', 1, 'Y', '2026-11-30T10:00:00'), plan('Gym', 1, 'Y', '2026-12-01T00:10:00'), plan('Milk', 1, 'N', '2026-11-02T10:00:00'), plan('Old', 1, 'Y')]
+    expect(paidEarlier(plans, '2026-12-24').map((p) => p.userExpenseName)).toEqual(['Rent'])
+  })
+})

@@ -1,19 +1,9 @@
-/* Two series on the whole page: spending in the app's lime, income in blue. The pair is checked for
-   colour blindness and contrast on each theme's pane. Categories use the shared category colours. */
 .page {
-  --spent: #7fae22;
-  --income: #338ced;
-  --before: var(--text-3);
   width: min(100%, 1400px);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-}
-
-:global(html[data-theme='light']) .page {
-  --spent: #5c9410;
-  --income: #257de0;
 }
 
 /* ── Period and filters ── */

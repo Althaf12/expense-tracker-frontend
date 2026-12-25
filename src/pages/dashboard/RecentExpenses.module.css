@@ -1,0 +1,53 @@
+.search {
+  position: relative;
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--text-3);
+}
+
+.search svg {
+  position: absolute;
+  left: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.search input {
+  width: 100%;
+  height: 2.7rem;
+  padding: 0 0.8rem 0 2.4rem;
+  border: 1px solid var(--input-border);
+  border-radius: 999px;
+  background: var(--input-background);
+  color: var(--text-1);
+}
+
+.search input::placeholder {
+  color: var(--input-placeholder);
+}
+
+.day {
+  margin-top: 0.75rem;
+}
+
+.dayHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.88rem;
+  color: var(--text-3);
+}
+
+.dayHead h3 {
+  font-family: var(--font-sans);
+  font-size: inherit;
+  font-weight: 500;
+}
+
+/* Phones zoom in on text fields below 16px */
+@media (max-width: 960px) {
+  .search input {
+    height: 42px;
+    font-size: 16px;
+  }
+}

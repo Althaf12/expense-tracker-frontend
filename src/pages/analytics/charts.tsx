@@ -131,7 +131,7 @@ export function PaceChart({ now, before, length, nowLabel, beforeLabel, dayLabel
         >
           <Axis ticks={ticks} left={left} width={width} height={height} short={short} />
           {Array.from({ length: Math.ceil(days / every) }, (_, n) => n * every).filter((i) => i < length).map((i) => (
-            <text key={i} x={x(i)} y={height - 6} textAnchor="middle" className={styles.tick} aria-hidden="true">{tick(i)}</text>
+            <text key={i} x={x(i)} y={height - 6} textAnchor={x(i) + 20 > width ? 'end' : 'middle'} className={styles.tick} aria-hidden="true">{tick(i)}</text>
           ))}
           {limit && (
             <g>
