@@ -14,13 +14,7 @@
   gap: 1rem;
 }
 
-/* ── Layout: the chart beside the notes, then three lists that each end where they end ── */
-
-.lead {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: 16px;
-}
+/* ── Layout: three lists that each end where they end ── */
 
 .columns {
   display: grid;
@@ -50,7 +44,6 @@
 }
 
 @media (max-width: 860px) {
-  .lead,
   .columns,
   .columns > .stack {
     grid-template-columns: minmax(0, 1fr);
@@ -143,26 +136,7 @@
   border-radius: 50%;
 }
 
-/* ── Notes, goals, first steps ── */
-
-.alert {
-  display: flex;
-  gap: 0.6rem;
-}
-
-.alert svg {
-  flex: none;
-  margin-top: 0.2rem;
-  color: var(--warning);
-}
-
-.alert[data-over] svg {
-  color: var(--negative);
-}
-
-.alert:hover strong {
-  text-decoration: underline;
-}
+/* ── Goals, first steps ── */
 
 .goals {
   list-style: none;
