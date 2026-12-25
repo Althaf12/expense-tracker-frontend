@@ -14,7 +14,8 @@ import {
   Upload,
   ChevronDown,
 } from 'lucide-react'
-import { addIncome, deleteIncome, fetchIncomeByMonth, fetchIncomeByRange, fetchIncomeByYear, updateIncome, fetchAnalyticsSummaryByMonth, fetchAnalyticsSummaryByRange, fetchAnalyticsSummaryByYear } from '../../api'
+import { listTotal } from './expenseTotals'
+import { addIncome, deleteIncome, fetchIncomeByMonth, fetchIncomeByRange, fetchIncomeByYear, updateIncome } from '../../api'
 import type { Income, PagedResponse, IncomeServerParams } from '../../types/app'
 import { useAppDataContext } from '../../context/AppDataContext'
 import { formatDate, parseAmount, friendlyErrorMessage } from '../../utils/format'
@@ -367,40 +368,8 @@ export default function IncomeOperations(): ReactElement {
       setTotalElements(response.totalElements)
       setTotalPages(response.totalPages)
       setStatus(null)
-      // Background fetch of all-pages total when paginated
-      if (response.totalPages > 1) {
-        setAllPagesTotal(null)
-        const uid = userId
-        const rm = resolvedMonth
-        const ry = resolvedYear
-        const rs = resolvedStart
-        const re = resolvedEnd
-        void (async () => {
-          try {
-            let total: number
-            if (mode === 'month' && rm !== undefined && ry !== undefined) {
-              const summary = await fetchAnalyticsSummaryByMonth({ userId: uid, year: ry, month: rm })
-              total = summary.totalIncome
-            } else if (mode === 'year' && ry !== undefined) {
-              const summary = await fetchAnalyticsSummaryByYear({ userId: uid, year: ry })
-              total = summary.totalIncome
-            } else if (rs && re) {
-              const summary = await fetchAnalyticsSummaryByRange({ userId: uid, start: rs, end: re })
-              total = summary.totalIncome
-            } else if (mode === 'current-year' && ry !== undefined) {
-              const summary = await fetchAnalyticsSummaryByYear({ userId: uid, year: ry })
-              total = summary.totalIncome
-            } else {
-              return
-            }
-            setAllPagesTotal(total)
-          } catch {
-            setAllPagesTotal(null)
-          }
-        })()
-      } else {
-        setAllPagesTotal(null)
-      }
+      // The list's own total covers every row the dates and filters match; guests always have one page
+      setAllPagesTotal(response.totalPages > 1 ? listTotal(response) : null)
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       setStatus({ type: 'error', message: friendlyErrorMessage(message, 'fetching income records') })
