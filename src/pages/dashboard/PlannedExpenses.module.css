@@ -18,6 +18,30 @@
   margin: 0;
 }
 
+/* Beside the title when the card is a strip across the page */
+@media (min-width: 861px) {
+  .strip .progress {
+    grid-area: 1 / 2;
+    margin: 0;
+  }
+
+  .strip .stale,
+  .strip .groups {
+    margin: 1rem 0 0;
+  }
+
+  .strip .groups {
+    columns: 21rem;
+    column-gap: 2rem;
+  }
+
+  .strip .group {
+    margin: 0;
+    padding-bottom: 0.75rem;
+    break-inside: avoid;
+  }
+}
+
 /* Marked paid last month and never reset */
 .stale {
   display: flex;
