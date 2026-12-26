@@ -12,16 +12,24 @@ type DialogProps = {
 /** A small modal: Escape or the scrim closes it, focus starts on the first field. */
 export default function Dialog({ title, onClose, children }: DialogProps): ReactElement {
   const ref = useRef<HTMLDivElement>(null)
+  // Callers pass a new function on every render; reading it from here keeps the effects from running again
+  const close = useRef(onClose)
+  useEffect(() => {
+    close.current = onClose
+  })
+
+  // Only when it opens: again on each keystroke, it would pull the cursor out of the field being typed in
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>('input, select, textarea, button:not([data-close])')?.focus()
+  }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') close.current()
     }
     window.addEventListener('keydown', onKey)
-    const first = ref.current?.querySelector<HTMLElement>('input, select, textarea, button:not([data-close])')
-    first?.focus()
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  }, [])
 
   // Outside the page's glass panes: a blurred parent would trap a fixed overlay inside itself
   return createPortal(

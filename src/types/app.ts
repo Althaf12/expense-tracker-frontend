@@ -440,6 +440,8 @@ export type BudgetMonth = {
 
 export type Frequency = 'MONTHLY' | 'WEEKLY' | 'YEARLY'
 
+export type RecurringType = 'RENT' | 'EMI' | 'SIP' | 'SUBSCRIPTION' | 'OTHER'
+
 export type RecurringRequest = {
   name: string
   amount: number
@@ -452,6 +454,9 @@ export type RecurringRequest = {
   startDate: string
   endDate?: string | null
   active?: boolean
+  type?: RecurringType
+  /** Counts the next payment too, and decides the end date in place of endDate */
+  paymentsLeft?: number | null
 }
 
 export type RecurringItem = {
@@ -469,6 +474,11 @@ export type RecurringItem = {
   active: boolean
   nextDate: string | null
   monthlyAmount: number
+  type?: RecurringType
+  /** Null without an end date */
+  paymentsLeft?: number | null
+  /** The days it falls on in the coming calendar month */
+  nextMonthDates?: string[]
 }
 
 export type RecurringList = { items: RecurringItem[]; monthlyTotal: number }

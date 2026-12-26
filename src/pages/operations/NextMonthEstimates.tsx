@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactElement } from 'react'
+import { Link } from 'react-router-dom'
 import { Typography } from '@mui/material'
-import { Plus, Pencil, Trash2, Check, X, CreditCard, TrendingUp, Info, AlertTriangle, Wallet, ArrowDownCircle } from 'lucide-react'
+import { Plus, Pencil, Trash2, Check, X, CreditCard, TrendingUp, Info, AlertTriangle, Wallet, ArrowDownCircle, Repeat } from 'lucide-react'
 import {
   fetchUserExpensesEstimates,
   fetchUserCreditCardEstimates,
@@ -15,13 +16,15 @@ import {
   addIncomeEstimate,
   updateIncomeEstimate,
   deleteIncomeEstimate,
+  fetchRecurring,
 } from '../../api'
-import type { UserExpensesEstimate, UserCreditCardEstimate, UserExpenseCategory, IncomeEstimate } from '../../types/app'
+import type { UserExpensesEstimate, UserCreditCardEstimate, UserExpenseCategory, IncomeEstimate, RecurringItem } from '../../types/app'
 import { useAppDataContext } from '../../context/AppDataContext'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useNotifications } from '../../context/NotificationsContext'
 import { parseAmount, friendlyErrorMessage } from '../../utils/format'
 import Skeleton from '../../components/Skeleton'
+import { comingNextMonth, describeSchedule, emisLeft, sameName, typeLabel, type ComingItem } from '../subscriptions/recurring'
 import styles from './NextMonthEstimates.module.css'
 
 // ─── Local types ────────────────────────────────────────────────────────────
@@ -35,6 +38,8 @@ type ExpEstimateGroup = {
   categoryId: string
   categoryName: string
   estimates: UserExpensesEstimate[]
+  /** Added by the Subscriptions page, not editable here */
+  coming: ComingItem[]
 }
 
 type CCEstimateGroup = {
@@ -112,14 +117,21 @@ function isBeforeCurrentMonth(month: string, year: string): boolean {
   return yearNum < now.getFullYear() || (yearNum === now.getFullYear() && monthIdx < now.getMonth())
 }
 
-function groupByCategory(estimates: UserExpensesEstimate[]): ExpEstimateGroup[] {
+function groupByCategory(estimates: UserExpensesEstimate[], coming: ComingItem[]): ExpEstimateGroup[] {
   const map = new Map<string, ExpEstimateGroup>()
   for (const est of estimates) {
     const key = String(est.userExpenseCategoryId)
     if (!map.has(key)) {
-      map.set(key, { categoryId: key, categoryName: est.userExpenseCategoryName, estimates: [] })
+      map.set(key, { categoryId: key, categoryName: est.userExpenseCategoryName, estimates: [], coming: [] })
     }
     map.get(key)!.estimates.push(est)
+  }
+  for (const c of coming) {
+    const key = String(c.item.categoryId)
+    if (!map.has(key)) {
+      map.set(key, { categoryId: key, categoryName: c.item.categoryName ?? 'Uncategorised', estimates: [], coming: [] })
+    }
+    map.get(key)!.coming.push(c)
   }
   return Array.from(map.values())
 }
@@ -150,6 +162,7 @@ export default function NextMonthEstimates(): ReactElement {
   const [expEstimates, setExpEstimates] = useState<UserExpensesEstimate[]>([])
   const [ccEstimates, setCcEstimates] = useState<UserCreditCardEstimate[]>([])
   const [incomeEstimates, setIncomeEstimates] = useState<IncomeEstimate[]>([])
+  const [recurring, setRecurring] = useState<RecurringItem[]>([])
   const [categories, setCategories] = useState<UserExpenseCategory[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -198,16 +211,18 @@ export default function NextMonthEstimates(): ReactElement {
     setLoading(true)
     ccWarnShownRef.current = false
     try {
-      const [ests, ccEsts, cats, incEsts] = await Promise.all([
+      const [ests, ccEsts, cats, incEsts, subs] = await Promise.all([
         fetchUserExpensesEstimates(userId),
         fetchUserCreditCardEstimates(userId),
         fetchUserExpenseCategories(userId),
         fetchIncomeEstimates(userId),
+        fetchRecurring(userId),
       ])
       setExpEstimates(ests)
       setCcEstimates(ccEsts)
       setCategories(cats)
       setIncomeEstimates(incEsts)
+      setRecurring(subs.items)
     } catch (err) {
       addNotification({ type: 'error', message: friendlyErrorMessage(err instanceof Error ? err.message : String(err)) })
     } finally {
@@ -245,9 +260,18 @@ export default function NextMonthEstimates(): ReactElement {
     }
   }, [loading, hasCCEstimates, creditCardCategory, addNotification])
 
+  // ── Derived: what the Subscriptions page adds next month ─────────────────
+  const coming = useMemo(() => comingNextMonth(recurring), [recurring])
+  const comingTotal = useMemo(() => coming.reduce((s, c) => s + c.total, 0), [coming])
+  // Added here by hand as well as under Subscriptions: only the subscription counts
+  const isDuplicate = useCallback(
+    (est: UserExpensesEstimate) => coming.some((c) => sameName(c.item.name, est.userExpenseName)),
+    [coming]
+  )
+
   // ── Derived: grouped expense estimates ───────────────────────────────────
   const expGroups = useMemo(() => {
-    const groups = groupByCategory(expEstimates)
+    const groups = groupByCategory(expEstimates, coming)
     // If credit card category is active and there are CC estimates, append a synthetic group
     if (hasCCEstimates && creditCardCategory?.status === 'A') {
       const ccByCard = groupByCard(ccEstimates)
@@ -259,6 +283,7 @@ export default function NextMonthEstimates(): ReactElement {
           categoryId: ccGroupKey,
           categoryName: creditCardCategory.userExpenseCategoryName,
           estimates: [], // empty — CC sub-items rendered separately
+          coming: [],
           // We'll carry ccByCard on this group via a special marker
         })
       }
@@ -266,14 +291,14 @@ export default function NextMonthEstimates(): ReactElement {
       return { groups, ccByCard }
     }
     return { groups, ccByCard: [] as CCEstimateGroup[] }
-  }, [expEstimates, ccEstimates, creditCardCategory, hasCCEstimates])
+  }, [expEstimates, coming, ccEstimates, creditCardCategory, hasCCEstimates])
 
   const ccByCard = useMemo(() => groupByCard(ccEstimates), [ccEstimates])
 
   // ── Totals ────────────────────────────────────────────────────────────────
   const expTotal = useMemo(
-    () => expEstimates.filter((e) => e.status === 'A').reduce((s, e) => s + Number(e.amount ?? 0), 0),
-    [expEstimates]
+    () => expEstimates.filter((e) => e.status === 'A' && !isDuplicate(e)).reduce((s, e) => s + Number(e.amount ?? 0), 0),
+    [expEstimates, isDuplicate]
   )
 
   const ccTotalFromCC = useMemo(
@@ -283,8 +308,8 @@ export default function NextMonthEstimates(): ReactElement {
 
   const grandTotal = useMemo(() => {
     const ccContrib = hasCCEstimates && creditCardCategory?.status === 'A' ? ccTotalFromCC : 0
-    return expTotal + ccContrib
-  }, [expTotal, ccTotalFromCC, hasCCEstimates, creditCardCategory])
+    return expTotal + comingTotal + ccContrib
+  }, [expTotal, comingTotal, ccTotalFromCC, hasCCEstimates, creditCardCategory])
 
   // ── Expense Estimate CRUD ─────────────────────────────────────────────────
   const handleExpAdd = async (e: FormEvent) => {
@@ -548,6 +573,8 @@ export default function NextMonthEstimates(): ReactElement {
         <span>
           These estimates will be automatically copied to your <strong>Planned expenses</strong> at the start of next month,
           and the income sources listed here will be added to your <strong>Income</strong> for that month.
+          Items marked <Repeat size={12} aria-hidden style={{ verticalAlign: '-1px' }} /> come from
+          your <Link to="/subscriptions">Subscriptions</Link> and add themselves to your expenses on their day.
         </span>
       </div>
 
@@ -618,7 +645,68 @@ export default function NextMonthEstimates(): ReactElement {
             </div>
           ) : (
             <>
-              {expEstimates.length === 0 && !(hasCCEstimates && ccCategoryActive) ? (
+              {/* Add expense estimate form */}
+              {showExpAddForm && (
+                <div className={styles.addFormContainer}>
+                  <p className={styles.addFormTitle}>New expense estimate</p>
+                  <form className={styles.addFormRow} onSubmit={handleExpAdd}>
+                    <input
+                      className={styles.formInput}
+                      value={expAddForm.userExpenseName}
+                      onChange={(e) => setExpAddForm((f) => ({ ...f, userExpenseName: e.target.value }))}
+                      placeholder="Expense name *"
+                      required
+                    />
+                    <select
+                      className={styles.formSelect}
+                      value={expAddForm.userExpenseCategoryId}
+                      onChange={(e) => setExpAddForm((f) => ({ ...f, userExpenseCategoryId: e.target.value }))}
+                      required
+                    >
+                      <option value="">Select category *</option>
+                      {activeCategories.map((c) => (
+                        <option key={String(c.userExpenseCategoryId)} value={String(c.userExpenseCategoryId)}>
+                          {c.userExpenseCategoryName}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      className={styles.formInput}
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={expAddForm.amount}
+                      onChange={(e) => setExpAddForm((f) => ({ ...f, amount: e.target.value }))}
+                      placeholder="Amount *"
+                      required
+                      style={{ maxWidth: 110 }}
+                    />
+                    <select
+                      className={styles.formSelect}
+                      value={expAddForm.status}
+                      onChange={(e) => setExpAddForm((f) => ({ ...f, status: e.target.value as 'A' | 'I' }))}
+                      style={{ maxWidth: 110 }}
+                    >
+                      <option value="A">Active</option>
+                      <option value="I">Inactive</option>
+                    </select>
+                    <div className={styles.formActions}>
+                      <button type="submit" className={styles.saveButton} disabled={expAddSaving}>
+                        <Check size={14} />{expAddSaving ? 'Saving…' : 'Save'}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.cancelButton}
+                        onClick={() => { setShowExpAddForm(false); setExpAddForm(emptyExpForm) }}
+                      >
+                        <X size={14} /> Cancel
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
+
+              {expEstimates.length === 0 && coming.length === 0 && !(hasCCEstimates && ccCategoryActive) ? (
                 <Typography variant="body2" component="p" className={styles.placeholder}>
                   No expense estimates yet. Click "+ Add" to create your first estimate.
                 </Typography>
@@ -632,16 +720,17 @@ export default function NextMonthEstimates(): ReactElement {
                   <div className={styles.gridBody}>
                     {expGroups.groups.map((group) => {
                       const isCCGroup = group.categoryId === ccGroupKey
-                      const groupTotal = isCCGroup
+                      const ownTotal = isCCGroup
                         ? ccTotalFromCC
-                        : group.estimates.reduce((s, e) => s + Number(e.amount ?? 0), 0)
+                        : group.estimates.filter((e) => e.status === 'A' && !isDuplicate(e)).reduce((s, e) => s + Number(e.amount ?? 0), 0)
+                      const groupTotal = ownTotal + group.coming.reduce((s, c) => s + c.total, 0)
 
                       return (
                         <div key={group.categoryId} className={styles.categoryRow}>
                           <div className={styles.categoryCell}>
                             <span className={styles.categoryName}>{group.categoryName}</span>
                             <span className={styles.categoryTotal}>{formatCurrency(groupTotal)}</span>
-                            {isCCGroup && (
+                            {isCCGroup && ccEstimates.length > 0 && (
                               <span className={styles.ccCategoryLabel}>
                                 <CreditCard size={11} />
                                 via credit cards
@@ -650,7 +739,27 @@ export default function NextMonthEstimates(): ReactElement {
                           </div>
 
                           <div className={styles.itemsCell}>
-                            {isCCGroup ? (
+                            {group.coming.length > 0 && (
+                              <ul className={styles.itemList}>
+                                {group.coming.map(({ item, times, total }) => (
+                                  <li key={`sub-${item.id}`} className={styles.itemRow}>
+                                    <div className={styles.comingInfo}>
+                                      <span className={styles.itemName}>{item.name}</span>
+                                      <span className={styles.comingMeta}>
+                                        {typeLabel(item.type)} · {describeSchedule(item)}
+                                        {item.frequency === 'WEEKLY' ? ` · ${times} × ${formatCurrency(Number(item.amount))}` : ''}
+                                        {emisLeft(item) ? ` · ${emisLeft(item)}` : ''}
+                                      </span>
+                                      <Link to="/subscriptions" className={styles.comingTag}>
+                                        <Repeat size={11} aria-hidden /> From Subscriptions
+                                      </Link>
+                                    </div>
+                                    <span className={styles.itemAmount}>{formatCurrency(total)}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                            {isCCGroup ? (ccEstimates.length > 0 &&
                               // Render CC sub-items grouped by card name
                               <>
                                 {expGroups.ccByCard.map((cardGroup) => (
@@ -673,7 +782,7 @@ export default function NextMonthEstimates(): ReactElement {
                               </>
                             ) : (
                               <ul className={styles.itemList}>
-                                {group.estimates.length === 0 ? (
+                                {group.estimates.length === 0 ? group.coming.length === 0 && (
                                   <li className={styles.emptyRow}>No estimates in this category.</li>
                                 ) : (
                                   group.estimates.map((est) => {
@@ -757,6 +866,9 @@ export default function NextMonthEstimates(): ReactElement {
                                               {est.status === 'I' && (
                                                 <span className={styles.inactiveChip}>Inactive</span>
                                               )}
+                                              {est.status === 'A' && isDuplicate(est) && (
+                                                <span className={styles.duplicateNote}>Already in Subscriptions, not counted. You can delete it.</span>
+                                              )}
                                             </div>
                                             <span className={styles.itemAmount}>
                                               {formatCurrency(Number(est.amount ?? 0))}
@@ -795,68 +907,7 @@ export default function NextMonthEstimates(): ReactElement {
                 </div>
               )}
 
-              {/* Add expense estimate form */}
-              {showExpAddForm && (
-                <div className={styles.addFormContainer}>
-                  <p className={styles.addFormTitle}>New expense estimate</p>
-                  <form className={styles.addFormRow} onSubmit={handleExpAdd}>
-                    <input
-                      className={styles.formInput}
-                      value={expAddForm.userExpenseName}
-                      onChange={(e) => setExpAddForm((f) => ({ ...f, userExpenseName: e.target.value }))}
-                      placeholder="Expense name *"
-                      required
-                    />
-                    <select
-                      className={styles.formSelect}
-                      value={expAddForm.userExpenseCategoryId}
-                      onChange={(e) => setExpAddForm((f) => ({ ...f, userExpenseCategoryId: e.target.value }))}
-                      required
-                    >
-                      <option value="">Select category *</option>
-                      {activeCategories.map((c) => (
-                        <option key={String(c.userExpenseCategoryId)} value={String(c.userExpenseCategoryId)}>
-                          {c.userExpenseCategoryName}
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      className={styles.formInput}
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={expAddForm.amount}
-                      onChange={(e) => setExpAddForm((f) => ({ ...f, amount: e.target.value }))}
-                      placeholder="Amount *"
-                      required
-                      style={{ maxWidth: 110 }}
-                    />
-                    <select
-                      className={styles.formSelect}
-                      value={expAddForm.status}
-                      onChange={(e) => setExpAddForm((f) => ({ ...f, status: e.target.value as 'A' | 'I' }))}
-                      style={{ maxWidth: 110 }}
-                    >
-                      <option value="A">Active</option>
-                      <option value="I">Inactive</option>
-                    </select>
-                    <div className={styles.formActions}>
-                      <button type="submit" className={styles.saveButton} disabled={expAddSaving}>
-                        <Check size={14} />{expAddSaving ? 'Saving…' : 'Save'}
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.cancelButton}
-                        onClick={() => { setShowExpAddForm(false); setExpAddForm(emptyExpForm) }}
-                      >
-                        <X size={14} /> Cancel
-                      </button>
-                    </div>
-                  </form>
-                </div>
-              )}
-
-              {expEstimates.length > 0 && (
+              {(expEstimates.length > 0 || coming.length > 0) && (
                 <div className={styles.cardFooter}>
                   <span className={styles.footerLabel}>Total planned</span>
                   <span className={styles.footerAmount}>{formatCurrency(grandTotal)}</span>
@@ -906,6 +957,93 @@ export default function NextMonthEstimates(): ReactElement {
               </div>
             ) : (
               <>
+                {/* Add income estimate form */}
+                {showIncomeAddForm && (
+                  <div className={styles.addFormContainer}>
+                    <p className={styles.addFormTitle}>New income estimate</p>
+                    <form className={styles.addFormRow} onSubmit={handleIncomeAdd}>
+                      <input
+                        className={styles.formInput}
+                        value={incomeAddForm.source}
+                        onChange={(e) => setIncomeAddForm((f) => ({ ...f, source: e.target.value }))}
+                        placeholder="Source (e.g. Salary)"
+                        required
+                      />
+                      <input
+                        className={styles.formInput}
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={incomeAddForm.amount}
+                        onChange={(e) => setIncomeAddForm((f) => ({ ...f, amount: e.target.value }))}
+                        placeholder="Amount *"
+                        required
+                        style={{ maxWidth: 110 }}
+                      />
+                      <input
+                        className={styles.formInput}
+                        type="date"
+                        value={incomeAddForm.receivedDate}
+                        min={minDateForIncomeForm(incomeAddForm.month, incomeAddForm.year)}
+                        max={maxDateForIncomeForm(incomeAddForm.month, incomeAddForm.year)}
+                        onChange={(e) => setIncomeAddForm((f) => ({ ...f, receivedDate: e.target.value }))}
+                        required
+                        style={{ maxWidth: 140 }}
+                      />
+                      <select
+                        className={styles.formSelect}
+                        value={incomeAddForm.month}
+                        onChange={(e) => {
+                          const newMonth = e.target.value
+                          setIncomeAddForm((f) => ({
+                            ...f,
+                            month: newMonth,
+                            receivedDate: minDateForIncomeForm(newMonth, f.year),
+                          }))
+                        }}
+                        required
+                      >
+                        {availableMonthsForYear(incomeAddForm.year).map((m) => (
+                          <option key={m} value={m}>{m}</option>
+                        ))}
+                      </select>
+                      <select
+                        className={styles.formSelect}
+                        value={incomeAddForm.year}
+                        onChange={(e) => {
+                          const newYear = e.target.value
+                          const months = availableMonthsForYear(newYear)
+                          const validMonth = months.includes(incomeAddForm.month) ? incomeAddForm.month : months[0]
+                          setIncomeAddForm((f) => ({
+                            ...f,
+                            year: newYear,
+                            month: validMonth,
+                            receivedDate: minDateForIncomeForm(validMonth, newYear),
+                          }))
+                        }}
+                        required
+                        style={{ maxWidth: 90 }}
+                      >
+                        {incomeYearOptions.map((y) => (
+                          <option key={y} value={String(y)}>{y}</option>
+                        ))}
+                      </select>
+                      <div className={styles.formActions}>
+                        <button type="submit" className={styles.saveButton} disabled={incomeAddSaving}>
+                          <Check size={14} />{incomeAddSaving ? 'Saving…' : 'Save'}
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.cancelButton}
+                          onClick={() => { setShowIncomeAddForm(false); setIncomeAddForm(createEmptyIncomeForm()) }}
+                        >
+                          <X size={14} /> Cancel
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                )}
+
                 {incomeEstimates.length === 0 ? (
                   <Typography variant="body2" component="p" className={styles.placeholder}>
                     No income estimates yet. Click &quot;+ Add&quot; to plan your income sources.
@@ -1037,93 +1175,6 @@ export default function NextMonthEstimates(): ReactElement {
                   </div>
                 )}
 
-                {/* Add income estimate form */}
-                {showIncomeAddForm && (
-                  <div className={styles.addFormContainer}>
-                    <p className={styles.addFormTitle}>New income estimate</p>
-                    <form className={styles.addFormRow} onSubmit={handleIncomeAdd}>
-                      <input
-                        className={styles.formInput}
-                        value={incomeAddForm.source}
-                        onChange={(e) => setIncomeAddForm((f) => ({ ...f, source: e.target.value }))}
-                        placeholder="Source (e.g. Salary)"
-                        required
-                      />
-                      <input
-                        className={styles.formInput}
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        value={incomeAddForm.amount}
-                        onChange={(e) => setIncomeAddForm((f) => ({ ...f, amount: e.target.value }))}
-                        placeholder="Amount *"
-                        required
-                        style={{ maxWidth: 110 }}
-                      />
-                      <input
-                        className={styles.formInput}
-                        type="date"
-                        value={incomeAddForm.receivedDate}
-                        min={minDateForIncomeForm(incomeAddForm.month, incomeAddForm.year)}
-                        max={maxDateForIncomeForm(incomeAddForm.month, incomeAddForm.year)}
-                        onChange={(e) => setIncomeAddForm((f) => ({ ...f, receivedDate: e.target.value }))}
-                        required
-                        style={{ maxWidth: 140 }}
-                      />
-                      <select
-                        className={styles.formSelect}
-                        value={incomeAddForm.month}
-                        onChange={(e) => {
-                          const newMonth = e.target.value
-                          setIncomeAddForm((f) => ({
-                            ...f,
-                            month: newMonth,
-                            receivedDate: minDateForIncomeForm(newMonth, f.year),
-                          }))
-                        }}
-                        required
-                      >
-                        {availableMonthsForYear(incomeAddForm.year).map((m) => (
-                          <option key={m} value={m}>{m}</option>
-                        ))}
-                      </select>
-                      <select
-                        className={styles.formSelect}
-                        value={incomeAddForm.year}
-                        onChange={(e) => {
-                          const newYear = e.target.value
-                          const months = availableMonthsForYear(newYear)
-                          const validMonth = months.includes(incomeAddForm.month) ? incomeAddForm.month : months[0]
-                          setIncomeAddForm((f) => ({
-                            ...f,
-                            year: newYear,
-                            month: validMonth,
-                            receivedDate: minDateForIncomeForm(validMonth, newYear),
-                          }))
-                        }}
-                        required
-                        style={{ maxWidth: 90 }}
-                      >
-                        {incomeYearOptions.map((y) => (
-                          <option key={y} value={String(y)}>{y}</option>
-                        ))}
-                      </select>
-                      <div className={styles.formActions}>
-                        <button type="submit" className={styles.saveButton} disabled={incomeAddSaving}>
-                          <Check size={14} />{incomeAddSaving ? 'Saving…' : 'Save'}
-                        </button>
-                        <button
-                          type="button"
-                          className={styles.cancelButton}
-                          onClick={() => { setShowIncomeAddForm(false); setIncomeAddForm(createEmptyIncomeForm()) }}
-                        >
-                          <X size={14} /> Cancel
-                        </button>
-                      </div>
-                    </form>
-                  </div>
-                )}
-
                 {incomeEstimates.length > 0 && (
                   <div className={styles.cardFooter}>
                     <span className={styles.footerLabel}>Total income</span>
@@ -1171,6 +1222,56 @@ export default function NextMonthEstimates(): ReactElement {
             </div>
           ) : (
             <>
+              {/* Add CC estimate form */}
+              {showCCAddForm && (
+                <div className={styles.addFormContainer}>
+                  <p className={styles.addFormTitle}>New credit card estimate</p>
+                  <form className={styles.addFormRow} onSubmit={handleCCAdd}>
+                    <datalist id="cc-card-names-add">
+                      {ccByCard.map((g) => (
+                        <option key={g.cardName} value={g.cardName} />
+                      ))}
+                    </datalist>
+                    <input
+                      className={styles.formInput}
+                      value={ccAddForm.cardName}
+                      onChange={(e) => setCCAddForm((f) => ({ ...f, cardName: e.target.value }))}
+                      placeholder="Card name *"
+                      list="cc-card-names-add"
+                      required
+                    />
+                    <input
+                      className={styles.formInput}
+                      value={ccAddForm.expenseName}
+                      onChange={(e) => setCCAddForm((f) => ({ ...f, expenseName: e.target.value }))}
+                      placeholder="Expense description"
+                    />
+                    <input
+                      className={styles.formInput}
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={ccAddForm.amount}
+                      onChange={(e) => setCCAddForm((f) => ({ ...f, amount: e.target.value }))}
+                      placeholder="Amount"
+                      style={{ maxWidth: 110 }}
+                    />
+                    <div className={styles.formActions}>
+                      <button type="submit" className={styles.saveButton} disabled={ccAddSaving}>
+                        <Check size={14} />{ccAddSaving ? 'Saving…' : 'Save'}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.cancelButton}
+                        onClick={() => { setShowCCAddForm(false); setCCAddForm(emptyCCForm) }}
+                      >
+                        <X size={14} /> Cancel
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
+
               {ccEstimates.length === 0 ? (
                 <Typography variant="body2" component="p" className={styles.placeholder}>
                   No credit card estimates yet. Click "+ Add" to plan your credit card spending.
@@ -1277,56 +1378,6 @@ export default function NextMonthEstimates(): ReactElement {
                       </ul>
                     </div>
                   ))}
-                </div>
-              )}
-
-              {/* Add CC estimate form */}
-              {showCCAddForm && (
-                <div className={styles.addFormContainer}>
-                  <p className={styles.addFormTitle}>New credit card estimate</p>
-                  <form className={styles.addFormRow} onSubmit={handleCCAdd}>
-                    <datalist id="cc-card-names-add">
-                      {ccByCard.map((g) => (
-                        <option key={g.cardName} value={g.cardName} />
-                      ))}
-                    </datalist>
-                    <input
-                      className={styles.formInput}
-                      value={ccAddForm.cardName}
-                      onChange={(e) => setCCAddForm((f) => ({ ...f, cardName: e.target.value }))}
-                      placeholder="Card name *"
-                      list="cc-card-names-add"
-                      required
-                    />
-                    <input
-                      className={styles.formInput}
-                      value={ccAddForm.expenseName}
-                      onChange={(e) => setCCAddForm((f) => ({ ...f, expenseName: e.target.value }))}
-                      placeholder="Expense description"
-                    />
-                    <input
-                      className={styles.formInput}
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={ccAddForm.amount}
-                      onChange={(e) => setCCAddForm((f) => ({ ...f, amount: e.target.value }))}
-                      placeholder="Amount"
-                      style={{ maxWidth: 110 }}
-                    />
-                    <div className={styles.formActions}>
-                      <button type="submit" className={styles.saveButton} disabled={ccAddSaving}>
-                        <Check size={14} />{ccAddSaving ? 'Saving…' : 'Save'}
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.cancelButton}
-                        onClick={() => { setShowCCAddForm(false); setCCAddForm(emptyCCForm) }}
-                      >
-                        <X size={14} /> Cancel
-                      </button>
-                    </div>
-                  </form>
                 </div>
               )}
 

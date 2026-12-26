@@ -450,6 +450,49 @@
   flex-shrink: 0;
 }
 
+.comingInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.comingInfo .itemName {
+  max-width: 100%;
+}
+
+.comingMeta {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.comingTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.duplicateNote {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.itemInfo:has(.duplicateNote) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+}
+
+.itemInfo:has(.duplicateNote) .itemName {
+  max-width: 100%;
+}
+
 .itemActions {
   display: flex;
   align-items: center;
@@ -581,7 +624,7 @@
 
 /* ── Add form row below table ── */
 .addFormContainer {
-  margin-top: 0.75rem;
+  margin: 0 0 0.9rem;
   border: 1px dashed var(--surface-table-border);
   border-radius: 22px;
   padding: 0.85rem 1rem;

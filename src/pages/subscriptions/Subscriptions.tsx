@@ -8,16 +8,18 @@ import {
   fetchUserExpenseCategoriesActive,
   updateRecurring,
 } from '../../api'
-import type { Frequency, RecurringItem, RecurringList, RecurringRequest, UserExpenseCategory } from '../../types/app'
+import type { Frequency, RecurringItem, RecurringList, RecurringRequest, RecurringType, UserExpenseCategory } from '../../types/app'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useNotifications } from '../../context/NotificationsContext'
 import Dialog from '../features/Dialog'
 import SignInPanel from '../features/SignInPanel'
 import { MONTHS, WEEKDAYS, shortDate, todayIso, useSignedIn } from '../features/useSignedIn'
+import { TYPES, describeSchedule, emisLeft, typeLabel } from './recurring'
 import styles from '../features/Feature.module.css'
 
 type Draft = {
   id: number | null
+  type: RecurringType
   name: string
   amount: string
   categoryId: string
@@ -27,19 +29,9 @@ type Draft = {
   monthOfYear: string
   startDate: string
   endDate: string
+  /** For EMIs, in place of the end date; empty means no end */
+  paymentsLeft: string
   active: boolean
-}
-
-const ordinal = (n: number): string => {
-  const s = ['th', 'st', 'nd', 'rd']
-  const v = n % 100
-  return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`
-}
-
-export function describeSchedule(r: Pick<RecurringItem, 'frequency' | 'dayOfMonth' | 'dayOfWeek' | 'monthOfYear'>): string {
-  if (r.frequency === 'WEEKLY') return `Every ${WEEKDAYS[(r.dayOfWeek ?? 1) - 1]}`
-  if (r.frequency === 'YEARLY') return `Every year on ${r.dayOfMonth} ${MONTHS[(r.monthOfYear ?? 1) - 1]}`
-  return `Monthly on the ${ordinal(r.dayOfMonth ?? 1)}`
 }
 
 function emptyDraft(categories: UserExpenseCategory[]): Draft {
@@ -47,6 +39,7 @@ function emptyDraft(categories: UserExpenseCategory[]): Draft {
   const weekday = ((today.getDay() + 6) % 7) + 1
   return {
     id: null,
+    type: 'SUBSCRIPTION',
     name: '',
     amount: '',
     categoryId: categories[0] ? String(categories[0].userExpenseCategoryId) : '',
@@ -56,6 +49,7 @@ function emptyDraft(categories: UserExpenseCategory[]): Draft {
     monthOfYear: String(today.getMonth() + 1),
     startDate: todayIso(),
     endDate: '',
+    paymentsLeft: '',
     active: true,
   }
 }
@@ -63,6 +57,7 @@ function emptyDraft(categories: UserExpenseCategory[]): Draft {
 function toDraft(r: RecurringItem): Draft {
   return {
     id: r.id,
+    type: r.type ?? 'OTHER',
     name: r.name,
     amount: String(r.amount),
     categoryId: String(r.categoryId),
@@ -72,12 +67,18 @@ function toDraft(r: RecurringItem): Draft {
     monthOfYear: String(r.monthOfYear ?? 1),
     startDate: r.startDate,
     endDate: r.endDate ?? '',
+    paymentsLeft: r.paymentsLeft == null ? '' : String(r.paymentsLeft),
     active: r.active,
   }
 }
 
 function toRequest(d: Draft): RecurringRequest {
+  // A finished EMI (0 left) keeps the end date it had
+  const left = d.type === 'EMI' && Number(d.paymentsLeft) > 0 ? Number(d.paymentsLeft) : null
+  const endless = d.type === 'EMI' && d.paymentsLeft === ''
   return {
+    type: d.type,
+    paymentsLeft: left,
     name: d.name.trim(),
     amount: Number(d.amount),
     categoryId: Number(d.categoryId),
@@ -86,7 +87,7 @@ function toRequest(d: Draft): RecurringRequest {
     dayOfWeek: d.frequency === 'WEEKLY' ? Number(d.dayOfWeek) : null,
     monthOfYear: d.frequency === 'YEARLY' ? Number(d.monthOfYear) : null,
     startDate: d.startDate,
-    endDate: d.endDate || null,
+    endDate: left != null || endless ? null : d.endDate || null,
     active: d.active,
   }
 }
@@ -126,7 +127,13 @@ export default function Subscriptions(): ReactElement {
     if (!draft.name.trim()) return setError('Give it a name, for example Rent or Netflix.')
     if (!(Number(draft.amount) > 0)) return setError('Enter an amount more than zero.')
     if (!draft.categoryId) return setError('Choose a category.')
-    if (draft.endDate && draft.endDate < draft.startDate) return setError('The end date cannot be before the start date.')
+    if (draft.type === 'EMI') {
+      const left = Number(draft.paymentsLeft)
+      const finished = left === 0 && draft.id != null && draft.endDate !== ''
+      if (draft.paymentsLeft !== '' && !finished && !(Number.isInteger(left) && left >= 1 && left <= 600)) {
+        return setError('Enter how many EMIs are left, from 1 to 600.')
+      }
+    } else if (draft.endDate && draft.endDate < draft.startDate) return setError('The end date cannot be before the start date.')
     setSaving(true)
     try {
       if (draft.id == null) await createRecurring(userId, toRequest(draft))
@@ -168,7 +175,8 @@ export default function Subscriptions(): ReactElement {
   }
 
   const items = data?.items ?? []
-  const active = items.filter((i) => i.active)
+  const active = items.filter((i) => i.active && i.nextDate)
+  const finished = items.filter((i) => i.active && !i.nextDate)
   const paused = items.filter((i) => !i.active)
 
   const row = (r: RecurringItem) => (
@@ -176,11 +184,17 @@ export default function Subscriptions(): ReactElement {
       <div className={styles.grow}>
         <div className={styles.rowTitle}>{r.name}</div>
         <div className={styles.rowMeta}>
-          {describeSchedule(r)}
+          {typeLabel(r.type)} · {describeSchedule(r)}
           {r.categoryName ? ` · ${r.categoryName}` : ''}
           {r.active && r.nextDate ? ` · next ${shortDate(r.nextDate)}` : ''}
-          {r.active && !r.nextDate ? ' · ended' : ''}
+          {r.active && !r.nextDate && !emisLeft(r) ? ' · ended' : ''}
         </div>
+        {emisLeft(r) && (
+          <div className={styles.rowMeta} style={{ fontWeight: 600 }}>
+            {emisLeft(r)}
+            {r.nextDate && r.endDate ? ` · last on ${shortDate(r.endDate)}` : ''}
+          </div>
+        )}
       </div>
       <div style={{ textAlign: 'right' }}>
         <div className={styles.num} style={{ fontWeight: 600 }}>{formatCurrency(r.amount)}</div>
@@ -205,7 +219,7 @@ export default function Subscriptions(): ReactElement {
           <h1 className={styles.title}>Subscriptions and recurring</h1>
           <p className={styles.subtitle}>
             Rent, SIPs, EMIs and subscriptions add themselves to your expenses on the day they fall due, shortly after
-            midnight.
+            midnight. They also show up in your next month estimates.
           </p>
         </div>
         <button type="button" className={styles.primary} onClick={() => open(emptyDraft(categories))} disabled={categories.length === 0}>
@@ -240,6 +254,12 @@ export default function Subscriptions(): ReactElement {
         ) : (
           <>
             <ul className={styles.list}>{active.map(row)}</ul>
+            {finished.length > 0 && (
+              <>
+                <p className={styles.sectionLabel}>Finished</p>
+                <ul className={styles.list}>{finished.map(row)}</ul>
+              </>
+            )}
             {paused.length > 0 && (
               <>
                 <p className={styles.sectionLabel}>Paused</p>
@@ -256,6 +276,14 @@ export default function Subscriptions(): ReactElement {
             <label className={styles.field}>
               <span className={styles.label}>Name</span>
               <input className={styles.input} value={draft.name} maxLength={100} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Netflix" required />
+            </label>
+            <label className={styles.field}>
+              <span className={styles.label}>Type</span>
+              <select className={styles.select} value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value as RecurringType })}>
+                {TYPES.map((t) => (
+                  <option key={t.value} value={t.value}>{t.label}</option>
+                ))}
+              </select>
             </label>
             <div className={styles.row}>
               <label className={styles.field}>
@@ -322,11 +350,21 @@ export default function Subscriptions(): ReactElement {
                 <span className={styles.label}>Starts</span>
                 <input className={styles.input} type="date" value={draft.startDate} onChange={(e) => setDraft({ ...draft, startDate: e.target.value })} required />
               </label>
-              <label className={styles.field}>
-                <span className={styles.label}>Ends (optional)</span>
-                <input className={styles.input} type="date" value={draft.endDate} min={draft.startDate} onChange={(e) => setDraft({ ...draft, endDate: e.target.value })} />
-              </label>
+              {draft.type === 'EMI' ? (
+                <label className={styles.field}>
+                  <span className={styles.label}>EMIs left</span>
+                  <input className={styles.input} type="number" inputMode="numeric" min="0" max="600" step="1" value={draft.paymentsLeft} onChange={(e) => setDraft({ ...draft, paymentsLeft: e.target.value })} placeholder="39" />
+                </label>
+              ) : (
+                <label className={styles.field}>
+                  <span className={styles.label}>Ends (optional)</span>
+                  <input className={styles.input} type="date" value={draft.endDate} min={draft.startDate} onChange={(e) => setDraft({ ...draft, endDate: e.target.value })} />
+                </label>
+              )}
             </div>
+            {draft.type === 'EMI' && (
+              <span className={styles.hint}>Count the next EMI too. The number goes down by itself after each one, and it stops after the last.</span>
+            )}
             <span className={styles.hint}>Only dates from today onwards are added; earlier ones are not filled in.</span>
             {error && <p className={styles.error}>{error}</p>}
             <div className={styles.dialogActions}>
