@@ -35,7 +35,9 @@ export type Expense = {
   totalAdjustments?: number
   /** Tag names, alphabetical (signed-in users only) */
   tags?: string[]
+  /** Receipts and warranty cards attached */
   receiptCount?: number
+  warrantyCount?: number
   /** Posted by a recurring expense */
   recurring?: boolean
 }
@@ -502,12 +504,27 @@ export type TagSummary = {
   lastDate: string
 }
 
+export type AttachmentKind = 'RECEIPT' | 'WARRANTY'
+
+/** A photo or PDF on an expense: a receipt or a warranty card. */
 export type Receipt = {
   id: number
   expenseId: number
+  kind: AttachmentKind
   contentType: string
   sizeBytes: number
   createdAt: string
+}
+
+export type Warranty = {
+  id: number
+  expenseId: number
+  product: string
+  /** The last day covered, YYYY-MM-DD */
+  endDate: string
+  expenseName: string | null
+  purchaseDate: string | null
+  attachmentCount: number
 }
 
 export type GoalContribution = { id: number; amount: number; date: string; note: string | null }

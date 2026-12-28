@@ -11,6 +11,7 @@ import NextMonthEstimates from './pages/operations/NextMonthEstimates'
 import Profile from './pages/profile/Profile'
 import Budgets from './pages/budgets/Budgets'
 import Subscriptions from './pages/subscriptions/Subscriptions'
+import Warranties from './pages/warranties/Warranties'
 import Goals from './pages/goals/Goals'
 import YearReview from './pages/insights/YearReview'
 import Tags from './pages/tags/Tags'
@@ -407,6 +408,7 @@ export default function App(): ReactElement {
                   <Route path="/profile" element={<Profile session={session} />} />
                   <Route path="/budgets" element={<Budgets />} />
                   <Route path="/subscriptions" element={<Subscriptions />} />
+                  <Route path="/warranties" element={<Warranties />} />
                   <Route path="/goals" element={<Goals />} />
                   <Route path="/insights" element={<YearReview />} />
                   <Route path="/tags" element={<Tags />} />

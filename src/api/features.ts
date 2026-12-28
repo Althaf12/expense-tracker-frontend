@@ -1,9 +1,10 @@
 /**
- * Budgets, recurring expenses, category rules, tags, receipts, savings goals and insights.
+ * Budgets, recurring expenses, category rules, tags, receipts, warranties, savings goals and insights.
  * These need an account: for guests every read returns an empty result without a network call,
  * and every write throws.
  */
 import type {
+  AttachmentKind,
   BudgetItem,
   BudgetMonth,
   CategoryRule,
@@ -14,6 +15,7 @@ import type {
   RecurringList,
   RecurringRequest,
   TagSummary,
+  Warranty,
   YearReview,
 } from '../types/app'
 import { guestStore } from '../utils/guestStore'
@@ -129,18 +131,18 @@ export async function fetchReceipts(userId: string, expenseId: number | string):
 }
 
 /** Uploads a photo (already compressed) or PDF. Retries once after refreshing an expired sign-in. */
-export async function uploadReceipt(userId: string, expenseId: number | string, file: Blob, fileName: string): Promise<Receipt> {
+export async function uploadReceipt(userId: string, expenseId: number | string, file: Blob, fileName: string, kind: AttachmentKind = 'RECEIPT'): Promise<Receipt> {
   if (isGuest(userId)) guestRefused()
   const send = () => {
     const form = new FormData()
     form.append('file', file, fileName)
-    return fetch(`${API_BASE_URL}/expenses/${expenseId}/receipts`, { method: 'POST', body: form, credentials: 'include' })
+    return fetch(`${API_BASE_URL}/expenses/${expenseId}/receipts?kind=${kind}`, { method: 'POST', body: form, credentials: 'include' })
   }
   let response = await send()
   if (response.status === 401 && (await refreshAuth()) !== 'error') response = await send()
   const text = await response.text()
   if (!response.ok) {
-    if (response.status === 413) throw new Error('A receipt can be at most 1 MB')
+    if (response.status === 413) throw new Error('An attachment can be at most 1 MB')
     throw new Error(`failed: ${response.status} ${text}`)
   }
   return JSON.parse(text) as Receipt
@@ -154,6 +156,37 @@ export function receiptUrl(receiptId: number): string {
 export async function deleteReceipt(userId: string, receiptId: number): Promise<void> {
   if (isGuest(userId)) guestRefused()
   await authFetch(`/receipts/${receiptId}`, { method: 'DELETE' })
+}
+
+// ── Warranties ─────────────────────────────────────────────────────────────
+
+export type WarrantyInput = { product: string; endDate: string }
+
+/** Every warranty, the soonest to end first. */
+export async function fetchWarranties(userId: string): Promise<Warranty[]> {
+  if (isGuest(userId)) return []
+  return (await authFetch('/warranties', { method: 'GET' })) as Warranty[]
+}
+
+export async function fetchExpenseWarranties(userId: string, expenseId: number | string): Promise<Warranty[]> {
+  if (isGuest(userId)) return []
+  return (await authFetch(`/expenses/${expenseId}/warranties`, { method: 'GET' })) as Warranty[]
+}
+
+/** An empty product takes the expense's name. */
+export async function addWarranty(userId: string, expenseId: number | string, input: WarrantyInput): Promise<Warranty> {
+  if (isGuest(userId)) guestRefused()
+  return (await authFetch(`/expenses/${expenseId}/warranties`, { method: 'POST', body: input })) as Warranty
+}
+
+export async function updateWarranty(userId: string, id: number, input: WarrantyInput): Promise<Warranty> {
+  if (isGuest(userId)) guestRefused()
+  return (await authFetch(`/warranties/${id}`, { method: 'PUT', body: input })) as Warranty
+}
+
+export async function deleteWarranty(userId: string, id: number): Promise<void> {
+  if (isGuest(userId)) guestRefused()
+  await authFetch(`/warranties/${id}`, { method: 'DELETE' })
 }
 
 // ── Savings goals ──────────────────────────────────────────────────────────

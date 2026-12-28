@@ -10,7 +10,7 @@ type Props = {
   onChange: (next: ExtraFilters) => void
 }
 
-/** Tag and receipt filters, plus the way to rules and tags. Signed-in users only. */
+/** Tag and attachment filters, plus the way to rules, tags and warranties. Signed-in users only. */
 export default function FeatureFilters({ value, tags, onChange }: Props): ReactElement {
   const tagOptions = value.tag && !tags.includes(value.tag) ? [value.tag, ...tags] : tags
   return (
@@ -25,16 +25,17 @@ export default function FeatureFilters({ value, tags, onChange }: Props): ReactE
         </select>
       </label>
       <label className={styles.filterField}>
-        <span>Receipt</span>
+        <span>Attachment</span>
         <select value={value.receipt} onChange={(e) => onChange({ ...value, receipt: e.target.value as ExtraFilters['receipt'] })}>
           <option value="">With or without</option>
-          <option value="with">Has a receipt</option>
-          <option value="without">No receipt</option>
+          <option value="with">Has an attachment</option>
+          <option value="without">No attachment</option>
         </select>
       </label>
       <div className={styles.filterLinks}>
         <Link to="/rules">Category rules</Link>
         <Link to="/tags">Tags</Link>
+        <Link to="/warranties">Warranties</Link>
       </div>
     </div>
   )

@@ -35,7 +35,7 @@ export default function ReceiptPicker({ onPick, disabled, chosen, onClear }: Pro
         <span className={styles.tagChip}>
           {chosen.name}
           {onClear && (
-            <button type="button" onClick={onClear} aria-label="Remove the chosen receipt">
+            <button type="button" onClick={onClear} aria-label="Remove the chosen file">
               <X size={12} aria-hidden />
             </button>
           )}

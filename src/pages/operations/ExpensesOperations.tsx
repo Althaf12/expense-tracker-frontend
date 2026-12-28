@@ -19,9 +19,11 @@ import {
   Eye,
   EyeOff,
   Paperclip,
+  ShieldCheck,
 } from 'lucide-react'
 import {
   addExpense,
+  addWarranty,
   deleteExpense,
   fetchExpensesByMonth,
   fetchExpensesByYear,
@@ -45,12 +47,14 @@ import LearnedRuleBanner from './LearnedRuleBanner'
 import { useRuleSuggestion } from './useRuleSuggestion'
 import { listTotal, netAmount } from './expenseTotals'
 import { attachReceipt } from './receipts'
+import WarrantyLengths from '../warranties/WarrantyLengths'
 import type { Expense, UserExpenseCategory, PagedResponse, ExpenseAdjustment, AdjustmentType, ExpenseServerParams } from '../../types/app'
 import { useAppDataContext } from '../../context/AppDataContext'
 import { formatDate, parseAmount, friendlyErrorMessage } from '../../utils/format'
 import { FilterDropdown } from './FilterDropdown'
 import { usePreferences } from '../../context/PreferencesContext'
 import { guestStore } from '../../utils/guestStore'
+import extraStyles from './ExpenseFeatures.module.css'
 import styles from './ExpensesOperations.module.css'
 import Skeleton from '../../components/Skeleton'
 import Pagination from '../../components/Pagination'
@@ -263,6 +267,8 @@ export default function ExpensesOperations(): ReactElement {
   const [learnedRule, setLearnedRule] = useState<LearnedRule | null>(null)
   const [formTags, setFormTags] = useState<string[]>([])
   const [formReceipt, setFormReceipt] = useState<File | null>(null)
+  /** Null until "Add warranty" is pressed */
+  const [formWarranty, setFormWarranty] = useState<{ endDate: string; card: File | null } | null>(null)
   const [formCategoryPicked, setFormCategoryPicked] = useState(false)
 
   // Local active categories state — use the active-only API for operations UI so
@@ -996,6 +1002,7 @@ export default function ExpensesOperations(): ReactElement {
     setCategoryDropdownOpen(false)
     setFormTags([])
     setFormReceipt(null)
+    setFormWarranty(null)
     setFormCategoryPicked(false)
   }
 
@@ -1338,17 +1345,25 @@ export default function ExpensesOperations(): ReactElement {
         expenseName,
         ...(signedIn && formTags.length ? { tags: formTags } : {}),
       })) as { expensesId?: number } | null
-      let receiptProblem = ''
-      if (signedIn && formReceipt && added?.expensesId != null) {
-        try {
-          await attachReceipt(session.userId, added.expensesId, formReceipt)
-        } catch (receiptError) {
-          receiptProblem = apiErrorMessage(receiptError, 'The receipt could not be attached.')
+      // The expense is saved by now, so a failure here is reported without losing it
+      const problems: string[] = []
+      const addedId = added?.expensesId
+      if (signedIn && addedId != null) {
+        const extra = async (what: string, work: () => Promise<unknown>) => {
+          try {
+            await work()
+          } catch (extraError) {
+            const own = extraError instanceof Error && !extraError.message.includes('failed:') ? extraError.message : 'Try again from the paperclip.'
+            problems.push(`${what} was not saved. ${apiErrorMessage(extraError, own)}`)
+          }
         }
+        if (formReceipt) await extra('the receipt', () => attachReceipt(session.userId, addedId, formReceipt))
+        if (formWarranty?.card) await extra('the warranty card', () => attachReceipt(session.userId, addedId, formWarranty.card as File, 'WARRANTY'))
+        if (formWarranty?.endDate) await extra('the warranty date', () => addWarranty(session.userId, addedId, { product: '', endDate: formWarranty.endDate }))
       }
       setStatus(
-        receiptProblem
-          ? { type: 'error', message: `Expense added, but the receipt was not attached: ${receiptProblem}` }
+        problems.length
+          ? { type: 'error', message: `Expense added, but ${problems.join(' Also, ')}` }
           : { type: 'success', message: 'Expense added.' },
       )
       if (formTags.length) void loadTagNames()
@@ -2108,7 +2123,7 @@ export default function ExpensesOperations(): ReactElement {
                                   <span className={styles.actionLabel}>{deletingExpenseIds.has(key) ? 'Deleting…' : 'Delete'}</span>
                                 </button>
                                 {signedIn && (
-                                  <button type="button" onClick={() => setExtrasExpense(expense)} title="Tags and receipts" aria-label="Tags and receipts">
+                                  <button type="button" onClick={() => setExtrasExpense(expense)} title="Tags, attachments and warranty" aria-label="Tags, attachments and warranty">
                                     <Paperclip size={15} aria-hidden />
                                   </button>
                                 )}
@@ -2445,6 +2460,35 @@ export default function ExpensesOperations(): ReactElement {
                   <span>Receipt</span>
                   <ReceiptPicker onPick={setFormReceipt} disabled={addingForm} chosen={formReceipt} onClear={() => setFormReceipt(null)} />
                 </div>
+                {formWarranty ? (
+                  <div className={extraStyles.warrantyFields}>
+                    <label className={styles.field}>
+                      <span>Warranty ends</span>
+                      <input
+                        type="date"
+                        value={formWarranty.endDate}
+                        min={formState.expenseDate || undefined}
+                        onChange={(event) => setFormWarranty({ ...formWarranty, endDate: event.target.value })}
+                      />
+                    </label>
+                    <WarrantyLengths from={formState.expenseDate} value={formWarranty.endDate} onPick={(endDate) => setFormWarranty({ ...formWarranty, endDate })} />
+                    <div className={styles.field}>
+                      <span>Warranty card (optional)</span>
+                      <ReceiptPicker
+                        onPick={(card) => setFormWarranty({ ...formWarranty, card })}
+                        disabled={addingForm}
+                        chosen={formWarranty.card}
+                        onClear={() => setFormWarranty({ ...formWarranty, card: null })}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className={extraStyles.attachRow}>
+                    <button type="button" className={extraStyles.attachButton} onClick={() => setFormWarranty({ endDate: '', card: null })} disabled={addingForm}>
+                      <ShieldCheck size={15} aria-hidden /> Add warranty
+                    </button>
+                  </div>
+                )}
               </>
             )}
 

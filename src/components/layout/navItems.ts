@@ -1,4 +1,4 @@
-import { BarChart3, CalendarClock, CalendarRange, Gauge, LayoutDashboard, Receipt, RefreshCcw, Repeat, Scale, Tag, Target, Wallet, type LucideIcon } from 'lucide-react'
+import { BarChart3, CalendarClock, CalendarRange, Gauge, LayoutDashboard, Receipt, RefreshCcw, Repeat, Scale, ShieldCheck, Tag, Target, Wallet, type LucideIcon } from 'lucide-react'
 
 export type NavItem = {
   to: string
@@ -20,6 +20,7 @@ export const navItems: NavItem[] = [
   { to: '/operations/analytics', label: 'Analytics', icon: BarChart3, primary: true },
   { to: '/budgets', label: 'Budgets', icon: Gauge },
   { to: '/subscriptions', label: 'Subscriptions', icon: Repeat },
+  { to: '/warranties', label: 'Warranties', icon: ShieldCheck },
   { to: '/goals', label: 'Goals', icon: Target },
   { to: '/insights', label: 'Year in review', icon: CalendarRange },
   { to: '/tags', label: 'Tags', icon: Tag },
