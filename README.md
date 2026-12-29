@@ -1,7 +1,7 @@
 # Expense Tracker frontend
 
 React 18, MUI 7, Vite 7, TypeScript, CSS modules. Port 5176. Expenses, income, budgets, recurring expenses, tags,
-receipts, goals and insights. Guests get a working demo.
+receipts, warranties, goals and insights. Guests get a working demo.
 
 - `src/api/index.ts` and `src/api/features.ts` hold every API call. They go through `authFetch` (`src/auth/`), which
   refreshes the session on 401.
@@ -16,4 +16,4 @@ npm run build
 npm test
 ```
 
-Pushes to `main` deploy to the Pi.
+Pushes to `main` are built on GitHub and go live on Cloudflare Pages. Pushes to `develop` go to the test server.

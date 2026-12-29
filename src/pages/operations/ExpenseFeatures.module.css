@@ -302,3 +302,62 @@
   min-height: 0 !important;
   font-size: 0.85rem;
 }
+
+/* ── Attachments and warranties ── */
+
+.kind {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.receiptButtons {
+  display: inline-flex;
+}
+
+.lengths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.length {
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.length:hover {
+  background: var(--raised);
+}
+
+.length[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-primary-soft);
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.warrantyRow {
+  gap: 0.25rem;
+  padding: 0.45rem 0;
+}
+
+.warrantyName {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.warrantyFields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
