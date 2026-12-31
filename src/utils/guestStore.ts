@@ -342,6 +342,10 @@ function generateId(prefix: string): string {
 // Guest Store Public API
 // ============================================================================
 
+/** Same order as the server: newest date first, then the one added last */
+const latestFirst = (list: ExpenseAdjustment[]) =>
+  [...list].sort((a, b) => b.adjustmentDate.localeCompare(a.adjustmentDate) || b.expenseAdjustmentsId - a.expenseAdjustmentsId)
+
 export const guestStore = {
   GUEST_USER_ID,
   GUEST_USERNAME,
@@ -732,7 +736,7 @@ export const guestStore = {
   },
 
   getAdjustmentsByUser(page = 0, size = 10): PagedResponse<ExpenseAdjustment> {
-    const adjustments = getStore().adjustments
+    const adjustments = latestFirst(getStore().adjustments)
     const start = page * size
     const content = adjustments.slice(start, start + size)
     return {
@@ -746,18 +750,16 @@ export const guestStore = {
 
   getAdjustmentsByExpense(expenseId: string | number): ExpenseAdjustment[] {
     const store = getStore()
-    return store.adjustments.filter(
-      (a) => String(a.expensesId) === String(expenseId)
-    )
+    return latestFirst(store.adjustments.filter((a) => String(a.expensesId) === String(expenseId)))
   },
 
   getAdjustmentsByDateRange(startDate: string, endDate: string, page = 0, size = 10): PagedResponse<ExpenseAdjustment> {
     const start = new Date(startDate)
     const end = new Date(endDate)
-    const adjustments = getStore().adjustments.filter((a) => {
+    const adjustments = latestFirst(getStore().adjustments.filter((a) => {
       const date = new Date(a.adjustmentDate)
       return date >= start && date <= end
-    })
+    }))
     const startIdx = page * size
     const content = adjustments.slice(startIdx, startIdx + size)
     return {
