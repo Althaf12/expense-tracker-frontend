@@ -30,16 +30,12 @@ import { todayIso } from '../features/useSignedIn'
 import Skeleton from '../../components/Skeleton'
 import { dayName, shiftMonths } from '../analytics/period'
 import CardNameInput from './CardNameInput'
+import { MONTH_NAMES, notBefore, sameDayIn } from './incomeMonth'
 import { CARD_HISTORY_MONTHS, cardNames } from './cardNames'
 import { comingNextMonth, describeSchedule, emisLeft, sameName, typeLabel, type ComingItem } from '../subscriptions/recurring'
 import styles from './NextMonthEstimates.module.css'
 
 // ─── Local types ────────────────────────────────────────────────────────────
-
-const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-]
 
 type ExpEstimateGroup = {
   categoryId: string
@@ -589,9 +585,7 @@ export default function NextMonthEstimates(): ReactElement {
     setEditIncomeForm({
       source: est.source,
       amount: String(est.amount),
-      receivedDate: est.receivedDate,
-      month: est.month,
-      year: String(est.year),
+      ...notBefore(todayIso(), { month: est.month, year: String(est.year), receivedDate: est.receivedDate }),
     })
   }
 
@@ -1177,7 +1171,7 @@ export default function NextMonthEstimates(): ReactElement {
                                   setEditIncomeForm((f) => ({
                                     ...f,
                                     month: newMonth,
-                                    receivedDate: minDateForIncomeForm(newMonth, f.year),
+                                    receivedDate: sameDayIn(f.receivedDate, newMonth, f.year),
                                   }))
                                 }}
                                 required
@@ -1198,7 +1192,7 @@ export default function NextMonthEstimates(): ReactElement {
                                     ...f,
                                     year: newYear,
                                     month: validMonth,
-                                    receivedDate: minDateForIncomeForm(validMonth, newYear),
+                                    receivedDate: sameDayIn(f.receivedDate, validMonth, newYear),
                                   }))
                                 }}
                                 required
