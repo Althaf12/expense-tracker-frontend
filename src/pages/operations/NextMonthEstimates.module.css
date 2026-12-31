@@ -633,6 +633,7 @@
   backdrop-filter: var(--blur);
   position: relative;
   box-shadow: var(--pane-light);
+  z-index: 4;
 }
 
 .addFormTitle {
@@ -1028,4 +1029,59 @@
     min-width: 40px;
     padding: 0 14px;
   }
+}
+
+/* ── Card name with the list of known cards ── */
+.cardNameField {
+  position: relative;
+  display: flex;
+  flex: 1 1 120px;
+  min-width: 90px;
+}
+
+.cardNameField > input {
+  width: 100%;
+}
+
+.cardNameList {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  left: 0;
+  min-width: 100%;
+  max-height: 14rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.35rem 0;
+  list-style: none;
+  background: var(--dropdown-background);
+  border: 1px solid var(--dropdown-border);
+  border-radius: 0.75rem;
+  box-shadow: var(--dropdown-shadow);
+  z-index: 20;
+}
+
+.cardNameOption {
+  padding: 0.6rem 0.9rem;
+  color: var(--color-text-primary);
+  font-size: 0.9rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cardNameOption:hover,
+.cardNameOptionActive {
+  background: var(--dropdown-item-hover);
+}
+
+/* Lets the list reach over what comes below it */
+.cardGroupEditing {
+  overflow: visible;
+  position: relative;
+  z-index: 3;
+}
+
+.cardNameHint {
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
 }
