@@ -403,6 +403,8 @@ export type UserCreditCardEstimate = {
   expenseName?: string
   amount?: number
   lastUpdateTmstp?: string
+  /** YYYY-MM-DD; only on those already copied to the planned expenses */
+  copiedOn?: string | null
 }
 
 export type IncomeEstimate = {

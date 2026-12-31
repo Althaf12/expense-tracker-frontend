@@ -1815,6 +1815,13 @@ export async function fetchUserCreditCardEstimates(userId: string): Promise<User
   return Array.isArray(result) ? (result as UserCreditCardEstimate[]) : []
 }
 
+/** What was copied to the planned expenses at the start of this month, for viewing only. */
+export async function fetchCopiedCreditCardEstimates(userId: string): Promise<UserCreditCardEstimate[]> {
+  if (isGuestUserId(userId)) return []
+  const result = await request(`/user-credit-card-estimates/${ensureUserId(userId)}/copied`, { method: 'GET' })
+  return Array.isArray(result) ? (result as UserCreditCardEstimate[]) : []
+}
+
 export async function addUserCreditCardEstimate(payload: {
   userId: string
   cardName: string

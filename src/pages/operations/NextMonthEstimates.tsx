@@ -5,6 +5,7 @@ import { Plus, Pencil, Trash2, Check, X, CreditCard, TrendingUp, Info, AlertTria
 import {
   fetchUserExpensesEstimates,
   fetchUserCreditCardEstimates,
+  fetchCopiedCreditCardEstimates,
   addUserExpensesEstimate,
   updateUserExpensesEstimate,
   deleteUserExpensesEstimate,
@@ -27,7 +28,7 @@ import { useNotifications } from '../../context/NotificationsContext'
 import { parseAmount, friendlyErrorMessage } from '../../utils/format'
 import { todayIso } from '../features/useSignedIn'
 import Skeleton from '../../components/Skeleton'
-import { shiftMonths } from '../analytics/period'
+import { dayName, shiftMonths } from '../analytics/period'
 import CardNameInput from './CardNameInput'
 import { CARD_HISTORY_MONTHS, cardNames } from './cardNames'
 import { comingNextMonth, describeSchedule, emisLeft, sameName, typeLabel, type ComingItem } from '../subscriptions/recurring'
@@ -156,6 +157,39 @@ function groupByCard(estimates: UserCreditCardEstimate[]): CCEstimateGroup[] {
   return Array.from(map.values())
 }
 
+/** Last month's card estimates, already in the planned expenses: only to look up what a card's amount was made of. */
+function CopiedCards({ estimates, formatCurrency }: { estimates: UserCreditCardEstimate[]; formatCurrency: (n: number) => string }): ReactElement {
+  const groups = groupByCard(estimates)
+  const copiedOn = estimates[0].copiedOn
+  return (
+    <details className={styles.copiedCards}>
+      <summary className={styles.copiedSummary}>
+        <span>
+          Previous card estimates
+          <small>{copiedOn ? `Copied to Planned expenses on ${dayName(copiedOn)}. ` : ''}View only, not counted here.</small>
+        </span>
+        <span className={styles.footerAmount}>{formatCurrency(groups.reduce((s, g) => s + g.total, 0))}</span>
+      </summary>
+      {groups.map((g) => (
+        <div key={g.cardName} className={styles.cardGroup}>
+          <div className={styles.cardGroupHeader}>
+            <span className={styles.cardGroupName}><CreditCard size={15} aria-hidden />{g.cardName}</span>
+            <span className={styles.cardGroupTotal}>{formatCurrency(g.total)}</span>
+          </div>
+          <ul className={styles.ccItemList}>
+            {g.estimates.map((e) => (
+              <li key={String(e.userCreditCardEstimatesId)} className={styles.ccItemRow}>
+                <span className={`${styles.ccItemInfo} ${e.expenseName ? styles.ccItemName : styles.ccItemNoName}`}>{e.expenseName || 'No description'}</span>
+                <span className={styles.ccItemAmount}>{e.amount != null ? formatCurrency(Number(e.amount)) : '—'}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </details>
+  )
+}
+
 // ─── Component ──────────────────────────────────────────────────────────────
 
 export default function NextMonthEstimates(): ReactElement {
@@ -167,6 +201,7 @@ export default function NextMonthEstimates(): ReactElement {
   // ── Data state ──────────────────────────────────────────────────────────
   const [expEstimates, setExpEstimates] = useState<UserExpensesEstimate[]>([])
   const [ccEstimates, setCcEstimates] = useState<UserCreditCardEstimate[]>([])
+  const [copiedCards, setCopiedCards] = useState<UserCreditCardEstimate[]>([])
   const [incomeEstimates, setIncomeEstimates] = useState<IncomeEstimate[]>([])
   const [recurring, setRecurring] = useState<RecurringItem[]>([])
   const [categories, setCategories] = useState<UserExpenseCategory[]>([])
@@ -220,18 +255,21 @@ export default function NextMonthEstimates(): ReactElement {
     setLoading(true)
     ccWarnShownRef.current = false
     try {
-      const [ests, ccEsts, cats, incEsts, subs] = await Promise.all([
+      const [ests, ccEsts, cats, incEsts, subs, copied] = await Promise.all([
         fetchUserExpensesEstimates(userId),
         fetchUserCreditCardEstimates(userId),
         fetchUserExpenseCategories(userId),
         fetchIncomeEstimates(userId),
         fetchRecurring(userId),
+        // Extra information: the page works without it
+        fetchCopiedCreditCardEstimates(userId).catch(() => []),
       ])
       setExpEstimates(ests)
       setCcEstimates(ccEsts)
       setCategories(cats)
       setIncomeEstimates(incEsts)
       setRecurring(subs.items)
+      setCopiedCards(copied)
     } catch (err) {
       addNotification({ type: 'error', message: friendlyErrorMessage(err instanceof Error ? err.message : String(err)) })
     } finally {
@@ -1431,6 +1469,8 @@ export default function NextMonthEstimates(): ReactElement {
                   <span className={styles.footerAmount}>{formatCurrency(ccTotalFromCC)}</span>
                 </div>
               )}
+
+              {copiedCards.length > 0 && <CopiedCards estimates={copiedCards} formatCurrency={formatCurrency} />}
             </>
           )}
         </section>
