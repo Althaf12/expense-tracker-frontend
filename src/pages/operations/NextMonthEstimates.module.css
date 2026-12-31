@@ -1085,3 +1085,50 @@
   font-size: 0.85rem;
   color: var(--color-text-secondary);
 }
+
+/* ── Card estimates copied at the start of this month ── */
+.copiedCards {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--surface-table-border);
+}
+
+.copiedSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--color-text-strong);
+}
+
+.copiedSummary::-webkit-details-marker {
+  display: none;
+}
+
+.copiedSummary > span:first-child::before {
+  content: '▸';
+  display: inline-block;
+  width: 1.1em;
+}
+
+.copiedCards[open] .copiedSummary > span:first-child::before {
+  content: '▾';
+}
+
+.copiedSummary small {
+  display: block;
+  margin-top: 0.15rem;
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.copiedSummary .footerAmount {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
