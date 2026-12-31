@@ -17,13 +17,19 @@ import {
   updateIncomeEstimate,
   deleteIncomeEstimate,
   fetchRecurring,
+  fetchUserExpensesActive,
+  fetchAnalyticsRecords,
 } from '../../api'
-import type { UserExpensesEstimate, UserCreditCardEstimate, UserExpenseCategory, IncomeEstimate, RecurringItem } from '../../types/app'
+import type { UserExpensesEstimate, UserCreditCardEstimate, UserExpenseCategory, IncomeEstimate, RecurringItem, SpentRow, UserExpense } from '../../types/app'
 import { useAppDataContext } from '../../context/AppDataContext'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useNotifications } from '../../context/NotificationsContext'
 import { parseAmount, friendlyErrorMessage } from '../../utils/format'
+import { todayIso } from '../features/useSignedIn'
 import Skeleton from '../../components/Skeleton'
+import { shiftMonths } from '../analytics/period'
+import CardNameInput from './CardNameInput'
+import { CARD_HISTORY_MONTHS, cardNames } from './cardNames'
 import { comingNextMonth, describeSchedule, emisLeft, sameName, typeLabel, type ComingItem } from '../subscriptions/recurring'
 import styles from './NextMonthEstimates.module.css'
 
@@ -164,6 +170,9 @@ export default function NextMonthEstimates(): ReactElement {
   const [incomeEstimates, setIncomeEstimates] = useState<IncomeEstimate[]>([])
   const [recurring, setRecurring] = useState<RecurringItem[]>([])
   const [categories, setCategories] = useState<UserExpenseCategory[]>([])
+  // Only for the list of card names
+  const [plans, setPlans] = useState<UserExpense[]>([])
+  const [spent, setSpent] = useState<SpentRow[]>([])
   const [loading, setLoading] = useState(true)
 
   // ── Expense estimate form state ──────────────────────────────────────────
@@ -235,6 +244,18 @@ export default function NextMonthEstimates(): ReactElement {
     loadData()
   }, [loadData])
 
+  // Apart from the rest: without these the page still works, with fewer card names to pick from
+  useEffect(() => {
+    if (!userId) return
+    let current = true
+    const today = todayIso()
+    fetchUserExpensesActive(userId).then((rows) => { if (current) setPlans(rows) }).catch(() => undefined)
+    fetchAnalyticsRecords(userId, shiftMonths(today, -CARD_HISTORY_MONTHS), today)
+      .then((records) => { if (current) setSpent(records.expenses) })
+      .catch(() => undefined)
+    return () => { current = false }
+  }, [userId])
+
   // ── Derived: find Credit Card category ───────────────────────────────────
   const creditCardCategory = useMemo(
     () =>
@@ -294,6 +315,19 @@ export default function NextMonthEstimates(): ReactElement {
   }, [expEstimates, coming, ccEstimates, creditCardCategory, hasCCEstimates])
 
   const ccByCard = useMemo(() => groupByCard(ccEstimates), [ccEstimates])
+
+  const knownCards = useMemo(() => {
+    const isCard = (category: string | undefined) => category?.toLowerCase().replace(/\s+/g, '') === 'creditcard'
+    return cardNames(
+      ccEstimates,
+      plans.filter((p) => isCard(p.userExpenseCategoryName)),
+      spent.filter((e) => isCard(e.category)),
+    )
+  }, [ccEstimates, plans, spent])
+
+  const otherCapitals = knownCards.includes(ccAddForm.cardName.trim())
+    ? undefined
+    : knownCards.find((n) => sameName(n, ccAddForm.cardName))
 
   // ── Totals ────────────────────────────────────────────────────────────────
   const expTotal = useMemo(
@@ -1227,18 +1261,11 @@ export default function NextMonthEstimates(): ReactElement {
                 <div className={styles.addFormContainer}>
                   <p className={styles.addFormTitle}>New credit card estimate</p>
                   <form className={styles.addFormRow} onSubmit={handleCCAdd}>
-                    <datalist id="cc-card-names-add">
-                      {ccByCard.map((g) => (
-                        <option key={g.cardName} value={g.cardName} />
-                      ))}
-                    </datalist>
-                    <input
+                    <CardNameInput
                       className={styles.formInput}
                       value={ccAddForm.cardName}
-                      onChange={(e) => setCCAddForm((f) => ({ ...f, cardName: e.target.value }))}
-                      placeholder="Card name *"
-                      list="cc-card-names-add"
-                      required
+                      onChange={(cardName) => setCCAddForm((f) => ({ ...f, cardName }))}
+                      names={knownCards}
                     />
                     <input
                       className={styles.formInput}
@@ -1269,6 +1296,11 @@ export default function NextMonthEstimates(): ReactElement {
                       </button>
                     </div>
                   </form>
+                  {otherCapitals && (
+                    <p className={styles.cardNameHint} role="status">
+                      You already have “{otherCapitals}”. “{ccAddForm.cardName.trim()}” will be a separate card.
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -1279,7 +1311,10 @@ export default function NextMonthEstimates(): ReactElement {
               ) : (
                 <div>
                   {ccByCard.map((cardGroup) => (
-                    <div key={cardGroup.cardName} className={styles.cardGroup}>
+                    <div
+                      key={cardGroup.cardName}
+                      className={`${styles.cardGroup} ${cardGroup.estimates.some((e) => String(e.userCreditCardEstimatesId) === editingCCId) ? styles.cardGroupEditing : ''}`}
+                    >
                       <div className={styles.cardGroupHeader}>
                         <span className={styles.cardGroupName}>
                           <CreditCard size={15} />
@@ -1298,14 +1333,11 @@ export default function NextMonthEstimates(): ReactElement {
                                   className={styles.inlineForm}
                                   onSubmit={(e) => handleCCEdit(e, id)}
                                 >
-                                  <input
+                                  <CardNameInput
                                     className={styles.inlineInput}
                                     value={editCCForm.cardName}
-                                    onChange={(e) =>
-                                      setEditCCForm((f) => ({ ...f, cardName: e.target.value }))
-                                    }
-                                    placeholder="Card name *"
-                                    required
+                                    onChange={(cardName) => setEditCCForm((f) => ({ ...f, cardName }))}
+                                    names={knownCards}
                                   />
                                   <input
                                     className={styles.inlineInput}
