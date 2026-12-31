@@ -138,6 +138,7 @@ export default function Dashboard(): ReactElement {
             money={money}
             categories={home.expenseCategories}
             onPaid={home.markPaid}
+            onPayDue={home.payDue}
             onUnpaid={home.markUnpaid}
             onMove={home.moveCategory}
             onAdd={home.addPlan}

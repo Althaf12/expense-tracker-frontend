@@ -80,6 +80,12 @@ export async function updateRecurring(userId: string, id: number, req: Recurring
   return (await authFetch(`/recurring/${id}`, { method: 'PUT', body: req })) as RecurringItem
 }
 
+/** Adds today's occurrence to the expenses now, instead of at the end of the day. */
+export async function payRecurring(userId: string, id: number): Promise<RecurringItem> {
+  if (isGuest(userId)) guestRefused()
+  return (await authFetch(`/recurring/${id}/pay`, { method: 'POST' })) as RecurringItem
+}
+
 export async function deleteRecurring(userId: string, id: number): Promise<void> {
   if (isGuest(userId)) guestRefused()
   await authFetch(`/recurring/${id}`, { method: 'DELETE' })

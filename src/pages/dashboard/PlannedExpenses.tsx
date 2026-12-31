@@ -20,6 +20,7 @@ type Props = {
   money: (n: number) => string
   categories: UserExpenseCategory[]
   onPaid: (plan: UserExpense) => Promise<void>
+  onPayDue: (item: Upcoming) => Promise<void>
   onUnpaid: (plans: UserExpense[]) => Promise<void>
   onMove: (from: string, to: string) => void
   onAdd: (p: { userExpenseName: string; userExpenseCategoryId: string | number; amount: number }) => Promise<void>
@@ -28,10 +29,12 @@ type Props = {
 }
 
 /** What is still to be paid this month: plans to tick off, and recurring expenses that add themselves. */
-export default function PlannedExpenses({ month, today, plans, groups, coming, due, saving, money, categories, onPaid, onUnpaid, onMove, onAdd, onEdit, onDelete }: Props): ReactElement {
+export default function PlannedExpenses({ month, today, plans, groups, coming, due, saving, money, categories, onPaid, onPayDue, onUnpaid, onMove, onAdd, onEdit, onDelete }: Props): ReactElement {
   const paid = plans.filter(isPaid)
   const allPaid = plans.length > 0 && paid.length === plans.length
   const stale = paidEarlier(plans, today)
+  const dueToday = coming.filter((u) => u.date <= today)
+  const later = coming.filter((u) => u.date > today)
   const [open, setOpen] = useState(!allPaid)
   const [managing, setManaging] = useState(false)
   // Ticked on this visit: these get the stamp animation, the others just show it
@@ -95,6 +98,27 @@ export default function PlannedExpenses({ month, today, plans, groups, coming, d
 
       {((open && groups.length > 0) || coming.length > 0) && (
         <div className={styles.groups}>
+          {dueToday.length > 0 && (
+            <div className={styles.group}>
+              <div className={styles.groupHead}>
+                <Repeat size={14} aria-hidden className={styles.grip} />
+                <h3>Due today</h3>
+              </div>
+              <p className={`${page.note} ${styles.dueNote}`}>{dueToday.length === 1 ? 'Mark it paid once the money is gone. Otherwise it is' : 'Mark each one paid once the money is gone. The rest are'} added to your expenses automatically at the end of today.</p>
+              <ul className={page.list}>
+                {dueToday.map((u) => (
+                  <li key={u.id}>
+                    <span className={page.rowName}>{u.name}</span>
+                    <span className={feature.num}>{money(u.amount)}</span>
+                    <button type="button" className={styles.pay} disabled={saving.has(u.id)} onClick={() => void onPayDue(u)} aria-label={`Mark ${u.name} as paid`}>
+                      {saving.has(u.id) ? 'Saving…' : 'Mark paid'}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {open && groups.map((g) => (
             <div
               key={g.categoryId}
@@ -148,18 +172,18 @@ export default function PlannedExpenses({ month, today, plans, groups, coming, d
             </div>
           ))}
 
-          {coming.length > 0 && (
+          {later.length > 0 && (
             <div className={styles.group}>
               <div className={styles.groupHead}>
                 <Repeat size={14} aria-hidden className={styles.grip} />
                 <h3>Added automatically</h3>
               </div>
               <ul className={page.list}>
-                {coming.map((u) => (
+                {later.map((u) => (
                   <li key={u.id}>
                     <span className={page.rowName}>{u.name}</span>
                     <span className={feature.num}>{money(u.amount)}</span>
-                    <span className={styles.on}>{u.date === today ? 'Today' : dayName(u.date)}</span>
+                    <span className={styles.on}>{dayName(u.date)}</span>
                   </li>
                 ))}
               </ul>
