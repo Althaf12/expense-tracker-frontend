@@ -6,7 +6,7 @@ import { WEEKDAYS } from '../features/useSignedIn'
 const cents = (n: number) => Math.round(n * 100) / 100
 const key = (name: string) => name.trim().toLowerCase()
 
-export type Upcoming = { id: string; name: string; date: string; amount: number; category: string | null }
+export type Upcoming = { id: string; ruleId: number; name: string; date: string; amount: number; category: string | null }
 
 /** What recurring expenses will still add by `end`. The server's next date already skips what was posted today. */
 export function upcoming(items: RecurringItem[], end: string): Upcoming[] {
@@ -15,12 +15,16 @@ export function upcoming(items: RecurringItem[], end: string): Upcoming[] {
     if (!r.active || !r.nextDate) continue
     // Monthly and yearly ones fall due once in what is left of a month
     for (let d = r.nextDate; d <= end && (!r.endDate || d <= r.endDate); d = addDays(d, 7)) {
-      out.push({ id: `${r.id}:${d}`, name: r.name, date: d, amount: Number(r.amount), category: r.categoryName })
+      out.push({ id: `${r.id}:${d}`, ruleId: r.id, name: r.name, date: d, amount: Number(r.amount), category: r.categoryName })
       if (r.frequency !== 'WEEKLY') break
     }
   }
   return out.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name))
 }
+
+/** The recurring expense due today that is this same plan, so that paying the plan does not leave it to be added again. */
+export const dueAs = (plan: UserExpense, items: RecurringItem[], today: string) =>
+  upcoming(items, today).find((u) => u.date === today && key(u.name) === key(plan.userExpenseName) && u.amount === Number(plan.amount))
 
 export const isPaid = (plan: UserExpense) => plan.paid === 'Y'
 

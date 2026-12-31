@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   addExpense, createUserExpense, deleteUserExpense, fetchAnalyticsRecords, fetchBudgets, fetchCurrentBalance, fetchGoals,
-  fetchPreviousMonthlyBalance, fetchRecurring, resolveUserExpenseCategoryId, updateUserExpense,
+  fetchPreviousMonthlyBalance, fetchRecurring, payRecurring, resolveUserExpenseCategoryId, updateUserExpense,
 } from '../../api'
 import { useAppDataContext } from '../../context/AppDataContext'
 import type { AnalyticsRecords, BudgetItem, Goal, RecurringItem, UserExpense } from '../../types/app'
@@ -10,7 +10,7 @@ import { guestStore } from '../../utils/guestStore'
 import { analyze } from '../analytics/analyze'
 import { monthOf, resolvePeriod } from '../analytics/period'
 import { todayIso } from '../features/useSignedIn'
-import { isPaid, stillToPay, upcoming } from './home'
+import { dueAs, isPaid, stillToPay, upcoming, type Upcoming } from './home'
 
 type Loaded = {
   userId: string
@@ -165,9 +165,13 @@ export default function useHomeData() {
     try {
       await updateUserExpense({ userId, id: plan.userExpensesId, paid: 'Y' })
       marked = true
-      const categoryId = await resolveUserExpenseCategoryId({ userId, userExpenseCategoryName: category })
-      if (categoryId == null) throw new Error(`Could not find a category for "${category}".`)
-      await addExpense({ userId, userExpenseCategoryId: categoryId, expenseAmount: amount, expenseDate: todayIso(), expenseName: plan.userExpenseName })
+      const repeats = dueAs(plan, shown?.recurring ?? [], todayIso())
+      if (repeats) await payRecurring(userId, repeats.ruleId)
+      else {
+        const categoryId = await resolveUserExpenseCategoryId({ userId, userExpenseCategoryName: category })
+        if (categoryId == null) throw new Error(`Could not find a category for "${category}".`)
+        await addExpense({ userId, userExpenseCategoryId: categoryId, expenseAmount: amount, expenseDate: todayIso(), expenseName: plan.userExpenseName })
+      }
       setStatus({ type: 'success', message: `${plan.userExpenseName} is paid and added to today's expenses.` })
     } catch (error) {
       // Not recorded as an expense, so it must not look paid either
@@ -176,6 +180,20 @@ export default function useHomeData() {
     }
     await reload()
     setSaving((s) => new Set([...s].filter((x) => x !== id)))
+  }, [userId, shown?.recurring, setStatus, explain, reload])
+
+  /** A recurring expense due today, before the end of the day adds it */
+  const payDue = useCallback(async (item: Upcoming) => {
+    if (!userId) return
+    setSaving((s) => new Set(s).add(item.id))
+    try {
+      await payRecurring(userId, item.ruleId)
+      setStatus({ type: 'success', message: `${item.name} is paid and added to today's expenses.` })
+    } catch (error) {
+      explain(error, 'recording the expense')
+    }
+    await reload()
+    setSaving((s) => new Set([...s].filter((x) => x !== item.id)))
   }, [userId, setStatus, explain, reload])
 
   const markUnpaid = useCallback(async (list: UserExpense[]) => {
@@ -213,6 +231,6 @@ export default function useHomeData() {
 
   return {
     isGuest, data: shown, analysis, period, failed, reload, balance, due,
-    plans, groups, saving, expenseCategories, moveCategory, markPaid, markUnpaid, addPlan, editPlan, deletePlan,
+    plans, groups, saving, expenseCategories, moveCategory, markPaid, payDue, markUnpaid, addPlan, editPlan, deletePlan,
   }
 }

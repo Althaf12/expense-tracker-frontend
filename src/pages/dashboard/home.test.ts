@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RecurringItem, SpentRow, UserExpense } from '../../types/app'
-import { byDay, dayTitle, find, paidEarlier, safePerDay, stillToPay, upcoming } from './home'
+import { byDay, dayTitle, dueAs, find, paidEarlier, safePerDay, stillToPay, upcoming } from './home'
 
 const rule = (over: Partial<RecurringItem>): RecurringItem => ({
   id: 1, name: 'Netflix', amount: 649, categoryId: 1, categoryName: 'Fun', frequency: 'MONTHLY', dayOfMonth: 27, dayOfWeek: null,
@@ -23,6 +23,10 @@ describe('upcoming', () => {
     expect(upcoming([{ ...weekly, endDate: '2026-12-20' }], '2026-12-31')).toHaveLength(2)
   })
 
+  it('keeps one that is due today, with the rule to pay it by', () => {
+    expect(upcoming([rule({ id: 7, nextDate: '2026-12-31' })], '2026-12-31')).toMatchObject([{ ruleId: 7, date: '2026-12-31' }])
+  })
+
   it('leaves out paused and ended ones', () => {
     expect(upcoming([rule({ active: false }), rule({ nextDate: null })], '2026-12-31')).toEqual([])
   })
@@ -37,6 +41,15 @@ describe('stillToPay', () => {
     const { total, coming } = stillToPay([plan(' netflix ', 700, 'N')], upcoming([rule({})], '2026-12-31'))
     expect(total).toBe(700)
     expect(coming).toEqual([])
+  })
+})
+
+describe('dueAs', () => {
+  it('finds the recurring expense a plan repeats, only on its day and for the same amount', () => {
+    const items = [rule({ id: 7 })]
+    expect(dueAs(plan(' netflix ', 649, 'N'), items, '2026-12-27')?.ruleId).toBe(7)
+    expect(dueAs(plan('Netflix', 649, 'N'), items, '2026-12-26')).toBeUndefined()
+    expect(dueAs(plan('Netflix', 700, 'N'), items, '2026-12-27')).toBeUndefined()
   })
 })
 

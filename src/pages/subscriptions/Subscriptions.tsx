@@ -218,8 +218,8 @@ export default function Subscriptions(): ReactElement {
         <div className={styles.titleBlock}>
           <h1 className={styles.title}>Subscriptions and recurring</h1>
           <p className={styles.subtitle}>
-            Rent, SIPs, EMIs and subscriptions add themselves to your expenses on the day they fall due, shortly after
-            midnight. They also show up in your next month estimates.
+            Rent, SIPs, EMIs and subscriptions show under “To pay” on the home page on the day they fall due. Mark them
+            paid there, or they are added to your expenses at the end of that day. They also show up in your next month estimates.
           </p>
         </div>
         <button type="button" className={styles.primary} onClick={() => open(emptyDraft(categories))} disabled={categories.length === 0}>
