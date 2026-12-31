@@ -1,13 +1,23 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react'
-import { ChevronDown, GripVertical, Repeat, RotateCcw, Settings } from 'lucide-react'
+import { ChevronDown, Eye, EyeOff, GripVertical, Repeat, RotateCcw, Settings } from 'lucide-react'
 import type { UserExpense, UserExpenseCategory } from '../../types/app'
 import { dayName } from '../analytics/period'
 import feature from '../features/Feature.module.css'
-import { isPaid, paidEarlier, type Upcoming } from './home'
+import { isPaid, paidEarlier, unpaidGroups, type Upcoming } from './home'
 import PlannedExpensesModal from './PlannedExpensesModal'
 import type { PlanGroup } from './useHomeData'
 import page from './Dashboard.module.css'
 import styles from './PlannedExpenses.module.css'
+
+/** Whether paid items are left out of the list, kept on this device */
+const HIDE_PAID_KEY = 'dashboard:to-pay-hide-paid'
+const storedHidePaid = () => {
+  try {
+    return window.localStorage.getItem(HIDE_PAID_KEY) === '1'
+  } catch {
+    return false
+  }
+}
 
 type Props = {
   month: string
@@ -36,14 +46,27 @@ export default function PlannedExpenses({ month, today, plans, groups, coming, d
   const dueToday = coming.filter((u) => u.date <= today)
   const later = coming.filter((u) => u.date > today)
   const [open, setOpen] = useState(!allPaid)
+  const [hidePaid, setHidePaid] = useState(storedHidePaid)
+  // Once everything is paid there is nothing else to list, so the choice rests until the next month
+  const canHide = open && paid.length > 0 && !allPaid
+  const hiding = canHide && hidePaid
+  const listed = hiding ? unpaidGroups(groups) : groups
   const [managing, setManaging] = useState(false)
   // Ticked on this visit: these get the stamp animation, the others just show it
   const [justPaid, setJustPaid] = useState<ReadonlySet<string>>(() => new Set())
   // A short card would leave a hole beside the tall lists, so it becomes a strip across the page
-  const wide = plans.length > 0 && (allPaid || !open)
+  const wide = plans.length > 0 && (allPaid || !open || hiding)
   const dragged = useRef<string | null>(null)
 
   useEffect(() => setOpen(!allPaid), [allPaid])
+
+  const toggleHidePaid = () => {
+    const next = !hidePaid
+    setHidePaid(next)
+    try {
+      window.localStorage.setItem(HIDE_PAID_KEY, next ? '1' : '0')
+    } catch { /* the choice then lasts until the page is reloaded */ }
+  }
 
   const reset = () => {
     if (window.confirm('Mark every planned expense as not paid? Do this when a new month starts. Expenses you already recorded stay.')) void onUnpaid(paid)
@@ -86,6 +109,12 @@ export default function PlannedExpenses({ month, today, plans, groups, coming, d
             <div className={`${feature.fill} ${feature.fillDone}`} style={{ width: `${(paid.length / plans.length) * 100}%` }} />
           </div>
           <span className={page.note}>{paid.length} of {plans.length} paid</span>
+          {canHide && (
+            <button type="button" className={styles.filter} onClick={toggleHidePaid}>
+              {hidePaid ? <Eye size={15} aria-hidden /> : <EyeOff size={15} aria-hidden />}
+              {hidePaid ? 'Show paid' : 'Hide paid'}
+            </button>
+          )}
         </div>
       )}
 
@@ -119,7 +148,7 @@ export default function PlannedExpenses({ month, today, plans, groups, coming, d
             </div>
           )}
 
-          {open && groups.map((g) => (
+          {open && listed.map((g) => (
             <div
               key={g.categoryId}
               className={styles.group}

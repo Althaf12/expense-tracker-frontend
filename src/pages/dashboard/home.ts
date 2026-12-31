@@ -28,6 +28,11 @@ export const dueAs = (plan: UserExpense, items: RecurringItem[], today: string) 
 
 export const isPaid = (plan: UserExpense) => plan.paid === 'Y'
 
+/** The planned categories with only what is not paid yet; a category with nothing left drops out. */
+export function unpaidGroups<G extends { expenses: UserExpense[] }>(groups: G[]): G[] {
+  return groups.map((g) => ({ ...g, expenses: g.expenses.filter((p) => !isPaid(p)) })).filter((g) => g.expenses.length > 0)
+}
+
 /** Unpaid plans plus what will add itself. Something that is both is counted as the plan only. */
 export function stillToPay(plans: UserExpense[], coming: Upcoming[]): { total: number; coming: Upcoming[] } {
   const unpaid = plans.filter((p) => !isPaid(p))
