@@ -588,7 +588,8 @@ export const guestStore = {
     store.expenses = store.expenses.filter(
       (e) => String(e.expensesId) !== String(id) && String(e.expenseId) !== String(id)
     )
-    updateStore({ expenses: store.expenses })
+    store.adjustments = store.adjustments.filter((a) => String(a.expensesId) !== String(id))
+    updateStore({ expenses: store.expenses, adjustments: store.adjustments })
   },
 
   // Incomes

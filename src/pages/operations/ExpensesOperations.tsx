@@ -1285,14 +1285,21 @@ export default function ExpensesOperations(): ReactElement {
     }
     const key = ensureId(expense)
     if (deletingExpenseIds.has(key)) return
-    const confirmed = window.confirm('Delete this expense?')
-    if (!confirmed) return
 
     setDeletingExpenseIds((prev) => new Set(prev).add(key))
-    setStatus({ type: 'loading', message: 'Deleting expense...' })
     try {
+      // Asked for afresh: the list only knows completed adjustments, and pending ones are deleted too
+      const adjustments = await fetchExpenseAdjustmentsByExpense(session.userId, expensesId)
+      const confirmed = window.confirm(
+        adjustments.length > 0
+          ? `This expense has ${adjustments.length === 1 ? 'an adjustment' : `${adjustments.length} adjustments`}. Deleting this expense will also delete its related adjustments.`
+          : 'Delete this expense?',
+      )
+      if (!confirmed) return
+
+      setStatus({ type: 'loading', message: 'Deleting expense...' })
       await deleteExpense({ userId: session.userId, expensesId })
-      setStatus({ type: 'success', message: 'Expense deleted.' })
+      setStatus({ type: 'success', message: adjustments.length > 0 ? 'Expense and its adjustments deleted.' : 'Expense deleted.' })
       if (editingRowId === ensureId(expense)) {
         cancelInlineEdit()
       }
