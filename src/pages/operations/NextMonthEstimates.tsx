@@ -244,17 +244,29 @@ export default function NextMonthEstimates(): ReactElement {
     loadData()
   }, [loadData])
 
-  // Apart from the rest: without these the page still works, with fewer card names to pick from
+  // Apart from the rest: without these the page still works, with fewer card names to pick from.
+  // Whatever failed to load is asked for again when a card form opens.
+  const cardFormOpen = showCCAddForm || editingCCId !== null
+  const missing = useRef({ userId, plans: true, spent: true })
   useEffect(() => {
     if (!userId) return
-    let current = true
+    if (missing.current.userId !== userId) missing.current = { userId, plans: true, spent: true }
+    const wanted = missing.current
+    const mine = () => missing.current === wanted
     const today = todayIso()
-    fetchUserExpensesActive(userId).then((rows) => { if (current) setPlans(rows) }).catch(() => undefined)
-    fetchAnalyticsRecords(userId, shiftMonths(today, -CARD_HISTORY_MONTHS), today)
-      .then((records) => { if (current) setSpent(records.expenses) })
-      .catch(() => undefined)
-    return () => { current = false }
-  }, [userId])
+    if (wanted.plans) {
+      wanted.plans = false
+      fetchUserExpensesActive(userId)
+        .then((rows) => { if (mine()) setPlans(rows) })
+        .catch(() => { wanted.plans = true })
+    }
+    if (wanted.spent) {
+      wanted.spent = false
+      fetchAnalyticsRecords(userId, shiftMonths(today, -CARD_HISTORY_MONTHS), today)
+        .then((records) => { if (mine()) setSpent(records.expenses) })
+        .catch(() => { wanted.spent = true })
+    }
+  }, [userId, cardFormOpen])
 
   // ── Derived: find Credit Card category ───────────────────────────────────
   const creditCardCategory = useMemo(

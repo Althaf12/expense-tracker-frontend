@@ -128,13 +128,19 @@ export async function loginWithGoogle(credential: string): Promise<LoginResult> 
  */
 export async function checkAuth(): Promise<AuthUser | null> {
   try {
-    const response = await fetch(getAuthMeUrl(), {
+    const askWho = () => fetch(getAuthMeUrl(), {
       method: 'GET',
       credentials: 'include', // Important: send cookies cross-origin
       headers: {
         'Accept': 'application/json',
       },
     })
+    let response = await askWho()
+
+    // The short-lived sign-in may only need renewing; without this the app opened as a guest, with sample data
+    if (response.status === 401 && (await refreshAuth()) !== 'error') {
+      response = await askWho()
+    }
 
     if (response.status === 401) {
       return null
