@@ -96,12 +96,9 @@ export default function useHomeData() {
       if (document.visibilityState !== 'visible') return
       if (Date.now() - loadedAt.current > REFRESH_AFTER_MS || (last && last.today !== todayIso())) void reload()
     }
-    const onBalance = () => void reload()
     document.addEventListener('visibilitychange', onReturn)
-    window.addEventListener('monthlyBalanceUpdated', onBalance)
     return () => {
       document.removeEventListener('visibilitychange', onReturn)
-      window.removeEventListener('monthlyBalanceUpdated', onBalance)
     }
   }, [reload])
 

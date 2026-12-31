@@ -22,7 +22,6 @@ import {
   fetchUserExpenseCategoriesActive as apiFetchUserExpenseCategoriesActive,
   fetchUserExpenses as apiFetchUserExpenses,
   fetchUserExpensesActive as apiFetchUserExpensesActive,
-  fetchPreviousMonthlyBalance as apiFetchPreviousMonthlyBalance,
   syncUser as apiSyncUser,
 } from './api'
 import type { Expense, UserExpenseCategory, Income, SessionData, StatusMessage, UserExpense } from './types/app'
@@ -249,71 +248,6 @@ export default function App(): ReactElement {
     
     initAuth()
   }, [])
-
-  // Scheduler: fetch previous monthly closing balance at 00:05 on the 1st of each month
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    let mounted = true
-    let timerId: number | undefined
-
-    const runFetchAndScheduleNext = async () => {
-      try {
-        const userId = session?.userId
-        if (userId) {
-          try {
-            const mb = await apiFetchPreviousMonthlyBalance(userId)
-            const now = new Date()
-            const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1)
-            const month = prev.getMonth() + 1
-            const year = prev.getFullYear()
-            let balance: number | null = null
-            if (mb && typeof mb === 'object') {
-              const payload = mb as Record<string, unknown>
-              if (typeof payload.closingBalance === 'number') {
-                balance = payload.closingBalance
-              } else if (typeof payload.balance === 'number') {
-                balance = payload.balance
-              } else if (typeof payload.openingBalance === 'number') {
-                balance = payload.openingBalance
-              }
-            }
-
-            if (balance !== null) {
-              const key = `dashboard:monthly-balance:${userId}:${year}-${String(month).padStart(2, '0')}`
-              try {
-                window.localStorage.setItem(key, JSON.stringify({ balance, month, year, storedAt: new Date().toISOString() }))
-              } catch {
-                /* ignore storage errors */
-              }
-              try {
-                window.dispatchEvent(new CustomEvent('monthlyBalanceUpdated', { detail: { userId, month, year, balance } }))
-              } catch {
-                /* ignore event dispatch failures */
-              }
-            }
-          } catch {
-            /* swallow API errors; schedule next run */
-          }
-        }
-      } finally {
-        if (!mounted) return
-        const now = new Date()
-        let next = new Date(now.getFullYear(), now.getMonth(), 1, 0, 5, 0, 0)
-        if (now >= next) {
-          next = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 5, 0, 0)
-        }
-        const delay = Math.max(0, next.getTime() - Date.now())
-        timerId = window.setTimeout(runFetchAndScheduleNext, delay)
-      }
-    }
-
-    runFetchAndScheduleNext()
-
-    return () => {
-      mounted = false
-      if (timerId) clearTimeout(timerId)
-    }
-  }, [session?.userId])
 
   const contextValue = useMemo(
     () => ({
