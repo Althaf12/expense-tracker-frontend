@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RecurringItem, SpentRow, UserExpense } from '../../types/app'
-import { byDay, dayTitle, dueAs, find, paidEarlier, safePerDay, stillToPay, upcoming } from './home'
+import { byDay, dayTitle, dueAs, find, paidEarlier, safePerDay, stillToPay, unpaidGroups, upcoming } from './home'
 
 const rule = (over: Partial<RecurringItem>): RecurringItem => ({
   id: 1, name: 'Netflix', amount: 649, categoryId: 1, categoryName: 'Fun', frequency: 'MONTHLY', dayOfMonth: 27, dayOfWeek: null,
@@ -90,6 +90,14 @@ describe('the expense list', () => {
     expect(find(rows, '23 dec').map((r) => r.id)).toEqual([1])
     expect(find(rows, '  ')).toHaveLength(3)
     expect(find(rows, 'zomato food').map((r) => r.id)).toEqual([2])
+  })
+})
+
+describe('unpaidGroups', () => {
+  it('leaves out paid plans, and categories with nothing left to pay', () => {
+    const groups = [{ categoryName: 'Bills', expenses: [plan('Rent', 1, 'Y'), plan('Water', 1, 'N')] }, { categoryName: 'Cards', expenses: [plan('HDFC', 1, 'Y')] }]
+    expect(unpaidGroups(groups)).toEqual([{ categoryName: 'Bills', expenses: [groups[0].expenses[1]] }])
+    expect(groups[0].expenses).toHaveLength(2)
   })
 })
 
