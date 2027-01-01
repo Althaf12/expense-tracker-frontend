@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { RecurringItem, SpentRow, UserExpense } from '../../types/app'
-import { afterSalary, byDay, dayTitle, dueAs, find, paidEarlier, safePerDay, stillToPay, unpaidGroups, upcoming } from './home'
+import type { IncomeEstimate, RecurringItem, SpentRow, UserExpense } from '../../types/app'
+import { afterSalary, byDay, dayTitle, dueAs, find, paidEarlier, safePerDay, salaryStarted, stillToPay, unpaidGroups, upcoming } from './home'
 
 const rule = (over: Partial<RecurringItem>): RecurringItem => ({
   id: 1, name: 'Netflix', amount: 649, categoryId: 1, categoryName: 'Fun', frequency: 'MONTHLY', dayOfMonth: 27, dayOfWeek: null,
@@ -112,29 +112,50 @@ describe('afterSalary', () => {
   const salary = { name: 'Salary', amount: 100000, date: '2026-01-25', entered: false }
 
   it('shows the new salary on top of the bank, and what this month takes from it', () => {
-    expect(afterSalary({ bank: -3000, budget: -3000, held: 0, expected: [salary] }, 5000, true)).toMatchObject({
+    expect(afterSalary({ bank: -3000, budget: -3000, held: 0, expected: [salary] }, 5000)).toMatchObject({
       bankAfter: 97000, over: 8000, overToPay: 5000, leftOver: 0, next: 92000, received: 0,
     })
   })
 
   it('stays the same once the salary is in', () => {
-    expect(afterSalary({ bank: 97000, budget: -3000, held: 100000, expected: [] }, 5000, true)).toMatchObject({
+    expect(afterSalary({ bank: 97000, budget: -3000, held: 100000, expected: [] }, 5000)).toMatchObject({
       bankAfter: 97000, over: 8000, next: 92000, received: 100000, comingTotal: 0,
     })
   })
 
   it('counts a salary entered with a later date once', () => {
     const entered = { ...salary, entered: true }
-    expect(afterSalary({ bank: 1000, budget: 1000, held: 100000, expected: [entered] }, 0, true)).toMatchObject({ bankAfter: 101000, next: 101000, leftOver: 1000 })
-    // Counting for its own month, it is in the budget
-    expect(afterSalary({ bank: 1000, budget: 101000, held: 0, expected: [entered] }, 0, false)).toMatchObject({ bankAfter: 101000, next: 101000, leftOver: 101000 })
-  })
-
-  it('is overspent only past the salary when the salary is for this month', () => {
-    expect(afterSalary({ bank: -3000, budget: -3000, held: 0, expected: [salary] }, 0, false)).toMatchObject({ over: 0, leftOver: 97000 })
+    expect(afterSalary({ bank: 1000, budget: 1000, held: 100000, expected: [entered] }, 0)).toMatchObject({ bankAfter: 101000, next: 101000, leftOver: 1000 })
   })
 
   it('is left out without a salary', () => {
-    expect(afterSalary({ bank: 1, budget: 1, held: 0, expected: [] }, 0, true)).toBeNull()
+    expect(afterSalary({ bank: 1, budget: 1, held: 0, expected: [] }, 0)).toBeNull()
+  })
+})
+
+describe('salaryStarted', () => {
+  const end = '2026-01-31'
+  const estimate = (source: string, receivedDate: string): IncomeEstimate => ({ incomeEstimatesId: source, userId: 'u', source, amount: 1, receivedDate, month: 'JANUARY', year: 2026 })
+  const both = [estimate('Salary', '2026-01-25'), estimate('Second', '2026-01-29')]
+  const coming = [{ name: 'Salary', amount: 1, date: '2026-01-25', entered: false }, { name: 'Second', amount: 1, date: '2026-01-29', entered: false }]
+
+  it('starts on the day of the first estimate and stays', () => {
+    expect(salaryStarted(both, coming, '2026-01-24', end)).toBe(false)
+    expect(salaryStarted(both, coming, '2026-01-25', end)).toBe(true)
+    expect(salaryStarted(both, [], '2026-01-31', end)).toBe(true)
+  })
+
+  it('starts earlier when that salary came early, but not weeks before it', () => {
+    expect(salaryStarted(both, coming.slice(1), '2026-01-23', end)).toBe(true)
+    expect(salaryStarted(both, coming.slice(1), '2026-01-02', end)).toBe(false)
+  })
+
+  it('does not start for a salary entered with a later date', () => {
+    expect(salaryStarted(both, [{ ...coming[0], name: 'FEDEX', entered: true }, coming[1]], '2026-01-23', end)).toBe(false)
+  })
+
+  it('never starts without an estimate for this month', () => {
+    expect(salaryStarted([], [], '2026-01-31', end)).toBe(false)
+    expect(salaryStarted([estimate('Salary', '2026-02-25')], [], '2026-01-31', end)).toBe(false)
   })
 })

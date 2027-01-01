@@ -1,5 +1,5 @@
 /** The sums behind the home page. Days are YYYY-MM-DD; "today" always comes in from outside. */
-import type { Balances, ExpectedIncome, RecurringItem, SpentRow, UserExpense } from '../../types/app'
+import type { Balances, ExpectedIncome, IncomeEstimate, RecurringItem, SpentRow, UserExpense } from '../../types/app'
 import { addDays, dayName, daysIn, monthOf, weekday } from '../analytics/period'
 import { WEEKDAYS } from '../features/useSignedIn'
 
@@ -62,23 +62,33 @@ export type AfterSalary = {
   leftOver: number
   /** What the next month starts with, once this one is paid for */
   next: number
-  /** True when a salary counts for the month after it */
-  keepsForNext: boolean
 }
 
-/** The balance once this month's salary is in; null when no salary is expected or kept. */
-export function afterSalary({ bank, budget, held, expected }: Balances, due: number, keepsForNext: boolean): AfterSalary | null {
+/**
+ * Whether this month's first salary is due or in: from the day of the first income estimate, or a few days before it
+ * when that income came early. Estimates move on to the next month on the 1st.
+ */
+export function salaryStarted(estimates: IncomeEstimate[], expected: ExpectedIncome[], today: string, monthEnd: string): boolean {
+  const mine = estimates.map((e) => ({ name: e.source, date: e.receivedDate.slice(0, 10) })).filter((e) => e.date <= monthEnd)
+  if (mine.some((e) => e.date <= today)) return true
+  // What came in is no longer expected; entered with a later date, it has not come in
+  if (expected.some((x) => x.entered)) return false
+  return mine.some((e) => e.date <= addDays(today, 7) && !expected.some((x) => x.name === e.name && x.date === e.date))
+}
+
+/** The balance once this month's salary, which is kept for the next month, is in; null when there is none. */
+export function afterSalary({ bank, budget, held, expected }: Balances, due: number): AfterSalary | null {
   const sum = (list: ExpectedIncome[]) => list.reduce((s, e) => s + e.amount, 0)
   const comingTotal = cents(sum(expected))
   if (comingTotal === 0 && held === 0) return null
-  // What is entered with a later date is in `held` or in the budget already
+  // What is entered with a later date is in `held` already
   const entered = sum(expected.filter((e) => e.entered))
   const next = cents(budget - due + held + comingTotal - entered)
-  const own = keepsForNext ? cents(budget - due) : next
+  const own = cents(budget - due)
   const over = Math.max(0, -own)
   return {
-    bank, coming: expected, comingTotal, keepsForNext, next, over,
-    received: keepsForNext ? cents(held - entered) : 0,
+    bank, coming: expected, comingTotal, next, over,
+    received: cents(held - entered),
     bankAfter: cents(bank + comingTotal),
     overToPay: Math.min(over, due),
     leftOver: Math.max(0, own),
