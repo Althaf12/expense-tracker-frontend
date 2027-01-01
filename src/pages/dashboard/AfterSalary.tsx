@@ -41,7 +41,7 @@ export default function AfterSalary({ figures: f, month, nextMonth, money, dayNa
             {f.over > 0 && f.overToPay > 0 && f.over > f.overToPay
               ? `${money(f.over - f.overToPay)} spent, ${money(f.overToPay)} still to pay`
               : f.over > 0
-                ? f.overToPay > 0 ? 'Once everything still to pay is paid' : f.keepsForNext ? 'Taken from the new salary' : 'More than you had'
+                ? f.overToPay > 0 ? 'Once everything still to pay is paid' : 'Taken from the new salary'
                 : 'After what is still to pay'}
           </dd>
         </div>
