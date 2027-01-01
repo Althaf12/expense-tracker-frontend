@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type DragEvent, type ReactElement } from 'react'
 import { X, Upload, FileText, Loader2, Info } from 'lucide-react'
-import type { HdfcImportResponse } from '../types/app'
-import { importHdfcStatement } from '../api'
+import type { HdfcImportResponse, StatementPreview } from '../types/app'
+import { importHdfcStatement, previewHdfcStatement, setBankBalance } from '../api'
+import { usePreferences } from '../context/PreferencesContext'
+import { dayName } from '../pages/analytics/period'
+import StatementReview from './StatementReview'
 import { useAppDataContext } from '../context/AppDataContext'
 import { useNotifications } from '../context/NotificationsContext'
 import styles from './ImportStatementModal.module.css'
@@ -20,6 +23,7 @@ export default function ImportStatementModal({
 }: ImportStatementModalProps): ReactElement | null {
   const { session } = useAppDataContext()
   const { addNotification } = useNotifications()
+  const { formatCurrency: money } = usePreferences()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [file, setFile] = useState<File | null>(null)
@@ -30,6 +34,9 @@ export default function ImportStatementModal({
   const [error, setError] = useState<string>('')
   const [result, setResult] = useState<HdfcImportResponse | null>(null)
   const [dragOver, setDragOver] = useState<boolean>(false)
+  const [preview, setPreview] = useState<StatementPreview | null>(null)
+  const [choices, setChoices] = useState<Record<string, string>>({})
+  const [matched, setMatched] = useState<boolean>(false)
 
   // Reset state when modal opens
   useEffect(() => {
@@ -42,6 +49,9 @@ export default function ImportStatementModal({
       setResult(null)
       setLoading(false)
       setDragOver(false)
+      setPreview(null)
+      setChoices({})
+      setMatched(false)
     }
   }, [open])
 
@@ -89,6 +99,47 @@ export default function ImportStatementModal({
     if (chosen) acceptFile(chosen)
   }
 
+  const upload = () => ({
+    userId: session?.userId ?? '',
+    file: file as File,
+    password: password.trim() || undefined,
+    useStoredPassword,
+  })
+
+  const handleCheck = async () => {
+    if (!session) return
+    if (!file) {
+      setError('Please select a PDF file to import.')
+      return
+    }
+    setError('')
+    setLoading(true)
+    try {
+      const found = await previewHdfcStatement(upload())
+      setPreview(found)
+      setChoices(Object.fromEntries(found.lines.map((l) => [l.ref, l.choice])))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const useBankBalance = async () => {
+    if (!session || !result || result.statementClosingBalance == null) return
+    setLoading(true)
+    setError('')
+    try {
+      await setBankBalance(session.userId, result.statementClosingBalance, result.statementDate ?? undefined)
+      setMatched(true)
+      onImported?.()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const handleSubmit = async () => {
     if (!session) return
     if (!file) {
@@ -99,11 +150,9 @@ export default function ImportStatementModal({
     setLoading(true)
     try {
       const response = await importHdfcStatement({
-        userId: session.userId,
-        file,
-        password: password.trim() || undefined,
+        ...upload(),
         storePassword,
-        useStoredPassword,
+        choices,
       })
       setResult(response)
 
@@ -125,13 +174,19 @@ export default function ImportStatementModal({
     }
   }
 
+  // "Same as" an entry in the app adds nothing; an expected income or a subscription is added
+  const toAdd = preview?.lines.filter((l) => {
+    const c = choices[l.ref] ?? ''
+    return c === 'ADD' || c.startsWith('ESTIMATE') || c.startsWith('RECURRING')
+  }).length ?? 0
+
   const handleClose = () => {
     if (!loading) onClose()
   }
 
   return (
     <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Import bank statement">
-      <div className={styles.modal}>
+      <div className={`${styles.modal} ${preview && !result ? styles.wide : ''}`}>
         <div className={styles.header}>
           <h2 className={styles.title}>
             <Upload size={18} />
@@ -149,6 +204,12 @@ export default function ImportStatementModal({
         </div>
 
         <div className={styles.body}>
+          {preview && !result && (
+            <StatementReview preview={preview} choices={choices} disabled={loading} onChoose={(ref, choice) => setChoices((c) => ({ ...c, [ref]: choice }))} />
+          )}
+
+          {!preview && (
+          <>
           {/* HDFC-only notice */}
           <div className={styles.supportedBankNote}>
             <Info size={14} className={styles.supportedBankNoteIcon} />
@@ -156,7 +217,7 @@ export default function ImportStatementModal({
           </div>
 
           <p className={styles.description}>
-            Upload your HDFC bank statement PDF. Expenses and incomes will be automatically extracted and added to your account.
+            Upload your HDFC bank statement PDF. You see what is new before anything is added, and entries you already have are not added twice.
           </p>
 
           {/* File drop zone */}
@@ -253,6 +314,9 @@ export default function ImportStatementModal({
             )}
           </div>
 
+          </>
+          )}
+
           {/* Error */}
           {error && <div className={styles.errorMessage}>{error}</div>}
 
@@ -268,24 +332,39 @@ export default function ImportStatementModal({
                   <span className={styles.successStatValue}>{result.incomesAdded}</span>
                   <span className={styles.successStatLabel}>Incomes added</span>
                 </div>
+                {(result.alreadyThere ?? 0) > 0 && (
+                  <div className={styles.successStat}>
+                    <span className={styles.successStatValue}>{result.alreadyThere}</span>
+                    <span className={styles.successStatLabel}>Already in the app</span>
+                  </div>
+                )}
                 {result.skippedCount > 0 && (
                   <div className={styles.successStat}>
                     <span className={styles.successStatValue}>{result.skippedCount}</span>
-                    <span className={styles.successStatLabel}>Skipped</span>
+                    <span className={styles.successStatLabel}>Left out</span>
                   </div>
                 )}
                 {result.statementClosingBalance != null && (
                   <div className={styles.successStat}>
                     <span className={styles.successStatValue}>
-                      {result.statementClosingBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      {money(result.statementClosingBalance)}
                     </span>
                     <span className={styles.successStatLabel}>Closing balance</span>
                   </div>
                 )}
               </div>
-              {result.balanceMatchWarning && (
-                <div className={styles.balanceWarning}>{result.balanceMatchWarning}</div>
+              {result.balanceMatchWarning && !matched && (
+                <div className={styles.balanceWarning}>
+                  {result.bankBalance != null && result.statementClosingBalance != null && result.statementDate ? (
+                    <>
+                      On {dayName(result.statementDate)} your bank had <strong>{money(result.statementClosingBalance)}</strong>, but the app has{' '}
+                      <strong>{money(result.bankBalance)}</strong>. Using the bank's balance changes “Left to spend” by the same amount. Closed months stay as they are.
+                      <button type="button" className={styles.matchButton} onClick={() => void useBankBalance()} disabled={loading}>Use the bank's balance</button>
+                    </>
+                  ) : result.balanceMatchWarning}
+                </div>
               )}
+              {(matched || !result.balanceMatchWarning) && <p className={styles.successMessage}>Your balance in the app matches your bank.</p>}
             </div>
           )}
 
@@ -294,27 +373,27 @@ export default function ImportStatementModal({
             <button
               type="button"
               className={styles.cancelButton}
-              onClick={handleClose}
+              onClick={preview && !result ? () => { setPreview(null); setError('') } : handleClose}
               disabled={loading}
             >
-              {result ? 'Close' : 'Cancel'}
+              {result ? 'Close' : preview ? 'Back' : 'Cancel'}
             </button>
             {!result && (
               <button
                 type="button"
                 className={styles.submitButton}
-                onClick={() => void handleSubmit()}
+                onClick={() => void (preview ? handleSubmit() : handleCheck())}
                 disabled={loading || !file}
               >
                 {loading ? (
                   <>
                     <Loader2 size={16} className={styles.spinner} />
-                    Importing...
+                    {preview ? 'Adding...' : 'Checking...'}
                   </>
                 ) : (
                   <>
-                    <Upload size={16} />
-                    Import
+                    {!preview && <Upload size={16} />}
+                    {!preview ? 'Check statement' : toAdd > 0 ? `Add ${toAdd} ${toAdd === 1 ? 'entry' : 'entries'}` : 'Finish and compare balance'}
                   </>
                 )}
               </button>

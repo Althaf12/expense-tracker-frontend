@@ -1,3 +1,4 @@
+import type { Balances, ExpectedIncome, StatementPreview } from '../types/app'
 import type { Expense, Income, MonthlyBalance, MonthlyBalanceUpdateRequest, MonthlyBalanceUpdateResponse, UserExpense, UserExpenseCategory, UserPreferences, FontSize, CurrencyCode, ThemeCode, IncomeMonth, ShowHideInfo, PagedResponse, ExportType, ExportFormat, EmailExportResponse, AnalyticsDataResponse, AnalyticsExpenseRecord, AnalyticsIncomeRecord, AnalyticsSummary, AnalyticsCategorySummary, ExpenseAdjustment, ExpenseAdjustmentRequest, ExpenseAdjustmentDateRangeRequest, TotalAdjustmentResponse, AllowedPageSizesResponse, UserExpensesEstimate, UserCreditCardEstimate, IncomeEstimate, HdfcImportResponse, ExpenseServerParams, IncomeServerParams } from '../types/app'
 import { guestStore } from '../utils/guestStore'
 import { authFetch } from '../auth'
@@ -696,39 +697,24 @@ export async function fetchPreviousMonthlyBalance(userId: string): Promise<Month
 // Statement Import APIs
 // ============================================================================
 
-/**
- * Import an HDFC bank statement PDF.
- * Parses the statement and creates both expenses and incomes automatically.
- */
-export async function importHdfcStatement(payload: {
+type StatementUpload = {
   userId: string
   file: File
   password?: string
-  storePassword?: boolean
   useStoredPassword?: boolean
-}): Promise<HdfcImportResponse> {
+}
+
+async function sendStatement<T>(path: string, payload: StatementUpload, more: Record<string, string> = {}): Promise<T> {
   if (isGuestUserId(payload.userId)) {
     throw new Error('Statement import is not available for guest users. Please sign in.')
   }
-  const url = `${API_BASE}/expense/import/hdfc`
   const formData = new FormData()
   formData.append('file', payload.file)
   formData.append('userId', payload.userId)
-  if (payload.useStoredPassword) {
-    formData.append('useStoredPassword', 'true')
-  } else {
-    if (payload.password) {
-      formData.append('password', payload.password)
-    }
-    if (payload.storePassword) {
-      formData.append('storePassword', 'true')
-    }
-  }
-  const response = await fetch(url, {
-    method: 'POST',
-    body: formData,
-    credentials: 'include',
-  })
+  if (payload.useStoredPassword) formData.append('useStoredPassword', 'true')
+  else if (payload.password) formData.append('password', payload.password)
+  for (const [name, value] of Object.entries(more)) formData.append(name, value)
+  const response = await fetch(`${API_BASE}/expense/import/hdfc${path}`, { method: 'POST', body: formData, credentials: 'include' })
   if (!response.ok) {
     const errorText = await response.text()
     let message = errorText || `Statement import failed: ${response.status}`
@@ -736,29 +722,52 @@ export async function importHdfcStatement(payload: {
       const parsed = JSON.parse(errorText) as { message?: string }
       if (parsed.message) message = parsed.message
     } catch {
-      // not JSON — use raw text
+      // not JSON: use the raw text
     }
     throw new Error(message)
   }
-  return response.json() as Promise<HdfcImportResponse>
+  return response.json() as Promise<T>
 }
 
-/**
- * Fetch the latest closing balance for a user.
- * This is always up-to-date after any income, expense, monthly balance or adjustment change.
- */
-export async function fetchCurrentBalance(userId: string): Promise<number> {
-  if (isGuestUserId(userId)) {
-    return 0 // guest users calculate this client-side from local data
+/** What a statement would add, and what the app has already. Changes nothing. */
+export const previewHdfcStatement = (payload: StatementUpload): Promise<StatementPreview> => sendStatement('/preview', payload)
+
+/** Adds the lines of a statement; `choices` holds what the user picked for each line, by its ref. */
+export function importHdfcStatement(payload: StatementUpload & { storePassword?: boolean; choices?: Record<string, string> }): Promise<HdfcImportResponse> {
+  const more: Record<string, string> = {}
+  if (payload.choices) more.choices = JSON.stringify(payload.choices)
+  if (payload.storePassword && payload.password && !payload.useStoredPassword) more.storePassword = 'true'
+  return sendStatement('', payload, more)
+}
+
+const toNumber = (v: unknown): number => {
+  const n = Number(v ?? 0)
+  return Number.isFinite(n) ? n : 0
+}
+
+function toBalances(result: unknown): Balances {
+  const r = (result ?? {}) as Record<string, unknown>
+  const budget = toNumber(r.currentClosingBalance)
+  return {
+    budget,
+    bank: r.bankBalance == null ? budget : toNumber(r.bankBalance),
+    held: toNumber(r.heldIncome),
+    expected: Array.isArray(r.expected) ? (r.expected as ExpectedIncome[]).map((e) => ({ ...e, amount: toNumber(e.amount) })) : [],
   }
-  const safeUserId = ensureUserId(userId)
-  const result = await request(`/user/${safeUserId}/current-balance`, { method: 'GET' })
-  if (result && typeof result === 'object') {
-    const v = (result as { currentClosingBalance?: unknown }).currentClosingBalance
-    const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v) : 0
-    return Number.isFinite(n) ? n : 0
-  }
-  return 0
+}
+
+/** The balances of a signed-in user, up to date after every change. Guests work theirs out from local data. */
+export async function fetchBalances(userId: string): Promise<Balances> {
+  if (isGuestUserId(userId)) return toBalances(null)
+  return toBalances(await request(`/user/${ensureUserId(userId)}/current-balance`, { method: 'GET' }))
+}
+
+/** Sets the real bank balance, of today or of the end of `asOf` (YYYY-MM-DD). */
+export async function setBankBalance(userId: string, amount: number, asOf?: string): Promise<Balances> {
+  return toBalances(await request(`/user/${ensureUserId(userId)}/bank-balance`, {
+    method: 'PUT',
+    body: asOf ? { amount, asOf } : { amount },
+  }))
 }
 
 // ============================================================================
@@ -2009,8 +2018,9 @@ export default {
   fetchIncomeByYear,
   fetchIncomeLastYear,
   fetchPreviousMonthlyBalance,
-  fetchCurrentBalance,
+  fetchBalances,
   importHdfcStatement,
+  previewHdfcStatement,
   checkHealth,
   getApiBase,
   fetchUserPreferences,

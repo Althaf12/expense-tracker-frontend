@@ -1,5 +1,5 @@
 /** The sums behind the home page. Days are YYYY-MM-DD; "today" always comes in from outside. */
-import type { RecurringItem, SpentRow, UserExpense } from '../../types/app'
+import type { Balances, ExpectedIncome, RecurringItem, SpentRow, UserExpense } from '../../types/app'
 import { addDays, dayName, daysIn, monthOf, weekday } from '../analytics/period'
 import { WEEKDAYS } from '../features/useSignedIn'
 
@@ -46,6 +46,43 @@ export function safePerDay(left: number, today: string, end: string): { amount: 
   if (!(left > 0)) return null
   const days = Math.max(1, daysIn(today, end))
   return { amount: Math.floor(left / days), days }
+}
+
+export type AfterSalary = {
+  bank: number
+  /** Income of this month that is still to come, and its total */
+  coming: ExpectedIncome[]
+  comingTotal: number
+  /** Income of this month that is in already and kept for the next one */
+  received: number
+  bankAfter: number
+  /** What this month takes beyond its own money, of which `overToPay` is not paid yet */
+  over: number
+  overToPay: number
+  leftOver: number
+  /** What the next month starts with, once this one is paid for */
+  next: number
+  /** True when a salary counts for the month after it */
+  keepsForNext: boolean
+}
+
+/** The balance once this month's salary is in; null when no salary is expected or kept. */
+export function afterSalary({ bank, budget, held, expected }: Balances, due: number, keepsForNext: boolean): AfterSalary | null {
+  const sum = (list: ExpectedIncome[]) => list.reduce((s, e) => s + e.amount, 0)
+  const comingTotal = cents(sum(expected))
+  if (comingTotal === 0 && held === 0) return null
+  // What is entered with a later date is in `held` or in the budget already
+  const entered = sum(expected.filter((e) => e.entered))
+  const next = cents(budget - due + held + comingTotal - entered)
+  const own = keepsForNext ? cents(budget - due) : next
+  const over = Math.max(0, -own)
+  return {
+    bank, coming: expected, comingTotal, keepsForNext, next, over,
+    received: keepsForNext ? cents(held - entered) : 0,
+    bankAfter: cents(bank + comingTotal),
+    overToPay: Math.min(over, due),
+    leftOver: Math.max(0, own),
+  }
 }
 
 export function byDay(rows: SpentRow[]): { date: string; total: number; rows: SpentRow[] }[] {

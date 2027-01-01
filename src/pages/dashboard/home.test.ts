@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RecurringItem, SpentRow, UserExpense } from '../../types/app'
-import { byDay, dayTitle, dueAs, find, paidEarlier, safePerDay, stillToPay, unpaidGroups, upcoming } from './home'
+import { afterSalary, byDay, dayTitle, dueAs, find, paidEarlier, safePerDay, stillToPay, unpaidGroups, upcoming } from './home'
 
 const rule = (over: Partial<RecurringItem>): RecurringItem => ({
   id: 1, name: 'Netflix', amount: 649, categoryId: 1, categoryName: 'Fun', frequency: 'MONTHLY', dayOfMonth: 27, dayOfWeek: null,
@@ -105,5 +105,36 @@ describe('paidEarlier', () => {
   it('finds plans still marked paid from an earlier month', () => {
     const plans = [plan('Rent', 1, 'Y', '2026-11-30T10:00:00'), plan('Gym', 1, 'Y', '2026-12-01T00:10:00'), plan('Milk', 1, 'N', '2026-11-02T10:00:00'), plan('Old', 1, 'Y')]
     expect(paidEarlier(plans, '2026-12-24').map((p) => p.userExpenseName)).toEqual(['Rent'])
+  })
+})
+
+describe('afterSalary', () => {
+  const salary = { name: 'Salary', amount: 100000, date: '2026-01-25', entered: false }
+
+  it('shows the new salary on top of the bank, and what this month takes from it', () => {
+    expect(afterSalary({ bank: -3000, budget: -3000, held: 0, expected: [salary] }, 5000, true)).toMatchObject({
+      bankAfter: 97000, over: 8000, overToPay: 5000, leftOver: 0, next: 92000, received: 0,
+    })
+  })
+
+  it('stays the same once the salary is in', () => {
+    expect(afterSalary({ bank: 97000, budget: -3000, held: 100000, expected: [] }, 5000, true)).toMatchObject({
+      bankAfter: 97000, over: 8000, next: 92000, received: 100000, comingTotal: 0,
+    })
+  })
+
+  it('counts a salary entered with a later date once', () => {
+    const entered = { ...salary, entered: true }
+    expect(afterSalary({ bank: 1000, budget: 1000, held: 100000, expected: [entered] }, 0, true)).toMatchObject({ bankAfter: 101000, next: 101000, leftOver: 1000 })
+    // Counting for its own month, it is in the budget
+    expect(afterSalary({ bank: 1000, budget: 101000, held: 0, expected: [entered] }, 0, false)).toMatchObject({ bankAfter: 101000, next: 101000, leftOver: 101000 })
+  })
+
+  it('is overspent only past the salary when the salary is for this month', () => {
+    expect(afterSalary({ bank: -3000, budget: -3000, held: 0, expected: [salary] }, 0, false)).toMatchObject({ over: 0, leftOver: 97000 })
+  })
+
+  it('is left out without a salary', () => {
+    expect(afterSalary({ bank: 1, budget: 1, held: 0, expected: [] }, 0, true)).toBeNull()
   })
 })
