@@ -16,6 +16,7 @@ import { usePreferences } from '../../context/PreferencesContext'
 import styles from './MonthlyBalance.module.css'
 import m from '../../components/MobileTable.module.css'
 import Skeleton from '../../components/Skeleton'
+import BankBalance from './BankBalance'
 import Pagination from '../../components/Pagination'
 
 const DEFAULT_PAGE_SIZE = 20
@@ -209,6 +210,8 @@ export default function MonthlyBalance(): ReactElement {
           <strong>Note:</strong> Monthly balances are calculated at the end of every month. This keeps your balance consistent at the start of new month.
         </p>
       </header>
+
+      <BankBalance />
 
       <section className={styles.tableContainer}>
         <div className={styles.tableWrapper}>

@@ -1,0 +1,84 @@
+.card {
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.head a {
+  flex: none;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.note {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+  color: var(--text-3);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0;
+}
+
+.facts > div + div {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--hairline);
+}
+
+.facts dt {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.facts dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.4rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+}
+
+.facts dd.hint {
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+
+.facts dd.over {
+  color: var(--negative);
+}
+
+.facts dd.good {
+  color: var(--positive);
+}
+
+@media (max-width: 700px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .facts > div + div {
+    margin-top: 0.8rem;
+    padding: 0.8rem 0 0;
+    border-left: none;
+    border-top: 1px solid var(--hairline);
+  }
+}

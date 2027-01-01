@@ -7,7 +7,11 @@ import { useCountUp } from './useCountUp'
 import local from './SummaryGrid.module.css'
 
 export type Figures = {
+  /** In the bank today */
   balance: number
+  /** The part of it that is the next month's salary */
+  kept: number
+  keptFor: string
   due: number
   left: number
   perDay: { amount: number; days: number } | null
@@ -68,7 +72,7 @@ export default function SummaryGrid({ month, figures, money }: Props): ReactElem
       : `${Math.round(bar.share * 100)}% of income spent`
 
   const tiles: { name: string; value?: number; hint: ReactNode; tone: string; to: string }[] = [
-    { name: 'Balance today', value: figures?.balance, hint: 'In your bank', tone: local.toneBalance, to: '/operations/monthly-balance' },
+    { name: 'Balance today', value: figures?.balance, hint: figures && figures.kept > 0 ? `${money(figures.kept)} is for ${figures.keptFor}` : 'In your bank', tone: local.toneBalance, to: '/operations/monthly-balance' },
     { name: 'Still to pay', value: figures?.due, hint: 'Until the month ends', tone: local.toneDue, to: '#to-pay' },
     { name: 'Income', value: figures?.income, hint: <>{figures?.incomeFrom && <span>{figures.incomeFrom}</span>}{figures?.incomeChange}</>, tone: local.toneIncome, to: '/operations/income' },
     { name: 'Spent', value: figures?.spent, hint: figures?.spentChange, tone: local.toneSpent, to: '/operations/expenses' },

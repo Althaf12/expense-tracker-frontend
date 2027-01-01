@@ -210,7 +210,56 @@ export type HdfcImportResponse = {
   skippedCount: number
   statementClosingBalance: number | null
   balanceMatchWarning: string | null
+  /** Lines that were in the app already */
+  alreadyThere?: number
+  /** YYYY-MM-DD, the last day of the statement */
+  statementDate?: string | null
+  /** What the app has as the bank balance on that day */
+  bankBalance?: number | null
   messages: string[]
+}
+
+/** An entry a statement line can be the same as */
+export type StatementOption = {
+  key: string
+  kind: 'EXPENSE' | 'INCOME' | 'REFUND' | 'ESTIMATE' | 'RECURRING'
+  name: string | null
+  amount: number
+  date: string
+}
+
+export type StatementLine = {
+  ref: string
+  date: string
+  narration: string
+  amount: number
+  income: boolean
+  status: 'NEW' | 'EXISTING' | 'CHECK'
+  /** ADD, SKIP or the key of an option */
+  choice: string
+  options: StatementOption[]
+}
+
+export type StatementPreview = {
+  startedFrom: 'LAST_UPLOAD' | 'BANK_BALANCE' | 'MONTH_CLOSING' | 'BEGINNING'
+  startDate: string
+  earlier: number
+  statementDate: string
+  statementClosingBalance: number
+  lines: StatementLine[]
+}
+
+/** Income of this month that has not come in yet; `entered` when it is in the income list with a later date */
+export type ExpectedIncome = { name: string; amount: number; date: string; entered: boolean }
+
+export type Balances = {
+  /** Every entry up to today */
+  bank: number
+  /** What this month has */
+  budget: number
+  /** Income of this month that is kept for the next one */
+  held: number
+  expected: ExpectedIncome[]
 }
 
 export type ExportRequest = {

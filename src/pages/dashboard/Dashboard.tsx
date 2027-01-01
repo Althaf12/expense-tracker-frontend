@@ -4,10 +4,11 @@ import { usePreferences } from '../../context/PreferencesContext'
 import type { Goal } from '../../types/app'
 import SpeakBar from '../../voice/SpeakBar'
 import { Change } from '../analytics/parts'
-import { addMonthsTo, monthOf } from '../analytics/period'
+import { addMonthsTo, dayName, monthOf } from '../analytics/period'
 import chart from '../analytics/Analytics.module.css'
 import feature from '../features/Feature.module.css'
 import { MONTHS } from '../features/useSignedIn'
+import AfterSalary from './AfterSalary'
 import { categoryColors } from './categoryColors'
 import CategorySpending from './CategorySpending'
 import { safePerDay } from './home'
@@ -70,6 +71,7 @@ export default function Dashboard(): ReactElement {
   const month = monthOf(period.start)
   const monthLabel = MONTHS[Number(month.slice(5)) - 1]
   const lastMonth = MONTHS[Number(monthOf(period.compare.start).slice(5)) - 1]
+  const nextMonth = MONTHS[Number(addMonthsTo(month, 1).slice(5)) - 1]
   const colors = useMemo(
     () => categoryColors([...home.expenseCategories.map((c) => c.userExpenseCategoryName), ...(data?.records.expenses.map((e) => e.category) ?? [])]),
     [home.expenseCategories, data],
@@ -96,7 +98,9 @@ export default function Dashboard(): ReactElement {
           month={`${monthLabel} ${month.slice(0, 4)}`}
           money={money}
           figures={a && data ? {
-            balance: home.balance,
+            balance: data.balances.bank,
+            kept: data.balances.held,
+            keptFor: nextMonth,
             due: due.total,
             left,
             perDay: safePerDay(left, today, period.end),
@@ -108,6 +112,8 @@ export default function Dashboard(): ReactElement {
           } : null}
         />
       )}
+
+      {data && home.salary && <AfterSalary figures={home.salary} month={monthLabel} nextMonth={nextMonth} money={money} dayName={dayName} />}
 
       {!a && !home.failed && (
         <div className={styles.columns} aria-hidden="true">

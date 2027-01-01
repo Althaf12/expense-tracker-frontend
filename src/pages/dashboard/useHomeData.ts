@@ -1,23 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  addExpense, createUserExpense, deleteUserExpense, fetchAnalyticsRecords, fetchBudgets, fetchCurrentBalance, fetchGoals,
+  addExpense, createUserExpense, deleteUserExpense, fetchAnalyticsRecords, fetchBudgets, fetchBalances, fetchGoals, fetchIncomeEstimates,
   fetchPreviousMonthlyBalance, fetchRecurring, payRecurring, resolveUserExpenseCategoryId, updateUserExpense,
 } from '../../api'
 import { useAppDataContext } from '../../context/AppDataContext'
-import type { AnalyticsRecords, BudgetItem, Goal, RecurringItem, UserExpense } from '../../types/app'
+import type { AnalyticsRecords, Balances, BudgetItem, Goal, RecurringItem, UserExpense } from '../../types/app'
 import { friendlyErrorMessage } from '../../utils/format'
 import { guestStore } from '../../utils/guestStore'
 import { analyze } from '../analytics/analyze'
 import { monthOf, resolvePeriod } from '../analytics/period'
 import { todayIso } from '../features/useSignedIn'
-import { dueAs, isPaid, stillToPay, upcoming, type Upcoming } from './home'
+import { afterSalary, dueAs, isPaid, stillToPay, upcoming, type Upcoming } from './home'
 
 type Loaded = {
   userId: string
   today: string
   records: AnalyticsRecords
-  /** The server's own figure; for guests, last month's closing balance to count from */
-  balance: number
+  balances: Balances
   budgets: BudgetItem[]
   recurring: RecurringItem[]
   goals: Goal[]
@@ -32,21 +31,29 @@ const periodFor = (today: string) => resolvePeriod({ view: 'month', at: monthOf(
 async function load(userId: string, today: string): Promise<Loaded> {
   const isGuest = guestStore.isGuestUser(userId)
   const period = periodFor(today)
-  const balance = async () => {
-    if (!isGuest) return fetchCurrentBalance(userId)
-    const before = await fetchPreviousMonthlyBalance(userId)
-    return before?.closingBalance ?? before?.openingBalance ?? 0
+  // Guests have no server: last month's closing balance and the local entries give the same figures
+  const guestBalances = async (): Promise<Balances> => {
+    const [before, mine, estimates] = await Promise.all([
+      fetchPreviousMonthlyBalance(userId), fetchAnalyticsRecords(userId, period.load.start, period.load.end), fetchIncomeEstimates(userId),
+    ])
+    const a = analyze(mine, period, null)
+    const budget = (before?.closingBalance ?? before?.openingBalance ?? 0) + a.income - a.spent
+    const held = mine.incomeMonthPreference === 'P'
+      ? mine.incomes.filter((i) => i.date >= period.start && i.date <= period.end).reduce((s, i) => s + i.amount, 0) : 0
+    const expected = estimates.filter((e) => e.receivedDate.slice(0, 10) >= today && e.receivedDate.slice(0, 10) <= period.end)
+      .map((e) => ({ name: e.source, amount: Number(e.amount) || 0, date: e.receivedDate.slice(0, 10), entered: false }))
+    return { bank: budget + held, budget, held, expected }
   }
   const old = last?.userId === userId ? last : null
-  const [records, amount, budgets, recurring, goals] = await Promise.all([
+  const [records, balances, budgets, recurring, goals] = await Promise.all([
     fetchAnalyticsRecords(userId, period.load.start, period.load.end),
-    balance(),
+    isGuest ? guestBalances() : fetchBalances(userId),
     // The page works without these; keep what was there when one fails
     fetchBudgets(userId, Number(today.slice(0, 4)), Number(today.slice(5, 7))).then((b) => b.items).catch(() => old?.budgets ?? []),
     fetchRecurring(userId).then((r) => r.items).catch(() => old?.recurring ?? []),
     fetchGoals(userId).catch(() => old?.goals ?? []),
   ])
-  return { userId, today, records, balance: amount, budgets, recurring, goals }
+  return { userId, today, records, balances, budgets, recurring, goals }
 }
 
 export type PlanGroup = { categoryId: string; categoryName: string; expenses: UserExpense[] }
@@ -107,7 +114,11 @@ export default function useHomeData() {
   const analysis = useMemo(() => (shown ? analyze(shown.records, period, null) : null), [shown, period])
   const plans = useMemo(() => activeUserExpenses.filter((p) => (p.status ?? 'A') === 'A'), [activeUserExpenses])
   const due = useMemo(() => stillToPay(plans, upcoming(shown?.recurring ?? [], period.end)), [plans, shown?.recurring, period.end])
-  const balance = !shown || !analysis ? 0 : isGuest ? shown.balance + analysis.income - analysis.spent : shown.balance
+  const balance = shown?.balances.budget ?? 0
+  const salary = useMemo(
+    () => (shown ? afterSalary(shown.balances, due.total, shown.records.incomeMonthPreference === 'P') : null),
+    [shown, due.total],
+  )
 
   // ── The order of the planned categories, kept on this device ──
   const orderKey = userId ? `dashboard:template-category-order:${userId}` : null
@@ -230,7 +241,7 @@ export default function useHomeData() {
     change(() => deleteUserExpense({ userId, id }), 'Planned expense deleted.', 'deleting the planned expense')
 
   return {
-    isGuest, data: shown, analysis, period, failed, reload, balance, due,
+    isGuest, data: shown, analysis, period, failed, reload, balance, salary, due,
     plans, groups, saving, expenseCategories, moveCategory, markPaid, payDue, markUnpaid, addPlan, editPlan, deletePlan,
   }
 }
